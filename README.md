@@ -1,82 +1,86 @@
-# 📊 Mini-Projet – Développement d'un observatoire de données
+# Algerian Real Estate Observatory
 
-## 🌍 Présentation du projet
+University mini-project — Phase 1: Data Acquisition.
 
-Dans de nombreux domaines (économie, santé, tourisme, éducation, environnement, transport, etc.), les données constituent une ressource essentielle pour comprendre des phénomènes, répondre à des questions et éclairer les prises de décision. Cependant, les données nécessaires à une analyse ne sont pas toujours disponibles sous une forme directement exploitable. Il faut parfois explorer différentes sources, trouver les moyens d'accéder aux informations, les collecter et les organiser avant de pouvoir les étudier.
+**Teacher's instructions** — [Original project README](TEACHER_README.md), imported from the teacher's Git repository with its history and original asset.
 
-Dans le cadre de ce mini-projet, chaque équipe devra choisir une problématique réelle et originale, puis concevoir un système d'information Web permettant de transformer des données issues du monde réel en informations exploitables. Le travail ne se limitera pas à la réalisation d'une interface graphique : il s'agira de mettre en œuvre une véritable chaîne de traitement de données, depuis leur acquisition jusqu'à leur exploitation, en passant par leur stockage, leur traitement et leur exposition à travers des services Web.
+**Module** — Exact module title to be supplied by the team.
 
-Le projet devra s'appuyer sur différentes sources et techniques d'acquisition, notamment le **Web scraping**, la consommation d'**API** et l'**exploitation de données ouvertes**. Les données recueillies devront être suffisamment riches et pertinentes pour permettre une véritable exploration du domaine étudié.
+**Team** — MiniProjetPravan. Student names to be supplied by the team.
 
-À partir de ces données, chaque équipe devra mener une réflexion analytique, formuler au moins trois hypothèses en rapport avec sa problématique et chercher à les vérifier à l'aide de méthodes appropriées. Les résultats devront être exploités et présentés au sein d'une application Web dynamique et interactive, développée avec les technologies étudiées durant le module : HTML, CSS, JavaScript, Python, Flask, MySQL, API REST et AJAX.
+**Problématique** — Quels sont les facteurs qui déterminent les prix de l'immobilier en Algérie, et comment varient-ils selon la localisation géographique, la superficie et les caractéristiques des biens immobiliers sur le marché immobilier algérien ?
 
-La qualité, la diversité et la pertinence des données seront aussi importantes que leur quantité. Les équipes pourront aller plus loin en développant des modèles mathématiques ou statistiques permettant d'expliquer ou de prédire certains phénomènes.
+Key concepts for the observatory include open data, web scraping, REST API acquisition, geographic coverage, data quality and property price indicators. The proposed analytical questions concern differences by wilaya and commune, the relationship between property surface and price, and the association between property features and prices. Their hypotheses and statistical validation belong to later phases.
 
-Le choix de la problématique, des sources, des méthodes de collecte, des traitements, des analyses et des solutions techniques relève de la responsabilité de chaque équipe. Ces choix devront être réfléchis, justifiés et cohérents avec les objectifs du projet.
+## Acquisition pipeline
 
+| Step | Source | Local output |
+|---|---|---|
+| Inspect | Two supplied CSVs, unchanged at the project root | `reports/dataset_profile.json`, byte-identical local snapshots in `data/raw/open_data/` |
+| Scrape | Public property listings on [Lkeria](https://www.lkeria.com/annonces/immobilier/) | `data/raw/lkeria_<UTC run>/listings.csv`, manifest and robots snapshot |
+| Request API | [Open Admin Data Algeria API](https://openadmindata.org/api/dz/) | `data/external/open_admin_data_<UTC run>/` (exact response, three CSV tables and manifest) |
 
+### Requirements
 
----
-![Tableau de bord](assets/Banière.PNG)
+Python 3.12 was used for verification. From the project directory, create a virtual environment and install the dependencies.
 
+```powershell
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
 
-## 🧑‍🤝‍🧑 Travail en équipe & Git
+If `python` is unavailable on Windows, substitute the full path of your Python installation or use `py -3.12` if the Windows launcher is configured. On macOS/Linux, activate the environment or use `.venv/bin/python` in the examples.
 
-- Travail en groupes de [4] étudiants.
-- Chaque équipe devra proposer un sujet original et suffisamment distinct des autres équipes.
-- Le sujet, la problématique, les sources envisagées et les premières hypothèses devront être soumis à validation à mi-parcours.
+### Reproduce Phase 1
 
-### Dépôt Git
-- Chaque équipe doit :
-  - Cloner le dépôt du mini-projet (**il ne faut pas forker**)
-  - Travailler avec **le compte de l’équipe**
-  - Pusher régulièrement le code (comment ce qu'on faisait en TP)
+1. Place the two original CSV files (`algeria_house_prices.csv` and `algeria_realEstate_dataset.csv`) at the project root. These files were supplied locally and their original download sites and licenses are unknown. The profiler is read-only.
+2. Install the requirements and run a small sample with the environment's Python.
 
----
+```powershell
+.venv\Scripts\python.exe -m acquisition.run_collection --limit 3 --max-pages 1
+```
 
-## 📁 Livrables attendus
+3. After inspecting the resulting manifest and CSV, optionally request a larger bounded collection.
 
-### 1️⃣ Code source (Git) (ne dépassant pas 20 Mo)
-- Application Web fonctionnelle (SPA)
-- Backend Flask + Web Services
-- Frontend interactif
-- Visualisations de données
-- **Assistants IA**. Les prompts IA utilisés doivent obligatoirement se trouver dans un dossier nommé "prompts", en mentionnant le nom et la version du LLM utilisé.
+```powershell
+.venv\Scripts\python.exe -m acquisition.scraper --limit 22 --max-pages 2 --delay 3
+```
 
-### 2️⃣ Fichier README.md (obligatoire)
-À placer à la racine du dépôt, il doit contenir :
-- Le cadre du projet
-- Le module concerné
-- Les noms des étudiants
-- Les concepts clés utilisés
-- Les questions d’analyse posées
-- La chaine de collecte de données
-- Les résultats obtenus
+Each command can also be run independently.
 
-### 3️⃣ Rapport écrit (2 à 3 pages)
-Le rapport doit expliquer :
-- Le contexte économique choisi
-- Les concepts clés liés aux questions étudiées
-- La motivation derrière chaque question
-- Une brève interprétation des résultats
+```powershell
+.venv\Scripts\python.exe -m acquisition.inspect_dataset
+.venv\Scripts\python.exe -m acquisition.scraper --limit 3 --max-pages 1
+.venv\Scripts\python.exe -m acquisition.api_collection
+```
 
-### 4️⃣ Vidéo de présentation (3 minutes)
-Une courte vidéo expliquant :
-- Le contexte
-- Les questions posées
-- Processus de collecte
-- Le tableau de bord
-- Les principaux résultats
+The scraper follows actual pagination links and uses at least three seconds between consecutive requests. It checks `robots.txt` before visiting listings, honors additional declared delay requirements, and stops on access denial, rate limiting, redirects or a challenge. Review the [Lkeria legal notice](https://www.lkeria.com/Mentions-Legales.html) and robots policy before future collections because they can change. There are no accounts, personal contact fields or CAPTCHA-solving services involved. Prices and units reflect the source as displayed. Missing fields are blank.
 
----
+The API endpoint returns the complete administrative dataset in one document, so there is no API pagination. CSVs include the provider's administrative IDs, parent hierarchy and geographic coordinates. Keep the provider's original response and attribution with the exports. The supplied API vintage has 58 wilayas. The candidate numeric wilaya code requires crosswalk verification before joins.
 
-## ⏰ Date limite de remise
+All live acquisitions create timestamped directories and retain their own manifests. An unsuccessful collector exits nonzero and saves the error/partial data, when possible. Logs are under `logs/`. The combined runner continues to independent steps, then exits nonzero if a step failed. Internet access is required for the scraper and API.
 
-📅 **31 décembre 2026**  
-🕛 **à minuit (23h59)**
+## Project layout
 
----
+```text
+acquisition/       Python acquisition commands and shared utilities
+data/raw/          original listing extracts and policy snapshots (local)
+data/external/     geographic API responses and tables (local)
+data/processed/    reserved for Phase 2
+logs/              collection diagnostics (local)
+prompts/           AI prompt records
+reports/           data profile and acquisition report
+```
 
-💡 *Un bon tableau de bord ne montre pas des chiffres.*  
-💡 *Il raconte une histoire, soutenue par les données.*
+The initial CSVs, collected datasets, logs, credentials and virtual environments are excluded from Git. Preserve the local originals and run snapshots separately for reproducibility. Before adding additional files, inspect `git status --short` and `git count-objects -vH` to keep the project under 20 MB.
 
+## Documentation
+
+- [Acquisition report](reports/acquisition_report.md)
+- [Machine-readable dataset profile](reports/dataset_profile.json)
+- [Phase 1 AI prompt](prompts/phase_01.md)
+- [Git setup AI prompt](prompts/git_setup.md)
+
+The completed Phase 1 runs inspected 20,305 supplied CSV rows, obtained 22 distinct Lkeria listing IDs and acquired 2,147 geographic reference entities. Detailed quality findings appear in the acquisition report.
+
+Phase 1 ends with the raw acquisition outputs and preliminary quality assessment. Data cleaning, normalization, analysis and application development are reserved for later phases.
