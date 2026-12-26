@@ -1,6 +1,6 @@
 # Algerian Real Estate Observatory
 
-University mini-project — Phase 1: Data Acquisition.
+University mini-project — Phases 1 and 2: Data Acquisition and Processing.
 
 **Teacher's instructions** — [Original project README](TEACHER_README.md), imported from the teacher's Git repository with its history and original asset.
 
@@ -66,7 +66,8 @@ All live acquisitions create timestamped directories and retain their own manife
 acquisition/       Python acquisition commands and shared utilities
 data/raw/          original listing extracts and policy snapshots (local)
 data/external/     geographic API responses and tables (local)
-data/processed/    reserved for Phase 2
+processing/        Python cleaning, transformation, integration and validation
+data/processed/    cleaned properties, transaction subsets and audit files (local)
 logs/              collection diagnostics (local)
 prompts/           AI prompt records
 reports/           data profile and acquisition report
@@ -80,7 +81,29 @@ The initial CSVs, collected datasets, logs, credentials and virtual environments
 - [Machine-readable dataset profile](reports/dataset_profile.json)
 - [Phase 1 AI prompt](prompts/phase_01.md)
 - [Git setup AI prompt](prompts/git_setup.md)
+- [Phase 2 processing report](reports/processing_report.md)
+- [Phase 2 AI prompt](prompts/phase_02.md)
 
 The completed Phase 1 runs inspected 20,305 supplied CSV rows, obtained 22 distinct Lkeria listing IDs and acquired 2,147 geographic reference entities. Detailed quality findings appear in the acquisition report.
 
-Phase 1 ends with the raw acquisition outputs and preliminary quality assessment. Data cleaning, normalization, analysis and application development are reserved for later phases.
+## Phase 2 — Reproduce processing
+
+Install the updated requirements and run the following command from the project root after Phase 1 data is available.
+
+```powershell
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m processing.run_processing
+```
+
+The runner uses the original snapshots under `data/raw/open_data/`, all Lkeria listing snapshots, and the latest complete geographic API snapshot. Use `--reference data/external/<snapshot-directory>` to specify the reference explicitly. Input hashes are checked for preservation.
+
+Outputs in `data/processed/` are regenerated locally and excluded from Git because the input data's provenance and reuse rights remain unverified.
+
+- `properties_cleaned.csv` — unified property observations with source references, original units, standardized values, geographic match confidence and quality flags.
+- `properties_sale.csv`, `properties_rental.csv`, `properties_unknown.csv` — separate transaction groups.
+- `removed_records.csv` — repeated and invalid observations retained with exclusion reasons.
+- `geographic_review.csv` — candidate code joins and unresolved/ambiguous commune matches.
+
+The actual Phase 2 run retained 19,885 records from 20,330 inputs. The unknown transaction group and unverified currency/area units should be resolved before market price analysis. Statistical outliers remain flagged in the dataset. Geographic coordinates are administrative reference points.
+
+The processing report documents the missing-value comparison, joins, duplicate decisions, outlier method, feature definitions and validation outcomes. MySQL, Flask, the dashboard, statistical hypothesis tests and modeling belong to later phases.
