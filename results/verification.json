@@ -8,14 +8,14 @@
   },
   "reproduction_byte_identical": true,
   "sha256": {
-    "results/statistics.json": "cae5bcf78353aee06400cf7d51332208dee059f3487e50a20e99d8b1efd8ac14",
-    "results/hypotheses.json": "e183bd294a20181a15e22f17b6237daf7e3e9338be114e994f8ae9af98b7cc1b",
-    "results/figures/comparaisons.png": "f0e4303bc9003b504278139e01d21499b9a2c851080f2caf92c74046ffca3d5c",
-    "results/figures/correlations.png": "85d15bd094cf1aee160947ad88ad5b2260b6bf6b4dee0d2c259305ad8bbfcbd2",
-    "results/figures/couverture.png": "e9e1acbaa1515cf4b3b46029055bf182187740eab2c779bc7dbff702ab59b043",
-    "results/figures/histogrammes.png": "e92a1676ad965d045eb17126c415f6a572a7ac91a9cb70b50d4680775969118e",
-    "results/figures/regressions.png": "e26f05a6ae14d2d75ccf63e4ac418fe772c75e97e8f82abf01e9e935a77aff2e",
-    "reports/analysis_report.md": "7c7bc4d2358ff574767ff4fa7f3024828f3406269dbf59252a051f724388ef48"
+    "results/statistics.json": "a96a10a34ba150c978f3e129d2cef30139682b3fa6a492ccf5884e32bf8a7068",
+    "results/hypotheses.json": "c36567bcaab003b76b8a2531b5cb21a93f859f898ddc8d318a917d4c2d4f5b54",
+    "results/figures/comparaisons.png": "af7ed9499ca9df9ed6c2a78b59ae584d059df9e017acd4f5a54913ab6de822bc",
+    "results/figures/correlations.png": "6985c4308512b7c2633aadf8718a41e57b6b2317c4f24ca3180f299a39a85633",
+    "results/figures/couverture.png": "38f3ed7bfa9f3e4b658ec3d249e10fd58b232466a3868539bf9a3fa7e9f82b0b",
+    "results/figures/histogrammes.png": "928d1a0dce70b10922558719ebeea4101cf63edc77c6182806acbf81e5987349",
+    "results/figures/regressions.png": "8936b62660c0aecc86f30eb1c4b71d21a6c9e9876b73cf00d2f520f8d2d2d688",
+    "reports/analysis_report.md": "4cd68b602f911919c900b8481534f71e74ec7f6b450183ab98ea975b126912f5"
   },
   "cohorts": {
     "sale_total": {
@@ -52,7 +52,19 @@
       "rows": 10000,
       "valid_prices": 10000,
       "descriptive_and_group_checks": "passed",
-      "correlation_cells_checked": 100
+      "correlation_cells_checked": 144
+    },
+    "supplied_ratio": {
+      "rows": 10000,
+      "valid_prices": 10000,
+      "descriptive_and_group_checks": "passed",
+      "correlation_cells_checked": 144
+    },
+    "real_estate_raw": {
+      "rows": 9863,
+      "valid_prices": 9863,
+      "descriptive_and_group_checks": "passed",
+      "correlation_cells_checked": 4
     }
   },
   "tests": {
@@ -119,9 +131,53 @@
       },
       "p_holm": 0.7888888888888889,
       "decision": "H0 non rejetée"
+    },
+    "H1-CSV": {
+      "status": "passed",
+      "p_holm": 0.0
+    },
+    "H2-CSV": {
+      "status": "passed",
+      "p_holm": 0.0
+    },
+    "H3-CSV": {
+      "status": "passed",
+      "p_holm": 0.0
+    },
+    "H4-CSV": {
+      "status": "passed",
+      "p_holm": 2.625970412066775e-56
     }
   },
   "regression": {
+    "supplied_unknown_basis": {
+      "primary": {
+        "n": 10000,
+        "log_intercept": 11.582665190676355,
+        "log_slope": 1.124248649263187,
+        "r_squared": 0.6991010131428608,
+        "residual_df": 9998,
+        "residual_std_error_log": 0.35868536053147154,
+        "max_leverage": 0.001145967659277223,
+        "leave_one_out_n": 10000,
+        "leave_one_out_slope_min": 1.1238550865491825,
+        "leave_one_out_slope_max": 1.1247316465586672,
+        "slope_confidence_interval_95": null
+      },
+      "sensitivity": {
+        "n": 10000,
+        "log_intercept": 11.582665190676355,
+        "log_slope": 1.124248649263187,
+        "r_squared": 0.6991010131428608,
+        "residual_df": 9998,
+        "residual_std_error_log": 0.35868536053147154,
+        "max_leverage": 0.001145967659277223,
+        "leave_one_out_n": 10000,
+        "leave_one_out_slope_min": 1.1238550865491825,
+        "leave_one_out_slope_max": 1.1247316465586672,
+        "slope_confidence_interval_95": null
+      }
+    },
     "sale_total": {
       "primary": {
         "n": 3,
@@ -130,10 +186,10 @@
         "r_squared": 0.9785405373872572,
         "residual_df": 1,
         "residual_std_error_log": 0.2232535841357177,
-        "max_leverage": 0.93884443349164,
+        "max_leverage": 0.9388444334916402,
         "leave_one_out_n": 3,
-        "leave_one_out_slope_min": 0.4891481814601495,
-        "leave_one_out_slope_max": 1.0646726934096185,
+        "leave_one_out_slope_min": 0.4891481814601329,
+        "leave_one_out_slope_max": 1.0646726934096262,
         "slope_confidence_interval_95": null
       },
       "sensitivity": {
@@ -143,10 +199,10 @@
         "r_squared": 0.9785405373872572,
         "residual_df": 1,
         "residual_std_error_log": 0.2232535841357177,
-        "max_leverage": 0.93884443349164,
+        "max_leverage": 0.9388444334916402,
         "leave_one_out_n": 3,
-        "leave_one_out_slope_min": 0.4891481814601495,
-        "leave_one_out_slope_max": 1.0646726934096185,
+        "leave_one_out_slope_min": 0.4891481814601329,
+        "leave_one_out_slope_max": 1.0646726934096262,
         "slope_confidence_interval_95": null
       }
     },
@@ -160,8 +216,8 @@
         "residual_std_error_log": 4.007023457429835,
         "max_leverage": 0.7183339900234471,
         "leave_one_out_n": 7,
-        "leave_one_out_slope_min": -0.29998620402191917,
-        "leave_one_out_slope_max": 1.2112150457736919,
+        "leave_one_out_slope_min": -0.2999862040219171,
+        "leave_one_out_slope_max": 1.2112150457736899,
         "slope_confidence_interval_95": null
       },
       "sensitivity": {
@@ -171,10 +227,10 @@
         "r_squared": 0.7925715102628859,
         "residual_df": 4,
         "residual_std_error_log": 0.5083594901329023,
-        "max_leverage": 0.7189070171196333,
+        "max_leverage": 0.7189070171196335,
         "leave_one_out_n": 6,
-        "leave_one_out_slope_min": 0.42110246105242694,
-        "leave_one_out_slope_max": 1.4117473825614117,
+        "leave_one_out_slope_min": 0.42110246105243054,
+        "leave_one_out_slope_max": 1.4117473825614135,
         "slope_confidence_interval_95": null
       }
     }
@@ -182,27 +238,32 @@
   "figures": {
     "comparaisons.png": {
       "height_px": 1101,
-      "width_px": 1525
+      "width_px": 1519
     },
     "correlations.png": {
-      "height_px": 563,
-      "width_px": 1365
+      "height_px": 937,
+      "width_px": 2193
     },
     "couverture.png": {
-      "height_px": 544,
-      "width_px": 1382
+      "height_px": 543,
+      "width_px": 1378
     },
     "histogrammes.png": {
-      "height_px": 965,
-      "width_px": 1384
+      "height_px": 963,
+      "width_px": 1383
     },
     "regressions.png": {
       "height_px": 965,
-      "width_px": 1381
+      "width_px": 1384
     }
   },
   "mysql_version": "8.0.46",
   "database_rows": 19885,
   "price_basis_and_placeholder_checks": "passed",
-  "lkeria_unique_listings": 22
+  "lkeria_unique_listings": 22,
+  "adjusted_regression": {
+    "status": "passed",
+    "n": 10000,
+    "coefficients": 30
+  }
 }

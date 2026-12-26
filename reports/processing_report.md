@@ -50,10 +50,12 @@ All validation checks passed. Source row references are retained in both accepte
 
 | Category | Records |
 |---|---:|
-| unknown | 10,000 |
+| house_code_0 | 6,944 |
 | apartment | 2,866 |
 | villa | 2,565 |
 | land | 2,051 |
+| house_code_1 | 1,559 |
+| house_code_2 | 1,497 |
 | commercial | 1,107 |
 | duplex | 432 |
 | unfinished_building | 361 |
@@ -137,7 +139,7 @@ Before counts below refer to the aligned input schema before deduplication/clean
 | wilaya_raw | 20,305 | 19,863 |
 | commune_raw | 10,000 | 10,000 |
 | property_type_raw | 0 | 0 |
-| property_type | 10,000 | 10,000 |
+| property_type | 0 | 0 |
 | transaction_type | 0 | 0 |
 | condition_raw | 20,330 | 19,885 |
 | condition | 20,330 | 19,885 |
@@ -158,7 +160,7 @@ Before counts below refer to the aligned input schema before deduplication/clean
 | has_legal_deed | 10,330 | 9,885 |
 | distance_to_center_km | 10,330 | 9,885 |
 | price_placeholder | — | 0 |
-| inconsistent_land_rooms | — | 12,050 |
+| inconsistent_land_rooms | — | 2,050 |
 | invalid_characteristics | — | 0 |
 | price_outlier | — | 36 |
 | area_outlier | — | 36 |
@@ -190,7 +192,7 @@ Before counts below refer to the aligned input schema before deduplication/clean
 - `area_outlier` — 581 flagged, 36 unassessed.
 - `extreme_price_screen` — 208 flagged, 0 unassessed.
 - `price_placeholder` — 6 flagged, 0 unassessed.
-- `inconsistent_land_rooms` — 1 flagged, 12,050 unassessed.
+- `inconsistent_land_rooms` — 1 flagged, 2,050 unassessed.
 - `invalid_characteristics` — 0 flagged, 0 unassessed.
 - `cross_source_duplicate_candidate` — 0 flagged, 0 unassessed.
 - Sale price per square metre available for 9 records.

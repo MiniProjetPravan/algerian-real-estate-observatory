@@ -13,7 +13,8 @@ import numpy as np
 import pandas as pd
 import pymysql
 from matplotlib.image import imread
-from scipy.stats import permutation_test, rankdata, spearmanr
+from scipy.linalg import lstsq
+from scipy.stats import permutation_test, rankdata, spearmanr, kruskal
 
 from acquisition.common import ROOT
 from database.connection import connection
@@ -26,9 +27,11 @@ COHORTS = {
     "rent_monthly": ("price_dzd", "source_code='lkeria' AND transaction_type='rental' AND price_basis='per_month'"),
     "rent_per_m2_month": ("monthly_rent_per_m2_dzd", "source_code='lkeria' AND transaction_type='rental'"),
     "supplied_unknown_basis": ("price_dzd", "source_code='house_prices'"),
+    "supplied_ratio": ("supplied_ratio", "source_code='house_prices'"),
+    "real_estate_raw": ("raw_price", "source_code='real_estate'"),
 }
-DIMENSIONS = ("wilaya_name", "commune_name", "type_code", "rooms", "condition_score", "has_parking", "has_elevator")
-NUMERIC_DIMENSIONS = {"rooms", "condition_score", "has_parking", "has_elevator"}
+DIMENSIONS = ("wilaya_name", "commune_name", "type_code", "rooms", "condition_score", "location_tier", "has_legal_deed", "has_parking", "has_elevator", "price_type", "proximity_to_public_facilities")
+NUMERIC_DIMENSIONS = {"rooms", "condition_score", "location_tier", "has_legal_deed", "has_parking", "has_elevator"}
 FIGURES = ("comparaisons.png", "correlations.png", "couverture.png", "histogrammes.png", "regressions.png")
 TEST_DESIGN = {
     "H1-alt": ("sale_land_rate", "surface_m2", "price_dzd", "two-sided"),
@@ -76,12 +79,15 @@ def verify_summary(actual, values, label):
 
 def verify_cohort(cursor, name, exported):
     metric, where = COHORTS[name]
-    cursor.execute(f"SELECT * FROM property_details WHERE {where} ORDER BY record_id")
+    cursor.execute(f"SELECT *, price_dzd/surface_m2 AS supplied_ratio FROM property_details WHERE {where} ORDER BY record_id")
     rows = cursor.fetchall()
     frame = pd.DataFrame(rows)
+    if metric == "supplied_ratio":
+        frame[metric] = frame.price_dzd.astype(float)/frame.surface_m2.astype(float)
     verify_summary(exported["price"], (row[metric] for row in rows), f"{name}.price")
     verify_summary(exported["surface"], (row["surface_m2"] for row in rows), f"{name}.surface")
-    cursor.execute(f"SELECT COUNT(*) AS total, COUNT({metric}) AS n, AVG({metric}) AS mean, STDDEV_SAMP({metric}) AS std, MIN({metric}) AS minimum, MAX({metric}) AS maximum FROM properties WHERE {where}")
+    expr = "price_dzd/surface_m2" if metric == "supplied_ratio" else metric
+    cursor.execute(f"SELECT COUNT(*) AS total, COUNT({expr}) AS n, AVG({expr}) AS mean, STDDEV_SAMP({expr}) AS std, MIN({expr}) AS minimum, MAX({expr}) AS maximum FROM properties WHERE {where}")
     sql = cursor.fetchone()
     for field, key in [("n", "n"), ("mean", "mean"), ("std", "std"), ("minimum", "min"), ("maximum", "max")]:
         close(exported["price"].get(key), sql[field], f"{name}.SQL.{key}")
@@ -112,7 +118,9 @@ def verify_cohort(cursor, name, exported):
 
 def verify_correlations(frame, exported, name):
     metric = COHORTS[name][0]
-    numerical = list(dict.fromkeys([metric, "surface_m2", "rooms", "bathrooms", "floor", "building_age_years", "condition_score", "distance_to_center_km", "has_parking", "has_elevator"]))
+    numerical = list(dict.fromkeys([metric, "surface_m2", "rooms", "bathrooms", "floor", "building_age_years", "condition_score", "location_tier", "has_legal_deed", "distance_to_center_km", "has_parking", "has_elevator"]))
+    if name == "real_estate_raw":
+        numerical.append("raw_area")
     expected_columns = {column for column in numerical if frame[column].nunique() > 1}
     fail_unless(set(exported["spearman"]) == set(exported["pair_counts"]) == expected_columns, f"{name}: missing or extra correlation variables")
     count = 0
@@ -170,12 +178,11 @@ def verify_regression(frame, metric, model, name):
     residual = y - design @ coefficients
     residual_sum = residual @ residual
     centered = y - y.mean()
-    leverage = np.diag(design @ np.linalg.pinv(design))
+    leverage = np.einsum("ij,ji->i", design, np.linalg.pinv(design))
     slopes = []
     for i in range(len(x)):
-        reduced = np.delete(design, i, axis=0)
-        if np.linalg.matrix_rank(reduced) == 2:
-            slopes.append(np.linalg.lstsq(reduced, np.delete(y, i), rcond=None)[0][1])
+        if 1-leverage[i] > 1e-12:
+            slopes.append(coefficients[1]-residual[i]*(x[i]-x.mean())/(np.sum((x-x.mean())**2)*(1-leverage[i])))
     expected = {"n": len(x), "log_intercept": coefficients[0], "log_slope": coefficients[1],
                 "r_squared": 1 - residual_sum / (centered @ centered), "residual_df": len(x) - 2,
                 "residual_std_error_log": np.sqrt(residual_sum / (len(x) - 2)), "max_leverage": max(leverage),
@@ -232,26 +239,64 @@ def main():
             checked["cohorts"][name] = {"rows": len(frame), "valid_prices": stats["populations"][name]["price"]["n"],
                                         "descriptive_and_group_checks": "passed", "correlation_cells_checked": count}
     fail_unless(hypotheses["alpha"] == .05 and hypotheses["correction"] == "Holm", "Test settings changed")
-    fail_unless({t["id"] for t in hypotheses["tests"]} == set(TEST_DESIGN), "Unexpected hypothesis family")
-    for test in hypotheses["tests"]:
+    secondary = [test for test in hypotheses["tests"] if test["id"] in TEST_DESIGN]
+    primary = [test for test in hypotheses["tests"] if test["id"] not in TEST_DESIGN]
+    fail_unless(len(primary) == 4 and {t["id"] for t in secondary} == set(TEST_DESIGN), "Unexpected hypothesis families")
+    for test in secondary:
         fail_unless(tuple(test[key] for key in ["population", "x", "y", "alternative"]) == TEST_DESIGN[test["id"]], f"{test['id']}: unexpected cohort, variable or alternative")
         frame = frames[test["population"]]
         fail_unless(test["population_rows"] == len(frame) and test["missing_x_or_y"] == frame[[test["x"], test["y"]]].isna().any(axis=1).sum(), "Pair exclusion count mismatch")
         checked["tests"][test["id"]] = {"primary": verify_permutation(frame, test, test),
             "sensitivity": verify_permutation(frame[~frame.extreme_price_screen.eq(1)], test, test["sensitivity_without_phase2_extreme_flag"])}
         fail_unless(test["confidence_interval_95"] is None, "Unjustified confidence interval")
-    tested = sorted([t for t in hypotheses["tests"] if t["status"] == "testé"], key=lambda t: t["p_value"])
+    tested = sorted([t for t in secondary if t["status"] == "testé"], key=lambda t: t["p_value"])
     independent_p = np.array([checked["tests"][t["id"]]["primary"]["p_exact_scipy"] for t in tested])
     holm = np.minimum(1, np.maximum.accumulate(independent_p * np.arange(len(tested), 0, -1)))
     for test, adjusted in zip(tested, holm):
         close(test["p_holm"], adjusted, f"{test['id']}.Holm")
         fail_unless(test["decision"] == ("H0 rejetée" if adjusted <= .05 else "H0 non rejetée"), "Decision mismatch")
         checked["tests"][test["id"]].update(p_holm=float(adjusted), decision=test["decision"])
+    primary_frame = frames["supplied_unknown_basis"]
+    ordered = sorted(primary, key=lambda test: test["p_value"])
+    independent = []
+    for test in ordered:
+        if test["id"] == "H1-CSV":
+            groups = [g.price_dzd.astype(float) for _, g in primary_frame.groupby("wilaya_name") if len(g)>=10]
+            statistic,p = kruskal(*groups)
+            close(test["statistic"], statistic, test["id"])
+        else:
+            pairs = primary_frame[[test["x"], test["y"]]].dropna().astype(float)
+            statistic,p = spearmanr(pairs.iloc[:,0],pairs.iloc[:,1])
+            close(test["rho"],statistic,test["id"])
+            low,high = test["confidence_interval_95"]
+            fail_unless(-1 <= low <= high <= 1, "Invalid bootstrap interval")
+        close(test["p_value"],p,test["id"])
+        independent.append(p)
+    adjusted = np.minimum(1,np.maximum.accumulate(np.array(independent)*np.arange(len(ordered),0,-1)))
+    for test,p in zip(ordered,adjusted):
+        close(test["p_holm"],p,test["id"]+" Holm")
+        fail_unless(test["decision"] == ("H0 rejetée" if p<=.05 else "H0 non rejetée"),"Primary decision mismatch")
+        checked["tests"][test["id"]] = {"status":"passed","p_holm":float(p)}
     for name, model in stats["regression"].items():
         frame = frames[name]
         metric = COHORTS[name][0]
         checked["regression"][name] = {"primary": verify_regression(frame, metric, model, name),
             "sensitivity": verify_regression(frame[~frame.extreme_price_screen.eq(1)], metric, stats["regression_sensitivity"][name], name + ".sensitivity")}
+    adjusted_model = stats["adjusted_regression"]
+    numeric = ["surface_m2", "rooms", "bathrooms", "floor", "building_age_years", "condition_score",
+               "location_tier", "has_legal_deed", "distance_to_center_km", "has_parking",
+               "has_elevator", "has_garden_or_terrace"]
+    data = primary_frame[[*numeric,"price_dzd","type_code","wilaya_name"]].dropna()
+    x = data[numeric].astype(float)
+    x["surface_m2"] = np.log(x.surface_m2)
+    x = pd.concat([x,pd.get_dummies(data[["type_code","wilaya_name"]],drop_first=True,dtype=float)],axis=1)
+    design = np.column_stack([np.ones(len(x)),x])
+    y = np.log(data.price_dzd.astype(float).to_numpy())
+    beta,_,_,_=lstsq(design,y)
+    for name,value in zip(["intercept",*x.columns],beta):
+        close(adjusted_model["coefficients"][name]["estimate"],value,"adjusted."+name)
+    close(adjusted_model["r_squared"],1-np.sum((y-design@beta)**2)/np.sum((y-y.mean())**2),"adjusted.R2")
+    checked["adjusted_regression"] = {"status":"passed","n":len(y),"coefficients":len(beta)}
     report = (ROOT / "reports" / "analysis_report.md").read_text(encoding="utf-8")
     for name in FIGURES:
         figure = imread(ROOT / "results" / "figures" / name)

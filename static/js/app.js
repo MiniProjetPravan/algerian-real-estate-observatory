@@ -8,7 +8,7 @@ import {boxplot, countBar, heatmap, histogram, priceBar, scatter, typesDonut} fr
 import {bands, characteristicLabel, characteristics, dateLabel, element, externalLink, findMetric, finite,
   fmt, metricSpec, money, pLabel, setText, sources, typeLabel} from './utils.js';
 
-let filters = {}, active = 'vue-ensemble', mode = 'sale', revision = 0;
+let filters = {}, active = 'vue-ensemble', mode = 'supplied', revision = 0;
 const modeSelect = document.getElementById('analysis-mode');
 const geoLevel = document.getElementById('geo-level');
 const mapMetric = document.getElementById('map-metric');
@@ -43,17 +43,18 @@ function priceCards(data, segment) {
   const totalSpec=metricSpec(segment,'total'),rateSpec=metricSpec(segment,'rate');
   const total=findMetric(data.prices,totalSpec),rate=findMetric(data.prices,rateSpec),counts=data.counts;
   setText('kpi-total',fmt(counts.observations));
-  setText('kpi-total-note',`${fmt(counts.sales)} ventes · ${fmt(counts.rentals)} locations`);
-  const short=segment==='sale'?'vente totale':'loyer mensuel';
+  setText('kpi-total-note',`${fmt(counts.unknown_transactions)} transactions non renseignées · ${fmt(counts.sales)} ventes · ${fmt(counts.rentals)} locations`);
+  const short=segment==='supplied'?'CSV logements (base inconnue)':segment==='raw'?'CSV immobilier (unité inconnue)':segment==='sale'?'vente totale':'loyer mensuel';
   setText('kpi-median-label',`Prix médian · ${short}`);setText('kpi-mean-label',`Prix moyen · ${short}`);
   setText('kpi-median',money(total?.median_dzd,totalSpec.unit));setText('kpi-mean',money(total?.mean_dzd,totalSpec.unit));
   setText('kpi-median-note',`${fmt(total?.observations||0)} prix comparables`);setText('kpi-mean-note',`${fmt(total?.observations||0)} prix comparables`);
-  setText('kpi-rate-label',`Prix médian au m² · ${segment==='sale'?'vente':'location'}`);
-  setText('kpi-rate',money(rate?.median_dzd,rateSpec.unit));setText('kpi-rate-note',`${fmt(rate?.observations||0)} tarifs exploitables`);
-  setText('kpi-surface',finite(data.surface.mean_m2)?`${fmt(data.surface.mean_m2)} m²`:'—');
-  setText('kpi-surface-note',`${fmt(data.surface.observations)} surfaces vérifiées`);
+  setText('kpi-rate-label',segment==='raw'?'Montant par surface':`Médiane · ${rateSpec.label}`);
+  setText('kpi-rate',segment==='raw'?'—':money(rate?.median_dzd,rateSpec.unit));setText('kpi-rate-note',segment==='raw'?'Unité de surface inconnue':`${fmt(rate?.observations||0)} rapports ou tarifs exploitables`);
+  setText('kpi-surface-label',segment==='raw'?'Surface moyenne brute':'Superficie moyenne');
+  setText('kpi-surface',segment==='raw'?(finite(data.raw_surface?.mean_raw)?fmt(data.raw_surface.mean_raw):'—'):(finite(data.surface.mean_m2)?`${fmt(data.surface.mean_m2)} m²`:'—'));
+  setText('kpi-surface-note',segment==='raw'?`${fmt(data.raw_surface?.observations)} surfaces · unité inconnue`:`${fmt(data.surface.observations)} surfaces vérifiées`);
   setText('kpi-wilayas',fmt(counts.distinct_wilayas));setText('kpi-wilayas-note',`${fmt(counts.candidate_geography)} obs. à code provisoire`);
-  qualityList('quality-list', [['Prix comparables',counts.comparable_prices],['Transactions non renseignées',counts.unknown_transactions],['Prix de substitution',counts.price_placeholders],['Sans wilaya appariée',counts.without_wilaya],['Montants extrêmes signalés',counts.extreme_prices]]);
+  qualityList('quality-list', [['Montants CSV logements (DZD)',counts.supplied_dzd_count],['Montants CSV immobilier (bruts)',counts.raw_source_count],['Prix Lkeria comparables',counts.comparable_prices],['Transactions non renseignées',counts.unknown_transactions],['Prix de substitution',counts.price_placeholders],['Sans wilaya appariée',counts.without_wilaya],['Montants extrêmes signalés',counts.extreme_prices]]);
 }
 
 async function overview(f,segment,current){
@@ -101,20 +102,20 @@ function rhoText(value){return finite(value)?value.toFixed(4).replace('.',','):'
 async function superficies(f,segment,current){
   const spec=metricSpec(segment,surfaceKind.value);
   // Request a live, not precomputed, correlation in the selected transaction population.
-  const corrFilters={...f,transaction_type:f.transaction_type||segment,population:spec.population};
-  const [surface,correlation]=await Promise.all([getJSON('/api/analysis/surface',{...f,point_limit:500}),getJSON('/api/analysis/correlations',corrFilters)]);
+  const corrFilters={...f,population:spec.population};
+  const [surface,correlation]=await Promise.all([getJSON('/api/analysis/surface',{...f,population:spec.population,point_limit:500}),getJSON('/api/analysis/correlations',corrFilters)]);
   if(!current())return;
-  const plotted=scatter('surface-scatter',surface.data.points,spec,surface.meta.points.truncated);
+  const plotted=scatter('surface-scatter',surface.data.points,spec,surface.meta.points.truncated,surface.data.fit);
   const corr=correlation.data.correlations[spec.population];
-  const rho=corr?.spearman?.[spec.field]?.surface_m2,n=corr?.pair_counts?.[spec.field]?.surface_m2||0;
+  const rho=corr?.spearman?.[spec.field]?.[spec.xField||'surface_m2'],n=corr?.pair_counts?.[spec.field]?.[spec.xField||'surface_m2']||0;
   setText('surface-rho',rhoText(rho));
   setText('surface-rho-note',finite(rho)?`Association ${rho>0?'positive':rho<0?'négative':'nulle'} dans ${fmt(n)} paires complètes de prix et superficie. Cette mesure est descriptive.`:`Corrélation indisponible : ${fmt(n)} paires complètes, variation suffisante et au moins trois paires requises.`);
-  const fit=plotted.fit;
+  const fit=surface.data.fit||plotted.fit;
   setText('surface-regression-note',fit?`Pente log-log : ${rhoText(fit.slope)} · R² sur l’échelle log : ${rhoText(fit.rSquared)}. L’ajustement décrit uniquement les observations présentes.`:'Le modèle descriptif n’est pas estimé si les points sont incomplets, trop peu nombreux ou constants.');
-  setText('scatter-note',`${fmt(plotted.count)} points · ${spec.unit} · ${surface.meta.points.truncated?'points limités, aucun ajustement calculé sur un sous-échantillon tronqué.':'ajustement descriptif lorsque calculable; aucun test inférentiel.'}`);
+  setText('scatter-note',`${fmt(plotted.count)} points · ${spec.unit} · ${surface.meta.points.truncated?'échantillon déterministe pour le graphique ; ajustement calculé sur la population complète.':'ajustement descriptif lorsque calculable; aucun test inférentiel.'}`);
   const ordered=[...surface.data.groups].sort((a,b)=>Object.keys(bands).indexOf(a.id)-Object.keys(bands).indexOf(b.id));
-  setText('surface-bands-note',`Médiane (${spec.unit}) par classe`);
-  priceBar('surface-bands',ordered,spec,row=>bands[row.id]||row.label||'Non renseignée');
+  setText('surface-bands-note',segment==='raw'?'Surfaces brutes sans unité normalisée':`Médiane (${spec.unit}) par classe`);
+  priceBar('surface-bands',segment==='raw'?[]:ordered,spec,row=>bands[row.id]||row.label||'Non renseignée');
   heatmap('correlation-heatmap',corr,spec);
 }
 
@@ -141,7 +142,7 @@ const motivations={
   'H2-location':'Examiner la relation entre superficie et loyer mensuel affiché.',
   'H3-alt':'Explorer le lien entre la capacité du logement, mesurée en pièces, et le loyer affiché.'
 };
-const testFigures={'H1-alt':'comparaisons.png','H2-vente':'regressions.png','H2-location':'regressions.png','H3-alt':'correlations.png'};
+const testFigures={'H1-CSV':'comparaisons.png','H2-CSV':'regressions.png','H3-CSV':'correlations.png','H4-CSV':'correlations.png','H1-alt':'comparaisons.png','H2-vente':'regressions.png','H2-location':'regressions.png','H3-alt':'correlations.png'};
 
 function showFigure(url){
   if(!url?.startsWith('/api/analysis/figures/'))return;
@@ -154,16 +155,16 @@ function hypothesisCard(test,alpha,figures){
   const decision=test.decision||'Non testable';
   card.append(element('span','test-tag',test.id),element('h2','',test.question),element('span',`decision${decision==='H0 rejetée'?' rejected':''}`,decision));
   const row=element('div','hypothesis-stats');
-  for(const [label,value] of [['n',fmt(test.n)],['ρ',rhoText(test.rho)],['p exacte',pLabel(test.p_value)],['p Holm',pLabel(test.p_holm)]]){const cell=element('div');cell.append(element('span','',label),element('strong','',value));row.append(cell);}
+  for(const [label,value] of [['n',fmt(test.n)],[test.rho===undefined?'ε²':'ρ',rhoText(test.rho??test.effect)],['p',pLabel(test.p_value)],['p Holm',pLabel(test.p_holm)]]){const cell=element('div');cell.append(element('span','',label),element('strong','',value));row.append(cell);}
   card.append(row);
   const effect=element('div'),axis=element('div','effect-axis');
   if(finite(test.rho)){const fill=element('span','effect-fill');fill.style.left=`${50+Math.min(0,test.rho)*50}%`;fill.style.width=`${Math.abs(test.rho)*50}%`;axis.append(fill);}
   const labels=element('div','effect-labels');labels.append(element('span','','−1'),element('span','','ρ = 0'),element('span','','+1'));
   effect.append(axis,labels);card.append(effect);
-  const interpretation=finite(test.rho)?`L’association observée est ${test.rho>0?'positive':test.rho<0?'négative':'nulle'}. ${decision==='H0 rejetée'?'Le test rejette H0 au seuil corrigé.':'Le test ne rejette pas H0 au seuil corrigé; l’absence de lien n’est pas démontrée.'} L’importance pratique et la causalité restent à établir.`:'Le test ne dispose pas de suffisamment de données exploitables.';
+  const interpretation=finite(test.effect)?`Les distributions observées sont comparées entre wilayas (codes provisoires). ${decision}. L’échantillonnage reste inconnu.`:finite(test.rho)?`L’association observée est ${test.rho>0?'positive':test.rho<0?'négative':'nulle'}. ${decision==='H0 rejetée'?'Le test rejette H0 au seuil corrigé.':'Le test ne rejette pas H0 au seuil corrigé; l’absence de lien n’est pas démontrée.'} L’importance pratique et la causalité restent à établir.`:'Le test ne dispose pas de suffisamment de données exploitables.';
   card.append(element('p','',interpretation));
   const details=element('details');details.append(element('summary','','Hypothèses, méthode et limites'));
-  for(const [label,text] of [['Motivation',motivations[test.id]||test.question],['H0',test.h0],['H1',test.h1],['Méthode',`${test.method} ; seuil α = ${fmt(alpha*100)} % ; correction de Holm.`],['Intervalle de confiance',test.confidence_interval_reason||'Non estimé'],['Limites','Petit échantillon non représentatif, échangeabilité non établie, facteurs de confusion possibles et prix affichés.']]){
+  for(const [label,text] of [['Motivation',motivations[test.id]||test.question],['H0',test.h0],['H1',test.h1],['Méthode',`${test.method} ; seuil α = ${fmt(alpha*100)} % ; correction de Holm.`],['Intervalle de confiance',test.confidence_interval_95?`${test.confidence_interval_95.map(rhoText).join(' à ')}. ${test.confidence_interval_reason}`:test.confidence_interval_reason||'Non estimé'],['Limites','Provenance et indépendance non établies, facteurs de confusion possibles. Les populations sont analysées séparément.']]){
     const p=element('p');p.append(element('strong','',`${label} : `),document.createTextNode(text||'Non renseigné'));details.append(p);
   }
   const sensitivity=test.sensitivity_without_phase2_extreme_flag;if(sensitivity){const p=element('p');p.append(element('strong','','Sensibilité : '),document.createTextNode(`n = ${fmt(sensitivity.n)}, ρ = ${rhoText(sensitivity.rho)}, p brute = ${pLabel(sensitivity.p_value)}. Résultat secondaire non utilisé pour la décision principale.`));details.append(p);}
@@ -179,7 +180,7 @@ async function hypotheses(current){
   const tests=hyp.data.tests,decisions=tests.filter(test=>test.decision==='H0 rejetée').length;
   setText('hypothesis-audit',summary.data.verification.status==='passed'?'Audit vérifié':'Audit non disponible');
   const overview=document.getElementById('hypothesis-overview');overview.replaceChildren();
-  for(const [label,value] of [['Tests exploratoires',fmt(tests.length)],['H0 rejetées',fmt(decisions)],['Seuil familial',`${fmt(hyp.data.alpha*100)} %`],['Correction',hyp.data.correction]]){const card=element('div','panel');card.append(element('span','',label),element('strong','',value));overview.append(card);}
+  for(const [label,value] of [['Tests exploratoires',fmt(tests.length)],['H0 rejetées',fmt(decisions)],['Seuil familial',`${fmt(hyp.data.alpha*100)} %`],['Correction',hyp.data.correction+' · 2 familles']]){const card=element('div','panel');card.append(element('span','',label),element('strong','',value));overview.append(card);}
   const grid=document.getElementById('hypothesis-grid');grid.replaceChildren(...tests.map(test=>hypothesisCard(test,hyp.data.alpha,summary.data.figures)));
 }
 
@@ -227,7 +228,9 @@ async function refresh(){
 function filterError(err){const node=document.getElementById('filter-error');node.dataset.catalog='true';setText('filter-error-message',err.message);document.getElementById('retry-filters').hidden=false;node.hidden=false;}
 const filterController=initFilters(newFilters=>{
   filters=newFilters;table.resetPage();
-  if(['sale','rental'].includes(filters.transaction_type)){mode=filters.transaction_type;modeSelect.value=mode;modeSelect.disabled=true;}else modeSelect.disabled=false;
+  const forced=filters.source==='house_prices'?'supplied':filters.source==='real_estate'?'raw':['sale','rental'].includes(filters.transaction_type)?filters.transaction_type:null;
+  if(forced){mode=forced;modeSelect.value=mode;modeSelect.disabled=true;}
+  else {modeSelect.disabled=false;if(filters.source==='lkeria'&&['supplied','raw'].includes(mode)){mode='sale';modeSelect.value=mode;} if(!Object.keys(filters).length){mode='supplied';modeSelect.value=mode;}else if(mode==='supplied'&&(filters.commune||(filters.property_type&&!filters.property_type.startsWith('house_code_')&&filters.property_type!=='unknown'))){mode='raw';modeSelect.value=mode;}}
   if(!['hypotheses','sources','estimation'].includes(active))refresh();
 },filterError);
 const map=initMap((wid,cid)=>filterController.setLocation(wid,cid));

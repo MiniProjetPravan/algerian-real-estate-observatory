@@ -15,11 +15,11 @@ def fit(frame, price):
     residuals = y - (result.intercept + result.slope * x)
     centered = x - x.mean()
     leverage = 1 / len(x) + centered ** 2 / np.sum(centered ** 2)
-    leave_one_out = []
-    for i in range(len(x)):
-        remaining_x, remaining_y = np.delete(x, i), np.delete(y, i)
-        if np.ptp(remaining_x) > 0:
-            leave_one_out.append(linregress(remaining_x, remaining_y).slope)
+    # Closed-form leave-one-out slopes avoid repeatedly fitting thousands of rows.
+    n = len(x)-1
+    xx = np.sum(x*x)-x*x-(np.sum(x)-x)**2/n
+    xy = np.sum(x*y)-x*y-(np.sum(x)-x)*(np.sum(y)-y)/n
+    leave_one_out = (xy[xx>1e-12]/xx[xx>1e-12]).tolist()
     # Sparse heterogeneous groups do not justify model-based significance or confidence intervals.
     return {"n": len(pairs), "log_intercept": result.intercept, "log_slope": result.slope, "r_squared": result.rvalue ** 2,
             "residual_df": len(x) - 2, "residual_std_error_log": np.sqrt(np.sum(residuals ** 2) / (len(x) - 2)),

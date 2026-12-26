@@ -6,7 +6,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from ml.prepare_data import BASE, CATEGORICAL, NUMERIC, OPTIONAL, RESIDENTIAL
+from ml.prepare_data import BASE, CATEGORICAL, NUMERIC, OPTIONAL
 
 
 class PredictionError(ValueError):
@@ -24,8 +24,8 @@ def validate(payload, metadata):
     for name in BASE:
         if name not in payload or payload[name] is None:
             raise PredictionError("invalid_input", f"Champ obligatoire : {name}.")
-    if not isinstance(payload["type_code"], str) or payload["type_code"] not in RESIDENTIAL:
-        raise PredictionError("unsupported_category", "Seuls les biens résidentiels sont admissibles.")
+    if not isinstance(payload["type_code"], str) or payload["type_code"] not in {"house_code_0", "house_code_1", "house_code_2"}:
+        raise PredictionError("unsupported_category", "Choisissez un code de type du CSV house_prices (signification inconnue).")
     row = {}
     domain = metadata["domain"]
     for name in features:
@@ -46,7 +46,7 @@ def validate(payload, metadata):
             if bounds and not bounds["min"] <= value <= bounds["max"]:
                 raise PredictionError("outside_distribution", f"{name} hors de la plage observée.")
         row[name] = value
-    if not any(all(row[name] == location[name] for name in ("wilaya_id", "commune_id", "type_code"))
+    if not any(all(row[name] == location[name] for name in ("wilaya_id", "type_code"))
                for location in domain["locations"]):
         raise PredictionError("outside_distribution", "Cette combinaison de commune et de type de bien est inconnue.")
     return pd.DataFrame([row], columns=features)
@@ -64,10 +64,10 @@ def load_model(path, training_id):
 def predict(payload, metadata, path):
     row = validate(payload, metadata)
     if metadata["status"] != "ready":
-        raise PredictionError("model_unavailable", "Données de vente résidentielle insuffisantes pour entraîner et valider un modèle.")
+        raise PredictionError("model_unavailable", "Données insuffisantes pour entraîner et valider un modèle.")
     model = load_model(str(path), metadata["training_id"])
     total = float(model.predict(row)[0])
     if not math.isfinite(total) or total <= 0:
         raise PredictionError("outside_distribution", "Le modèle ne fournit pas une estimation positive pour cette entrée.")
     return {"estimated_price_dzd": total, "estimated_price_per_m2_dzd": total / float(row.surface_m2.iloc[0]),
-            "model": metadata["selected_model"], "warnings": metadata["limitations"]}
+            "model": metadata["selected_model"], "target_scope": metadata["audit"]["target_scope"], "warnings": metadata["limitations"]}

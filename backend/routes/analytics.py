@@ -8,7 +8,7 @@ from backend.utils.filters import check_parameters, choice, integer, parse_filte
 from backend.utils.responses import ApiError, response
 
 bp = Blueprint("analytics", __name__, url_prefix="/api")
-PRICE_SCOPE = "Known sale/rental price bases only for price summaries; transaction and unit basis are kept separate. Advertised values and extreme flags are retained."
+PRICE_SCOPE = "Original DZD amounts, original raw unknown-unit amounts and known sale/rental prices are aggregated separately. Advertised values and extreme flags are retained."
 SNAPSHOT_SCOPE = "Phase 4 audited analysis snapshot; independent of live REST filters."
 
 
@@ -33,10 +33,10 @@ def geographic():
 
 @bp.get("/analysis/surface")
 def surface():
-    filters = parse_filters(request.args, extra={"point_limit"})
+    filters = parse_filters(request.args, extra={"point_limit", "population"})
     limit = integer(request.args.get("point_limit", "200"), "point_limit", 1, 500)
-    groups, points, total = service.surface_analysis(filters, limit)
-    return dynamic({"groups": groups, "points": points}, filters,
+    groups, points, total, fit = service.surface_analysis(filters, limit, choice(request.args["population"], "population", phase4.POPULATIONS) if "population" in request.args else None)
+    return dynamic({"groups": groups, "points": points, "fit": fit}, filters,
                    points={"total": total, "returned": len(points), "limit": limit, "truncated": total > len(points), "order": "record_id"})
 
 

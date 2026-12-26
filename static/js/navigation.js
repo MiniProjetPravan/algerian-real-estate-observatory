@@ -5,7 +5,7 @@ const titles = {
   caracteristiques: ['Analyse du marché', 'Caractéristiques des biens', 'Comparez les types, les pièces et les caractéristiques disponibles.'],
   hypotheses: ['Analyse statistique', 'Hypothèses et résultats', 'Consultez les résultats exploratoires audités de la Phase 4.'],
   explorateur: ['Données', 'Explorateur de données', 'Recherchez, triez et exportez les observations immobilières filtrées.'],
-  estimation: ['Prédiction', 'Estimation du prix immobilier', 'Explorez les caractéristiques prises en charge et les performances sur des annonces de vente résidentielle.'],
+  estimation: ['Prédiction', 'Estimation du prix immobilier', 'Estimez le montant DZD du fichier logements fourni et consultez les performances sur les données de test.'],
   sources: ['Données', 'Sources et méthodologie', 'Comprenez la provenance, les traitements et les limites du projet.']
 };
 

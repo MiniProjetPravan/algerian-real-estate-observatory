@@ -99,21 +99,22 @@ function logFit(points) {
   return {slope,intercept:my-slope*mx,rSquared:xy**2/(xx*yy),n:points.length};
 }
 
-export function scatter(id, points, spec, truncated) {
-  const data=points.filter(point=>point.transaction_type===spec.transaction && finite(point.surface_m2) && point.surface_m2>0 &&
+export function scatter(id, points, spec, truncated, fullFit) {
+  const xField=spec.xField||'surface_m2', xUnit=spec.xUnit||'m²';
+  const data=points.filter(point=>point.transaction_type===spec.transaction && (!spec.source||point.source_code===spec.source) && finite(point[xField]) && point[xField]>0 &&
     finite(point[spec.field]) && point[spec.field]>0 && (spec.metric!=='advertised_dzd' || point.price_basis===spec.basis))
-    .map(point=>({x:point.surface_m2,y:point[spec.field],flag:point.extreme_price_screen}));
+    .map(point=>({x:point[xField],y:point[spec.field],flag:point.extreme_price_screen}));
   if(!data.length) {render(id,null);return {count:0,fit:null};}
-  const fit=truncated ? null : logFit(data);
-  const datasets=[{label:'Prix affiché',data:data.filter(p=>!p.flag),backgroundColor:teal,pointRadius:5,pointHoverRadius:7}];
+  const fit=fullFit || (truncated ? null : logFit(data));
+  const datasets=[{label:'Montant source',data:data.filter(p=>!p.flag),backgroundColor:teal,pointRadius:5,pointHoverRadius:7}];
   if(data.some(p=>p.flag)) datasets.push({label:'Prix extrême signalé',data:data.filter(p=>p.flag),backgroundColor:amber,pointRadius:6,pointHoverRadius:8});
   if(fit) {
     const low=Math.min(...data.map(p=>p.x)),high=Math.max(...data.map(p=>p.x));
     datasets.push({label:'Ajustement log-log descriptif',data:[low,high].map(x=>({x,y:Math.exp(fit.intercept+fit.slope*Math.log(x))})),showLine:true,pointRadius:0,pointHoverRadius:0,borderColor:'#586f7d',borderDash:[5,4],borderWidth:2});
   }
   const opts=commonOptions();opts.plugins.legend.display=true;opts.plugins.legend.position='bottom';
-  opts.scales={x:axis('Superficie (m²) · échelle log.',{callback:value=>fmtCompact(value)},{type:'logarithmic'}),y:axis(`${spec.unit} · échelle log.`,{callback:value=>fmtCompact(value)},{type:'logarithmic'})};
-  opts.plugins.tooltip.callbacks={label:ctx=>`${fmt(ctx.raw.x)} m² · ${money(ctx.raw.y,spec.unit)}`};
+  opts.scales={x:axis(`Superficie (${xUnit}) · échelle log.`,{callback:value=>fmtCompact(value)},{type:'logarithmic'}),y:axis(`${spec.unit} · échelle log.`,{callback:value=>fmtCompact(value)},{type:'logarithmic'})};
+  opts.plugins.tooltip.callbacks={label:ctx=>`${fmt(ctx.raw.x)} ${xUnit} · ${money(ctx.raw.y,spec.unit)}`};
   render(id,{type:'scatter',data:{datasets},options:opts});
   return {count:data.length,fit};
 }
@@ -146,7 +147,7 @@ export function heatmap(containerId, result, spec) {
   const matrix=result?.spearman || {},counts=result?.pair_counts || {};
   const keys=Object.keys(matrix).sort((a,b)=>a===spec.field?-1:b===spec.field?1:a==='surface_m2'?-1:b==='surface_m2'?1:a.localeCompare(b));
   if(!keys.length){container.append(element('p','notice','Effectifs insuffisants ou variables constantes.'));return;}
-  const titles={price_dzd:spec.label,price_per_m2_dzd:'Prix de vente/m²',monthly_rent_per_m2_dzd:'Loyer/m²',surface_m2:'Surface',rooms:'Pièces',bathrooms:'Salles de bains',floor:'Étage',building_age_years:'Âge',condition_score:'État (score)',distance_to_center_km:'Distance',has_parking:'Parking',has_elevator:'Ascenseur'};
+  const titles={raw_price:'Montant brut',raw_area:'Surface brute',supplied_ratio:'Montant/surface',price_dzd:spec.label,price_per_m2_dzd:'Prix de vente/m²',monthly_rent_per_m2_dzd:'Loyer/m²',surface_m2:'Surface',rooms:'Pièces',bathrooms:'Salles de bains',floor:'Étage',building_age_years:'Âge',condition_score:'État (score)',location_tier:'Localisation (code)',has_legal_deed:'Acte',distance_to_center_km:'Distance',has_parking:'Parking',has_elevator:'Ascenseur'};
   const gridNode=element('div','heatmap');gridNode.style.gridTemplateColumns=`minmax(66px,auto) repeat(${keys.length},minmax(52px,1fr))`;
   gridNode.append(element('div','heat-label'));
   keys.forEach(key=>gridNode.append(element('div','heat-label',titles[key]||key)));

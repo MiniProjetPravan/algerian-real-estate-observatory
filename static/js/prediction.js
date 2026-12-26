@@ -21,13 +21,13 @@ export function initPrediction() {
 
   function updateCommunes() {
     const rows = metadata.domain.locations.filter(row => row.wilaya_id === select('wilaya_id').value);
-    fill(select('commune_id'), unique(rows, 'commune_id', row => row.commune_name), 'Choisir une commune');
+    if (metadata.features.includes('commune_id')) fill(select('commune_id'), unique(rows, 'commune_id', row => row.commune_name), 'Choisir une commune');
     updateTypes();
   }
 
   function updateTypes() {
     const rows = metadata.domain.locations.filter(row => row.wilaya_id === select('wilaya_id').value &&
-      row.commune_id === select('commune_id').value);
+      (!metadata.features.includes('commune_id') || row.commune_id === select('commune_id').value));
     fill(select('type_code'), unique(rows, 'type_code', row => typeLabel(row.type_code)), 'Choisir un type');
   }
 
@@ -48,6 +48,10 @@ export function initPrediction() {
 
   function renderFeatures(features) {
     metadata = features;
+    const commune = select('commune_id');
+    commune.closest('label').hidden = !features.features.includes('commune_id');
+    commune.required = features.features.includes('commune_id');
+    commune.disabled = !commune.required;
     fill(select('wilaya_id'), unique(features.domain.locations, 'wilaya_id', row => row.wilaya_name), 'Choisir une wilaya');
     updateCommunes();
     limits(select('surface_m2'), 'surface_m2');
@@ -71,14 +75,14 @@ export function initPrediction() {
     }
     fields.disabled = !features.domain.locations.length;
     setText('prediction-feature-note', features.status === 'ready'
-      ? 'Les champs facultatifs peuvent être laissés vides. La saisie est limitée au domaine d’entraînement.'
-      : 'Les valeurs proposées proviennent des annonces admissibles. Aucun modèle entraîné.');
+      ? 'Les codes de type du CSV n’ont pas de définition connue. Les champs facultatifs peuvent être laissés vides ; la saisie est limitée au domaine d’entraînement.'
+      : 'Les valeurs proposées proviennent du CSV admissible. Aucun modèle entraîné.');
   }
 
   function renderMetrics(data, importance) {
     const ready = data.status === 'ready';
     setText('prediction-status-title', ready ? `Modèle disponible · ${data.selected_model}` : 'Entraînement impossible avec les données actuelles');
-    setText('prediction-status-text', ready ? 'Modèle sélectionné par validation croisée sur des groupes indépendants.'
+    setText('prediction-status-text', ready ? 'Modèle du montant DZD fourni, sélectionné par validation croisée sur des groupes distincts. Transaction et base inconnues.'
       : `${fmt(data.audit.eligible_rows)} annonces admissibles sur ${fmt(data.audit.mysql_rows)} observations. Au moins ${fmt(data.audit.minimum_rows)} annonces et ${fmt(data.audit.minimum_groups)} groupes sont requis.`);
     setText('prediction-sample', `Entraînement : ${fmt(data.training_rows)} · Test : ${fmt(data.testing_rows)}`);
     const rows = document.getElementById('prediction-metrics');
@@ -94,10 +98,12 @@ export function initPrediction() {
     const hasImportance = importance.status === 'ready' && importance.features.length > 0;
     document.getElementById('prediction-importance-wrap').hidden = !hasImportance;
     document.getElementById('prediction-importance-empty').hidden = hasImportance;
+    const ranked = [...importance.features].sort((a,b)=>b.mean_mae_increase-a.mean_mae_increase);
+    const labels = {wilaya_id:'Wilaya (code)',type_code:'Type (code)',surface_m2:'Superficie'};
     if (hasImportance) chart = new Chart(document.getElementById('prediction-importance'), {
-      type:'bar', data:{labels:importance.features.map(row => characteristics[row.feature] || row.feature),
-        datasets:[{label:'Variation de MAE (DZD)', data:importance.features.map(row => row.mean_mae_increase), backgroundColor:'#14877e'}]},
-      options:{indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}}
+      type:'bar', data:{labels:ranked.map(row => labels[row.feature] || characteristics[row.feature] || row.feature),
+        datasets:[{label:'Variation de MAE (DZD)', data:ranked.map(row => row.mean_mae_increase), backgroundColor:'#14877e'}]},
+      options:{indexAxis:'y', responsive:true, maintainAspectRatio:false, locale:'fr-FR', scales:{y:{ticks:{autoSkip:false,font:{size:10}}}}, plugins:{legend:{display:false}}}
     });
   }
 
@@ -118,7 +124,7 @@ export function initPrediction() {
     try {
       const result = (await postJSON('/api/predict', data)).data;
       setText('prediction-total', money(result.estimated_price_dzd));
-      setText('prediction-rate', money(result.estimated_price_per_m2_dzd, 'DZD/m²'));
+      setText('prediction-rate', money(result.estimated_price_per_m2_dzd, 'DZD/m² (ratio)'));
     } catch (err) { error.textContent = err.message; error.hidden = false; }
     finally { submitting = false; fields.disabled = false; }
   });

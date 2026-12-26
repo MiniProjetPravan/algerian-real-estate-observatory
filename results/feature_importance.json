@@ -1,5 +1,76 @@
 {
-  "status": "insufficient_data",
-  "method": null,
-  "features": []
+  "status": "ready",
+  "method": "permutation_mae_on_test",
+  "features": [
+    {
+      "feature": "wilaya_id",
+      "mean_mae_increase": 6285953.04864169,
+      "std": 115295.28242191955
+    },
+    {
+      "feature": "type_code",
+      "mean_mae_increase": 1282434.2971787096,
+      "std": 44311.676936644
+    },
+    {
+      "feature": "surface_m2",
+      "mean_mae_increase": 12897666.341967145,
+      "std": 214213.6062326569
+    },
+    {
+      "feature": "location_tier",
+      "mean_mae_increase": 2616235.3911441136,
+      "std": 72624.24569242916
+    },
+    {
+      "feature": "condition_score",
+      "mean_mae_increase": 674802.7040883264,
+      "std": 35023.5329510046
+    },
+    {
+      "feature": "has_legal_deed",
+      "mean_mae_increase": 425655.20574584097,
+      "std": 15989.504457205983
+    },
+    {
+      "feature": "rooms",
+      "mean_mae_increase": 286495.31519761146,
+      "std": 17355.635062293895
+    },
+    {
+      "feature": "floor",
+      "mean_mae_increase": 34199.759126374964,
+      "std": 4771.492589539461
+    },
+    {
+      "feature": "bathrooms",
+      "mean_mae_increase": 83606.16749621158,
+      "std": 7438.2883544481865
+    },
+    {
+      "feature": "building_age_years",
+      "mean_mae_increase": 524919.0302122536,
+      "std": 31252.91116569713
+    },
+    {
+      "feature": "has_elevator",
+      "mean_mae_increase": 125160.70781761128,
+      "std": 6487.371249071933
+    },
+    {
+      "feature": "has_parking",
+      "mean_mae_increase": 50883.86921143203,
+      "std": 3848.630938269902
+    },
+    {
+      "feature": "has_garden_or_terrace",
+      "mean_mae_increase": 229339.21090959158,
+      "std": 14503.227161875766
+    },
+    {
+      "feature": "distance_to_center_km",
+      "mean_mae_increase": 182726.7851685968,
+      "std": 12215.617719951657
+    }
+  ]
 }

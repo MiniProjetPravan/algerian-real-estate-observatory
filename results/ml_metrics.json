@@ -1,8 +1,8 @@
 {
-  "status": "insufficient_data",
-  "training_id": "95e8a40e08d1b31a361d030a42eeda5ffdac2d55e33477fdc2df86b4f864afd3",
-  "training_date": null,
-  "evaluated_at": "2026-12-26T19:50:29+00:00",
+  "status": "ready",
+  "training_id": "f60e211054292d140de5047702ab6e18aa2741328876a215aae79237edf07cec",
+  "training_date": "2026-12-26T20:00:59+00:00",
+  "evaluated_at": "2026-12-26T20:00:20+00:00",
   "sklearn_version": "1.9.0",
   "seed": 42,
   "target": "price_dzd",
@@ -13,62 +13,367 @@
       "sale": 15,
       "rental": 7
     },
+    "eligible_by_source": {
+      "house_prices": 10000
+    },
+    "separate_verified_sale_candidates": 2,
+    "target_scope": "house_prices: price_dzd, transaction and basis unverified",
     "excluded_sequentially": {
-      "transaction_non_vente": 19870,
-      "base_prix_incompatible": 12,
-      "type_non_residentiel": 1,
+      "source_cible_incompatible": 9885,
+      "type_code_inconnu": 0,
       "prix_ou_surface_invalide": 0,
-      "geographie_non_confirmee": 0,
+      "wilaya_absente": 0,
       "caracteristiques_invalides": 0,
       "doublon_inter_source_signale": 0,
       "identifiant_repeté": 0
     },
-    "eligible_rows": 2,
-    "independent_groups": 2,
+    "eligible_rows": 10000,
+    "independent_groups": 9986,
     "missing_features": {
       "wilaya_id": 0,
-      "commune_id": 0,
       "type_code": 0,
       "surface_m2": 0,
+      "commune_id": 10000,
+      "location_tier": 0,
+      "condition_score": 0,
+      "has_legal_deed": 0,
       "rooms": 0,
-      "property_condition": 2,
-      "floor": 2,
-      "bathrooms": 2,
-      "building_age_years": 2,
-      "has_elevator": 2,
-      "has_parking": 2,
-      "has_garden_or_terrace": 2,
-      "distance_to_center_km": 2
+      "property_condition": 10000,
+      "floor": 0,
+      "bathrooms": 0,
+      "building_age_years": 0,
+      "has_elevator": 0,
+      "has_parking": 0,
+      "has_garden_or_terrace": 0,
+      "distance_to_center_km": 0
     },
-    "price_min": 85000000.0,
-    "price_max": 120000000.0,
-    "price_skew": null,
+    "price_min": 3800000.0,
+    "price_max": 184090000.0,
+    "price_skew": 2.398429668016551,
     "extreme_flags_retained": 0,
     "minimum_rows": 50,
     "minimum_groups": 25
   },
-  "training_rows": 0,
-  "testing_rows": 0,
+  "training_rows": 7999,
+  "testing_rows": 2001,
   "features": [
     "wilaya_id",
-    "commune_id",
     "type_code",
     "surface_m2",
-    "rooms"
+    "location_tier",
+    "condition_score",
+    "has_legal_deed",
+    "rooms",
+    "floor",
+    "bathrooms",
+    "building_age_years",
+    "has_elevator",
+    "has_parking",
+    "has_garden_or_terrace",
+    "distance_to_center_km"
   ],
-  "selected_model": null,
+  "selected_model": "Gradient Boosting Regressor",
   "models": {
-    "Dummy Regressor": null,
-    "Linear Regression": null,
-    "Random Forest Regressor": null,
-    "Gradient Boosting Regressor": null
+    "Dummy Regressor": {
+      "cv_mae": 14045131.192933083,
+      "training_seconds": 0.2224073999095708,
+      "parameters": {},
+      "test": {
+        "mae": 14147851.074462768,
+        "rmse": 24055226.1431399,
+        "r2": -0.13200138042688647,
+        "median_absolute_error": 7800000.0
+      }
+    },
+    "Linear Regression": {
+      "cv_mae": 2531551.7103798306,
+      "training_seconds": 0.5285581001080573,
+      "parameters": {
+        "func": "log1p",
+        "inverse_func": "expm1"
+      },
+      "test": {
+        "mae": 2569814.377323746,
+        "rmse": 4360720.426716972,
+        "r2": 0.9627998615061107,
+        "median_absolute_error": 1473022.2656706274
+      }
+    },
+    "Random Forest Regressor": {
+      "cv_mae": 2950061.5825035125,
+      "training_seconds": 22.295004999963567,
+      "parameters": {
+        "func": "log1p",
+        "inverse_func": "expm1",
+        "regressor__model__max_depth": null,
+        "regressor__model__min_samples_leaf": 3
+      },
+      "test": {
+        "mae": 2898960.270217345,
+        "rmse": 4994486.4348892765,
+        "r2": 0.9512011323944183,
+        "median_absolute_error": 1637597.5943167396
+      }
+    },
+    "Gradient Boosting Regressor": {
+      "cv_mae": 2102054.63755555,
+      "training_seconds": 14.191023200051859,
+      "parameters": {
+        "func": "log1p",
+        "inverse_func": "expm1",
+        "regressor__model__learning_rate": 0.1,
+        "regressor__model__max_depth": 3
+      },
+      "test": {
+        "mae": 2097487.7960146153,
+        "rmse": 3529120.8695280603,
+        "r2": 0.9756352963137542,
+        "median_absolute_error": 1271633.355803471
+      }
+    }
   },
-  "subgroups": {},
+  "subgroups": {
+    "wilaya_id": [
+      {
+        "group": "DZ006",
+        "n": 102,
+        "metrics": {
+          "mae": 2457401.8801644333,
+          "rmse": 3830890.353437494,
+          "r2": 0.9615709361054338,
+          "median_absolute_error": 1537427.7495954884
+        }
+      },
+      {
+        "group": "DZ007",
+        "n": 51,
+        "metrics": {
+          "mae": 1874503.2244933355,
+          "rmse": 2292566.982874932,
+          "r2": 0.9693641391788215,
+          "median_absolute_error": 1686876.7329033613
+        }
+      },
+      {
+        "group": "DZ009",
+        "n": 114,
+        "metrics": {
+          "mae": 1946340.0895172884,
+          "rmse": 3375882.3189877137,
+          "r2": 0.9628809386659567,
+          "median_absolute_error": 1299482.5237989416
+        }
+      },
+      {
+        "group": "DZ013",
+        "n": 91,
+        "metrics": {
+          "mae": 1398600.6072149284,
+          "rmse": 1945789.295827329,
+          "r2": 0.9812103352720432,
+          "median_absolute_error": 1086915.2512731738
+        }
+      },
+      {
+        "group": "DZ015",
+        "n": 71,
+        "metrics": {
+          "mae": 1564202.2439231218,
+          "rmse": 2178431.3571407427,
+          "r2": 0.9667266471571665,
+          "median_absolute_error": 1188634.2021852843
+        }
+      },
+      {
+        "group": "DZ016",
+        "n": 492,
+        "metrics": {
+          "mae": 2685384.2260495354,
+          "rmse": 4517334.560019881,
+          "r2": 0.9749781402358482,
+          "median_absolute_error": 1424320.6111720465
+        }
+      },
+      {
+        "group": "DZ018",
+        "n": 36,
+        "metrics": {
+          "mae": 1979457.7402883177,
+          "rmse": 2871127.866901327,
+          "r2": 0.9549813335140211,
+          "median_absolute_error": 1320666.079393261
+        }
+      },
+      {
+        "group": "DZ019",
+        "n": 112,
+        "metrics": {
+          "mae": 1390060.0037138911,
+          "rmse": 1835310.0469664703,
+          "r2": 0.9860428188340145,
+          "median_absolute_error": 966592.0365223419
+        }
+      },
+      {
+        "group": "DZ022",
+        "n": 64,
+        "metrics": {
+          "mae": 1223725.634964025,
+          "rmse": 1639217.6885612744,
+          "r2": 0.9817017230900924,
+          "median_absolute_error": 980897.5081814248
+        }
+      },
+      {
+        "group": "DZ023",
+        "n": 135,
+        "metrics": {
+          "mae": 2114851.7283868166,
+          "rmse": 3759665.6934296493,
+          "r2": 0.9688872411980102,
+          "median_absolute_error": 1189084.507276902
+        }
+      },
+      {
+        "group": "DZ025",
+        "n": 175,
+        "metrics": {
+          "mae": 1128391.5700415696,
+          "rmse": 1599995.839508499,
+          "r2": 0.9866629875690828,
+          "median_absolute_error": 849098.8133216128
+        }
+      },
+      {
+        "group": "DZ027",
+        "n": 51,
+        "metrics": {
+          "mae": 3319817.4455153435,
+          "rmse": 4967335.119713171,
+          "r2": 0.9428274234428686,
+          "median_absolute_error": 2182274.6297499724
+        }
+      },
+      {
+        "group": "DZ031",
+        "n": 278,
+        "metrics": {
+          "mae": 2413064.90843495,
+          "rmse": 3838717.264340048,
+          "r2": 0.9716309231884974,
+          "median_absolute_error": 1472671.3833409734
+        }
+      },
+      {
+        "group": "DZ035",
+        "n": 97,
+        "metrics": {
+          "mae": 1378154.3402842188,
+          "rmse": 1704152.8421470744,
+          "r2": 0.9891975832725943,
+          "median_absolute_error": 1177837.6347558089
+        }
+      },
+      {
+        "group": "DZ036",
+        "n": 41,
+        "metrics": {
+          "mae": 1852075.0929566622,
+          "rmse": 2826477.727274552,
+          "r2": 0.9568833791423904,
+          "median_absolute_error": 1042647.1010867115
+        }
+      },
+      {
+        "group": "DZ042",
+        "n": 91,
+        "metrics": {
+          "mae": 2542831.5134544126,
+          "rmse": 4652636.262530392,
+          "r2": 0.9586402943537681,
+          "median_absolute_error": 1375489.3355381228
+        }
+      }
+    ],
+    "type_code": [
+      {
+        "group": "house_code_0",
+        "n": 1382,
+        "metrics": {
+          "mae": 1264607.8588718625,
+          "rmse": 1706429.864441146,
+          "r2": 0.9556348700870477,
+          "median_absolute_error": 976021.7290416965
+        }
+      },
+      {
+        "group": "house_code_1",
+        "n": 310,
+        "metrics": {
+          "mae": 2335968.4852921115,
+          "rmse": 3022504.22664329,
+          "r2": 0.9435479976995925,
+          "median_absolute_error": 1859133.414196169
+        }
+      },
+      {
+        "group": "house_code_2",
+        "n": 309,
+        "metrics": {
+          "mae": 5583284.104931316,
+          "rmse": 7646218.321223465,
+          "r2": 0.9269839541980485,
+          "median_absolute_error": 3852953.052633282
+        }
+      }
+    ],
+    "price_range": [
+      {
+        "group": "(-inf, 13910000.0]",
+        "n": 453,
+        "metrics": {
+          "mae": 930174.0133184621,
+          "rmse": 1134734.8363434772,
+          "r2": 0.7479619948075892,
+          "median_absolute_error": 808644.9573950283
+        }
+      },
+      {
+        "group": "(13910000.0, 20240000.0]",
+        "n": 496,
+        "metrics": {
+          "mae": 1000741.3776137788,
+          "rmse": 1295138.798333092,
+          "r2": 0.5038341276194619,
+          "median_absolute_error": 822587.4442461692
+        }
+      },
+      {
+        "group": "(20240000.0, 31760000.0]",
+        "n": 530,
+        "metrics": {
+          "mae": 1697688.0886893377,
+          "rmse": 2155828.1186981155,
+          "r2": 0.6028090325071446,
+          "median_absolute_error": 1452280.3686058577
+        }
+      },
+      {
+        "group": "(31760000.0, inf]",
+        "n": 522,
+        "metrics": {
+          "mae": 4558547.589061683,
+          "rmse": 6349245.230843538,
+          "r2": 0.9394225256750947,
+          "median_absolute_error": 3177668.9806132354
+        }
+      }
+    ]
+  },
   "limitations": [
-    "Effectifs insuffisants pour un test indépendant et une validation croisée par groupes.",
-    "Prix affichés par les vendeurs, sans valeur d’expertise officielle.",
-    "Échantillon de convenance, couverture géographique et représentativité limitées.",
-    "Les transactions inconnues et les unités non vérifiées sont exclues.",
+    "Montant price_dzd du CSV fourni : nature du prix, provenance et transaction non vérifiées. Aucune valeur d’expertise officielle.",
+    "Le modèle reproduit les relations internes du fichier, potentiellement synthétique ; sa validité sur le marché réel reste inconnue.",
+    "Les annonces Lkeria et le second CSV restent séparés, faute de bases de prix comparables. Les codes de type et de wilaya du CSV sont interprétés provisoirement.",
     "Les importances mesurent une contribution prédictive, sans preuve de causalité.",
     "La densité de population est indisponible dans le référentiel actuel."
   ],
@@ -77,40 +382,416 @@
       {
         "wilaya_id": "DZ016",
         "wilaya_name": "Alger",
-        "commune_id": "DZ016_cheraga_ain-benian",
-        "commune_name": "Ain Benian",
-        "type_code": "villa"
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_0"
+      },
+      {
+        "wilaya_id": "DZ036",
+        "wilaya_name": "El Tarf",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_0"
+      },
+      {
+        "wilaya_id": "DZ023",
+        "wilaya_name": "Annaba",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_0"
+      },
+      {
+        "wilaya_id": "DZ031",
+        "wilaya_name": "Oran",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_2"
       },
       {
         "wilaya_id": "DZ016",
         "wilaya_name": "Alger",
-        "commune_id": "DZ016_cheraga_dely-ibrahim",
-        "commune_name": "Dely Ibrahim",
-        "type_code": "duplex"
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_1"
+      },
+      {
+        "wilaya_id": "DZ025",
+        "wilaya_name": "Constantine",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_0"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_2"
+      },
+      {
+        "wilaya_id": "DZ031",
+        "wilaya_name": "Oran",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_0"
+      },
+      {
+        "wilaya_id": "DZ042",
+        "wilaya_name": "Tipaza",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_0"
+      },
+      {
+        "wilaya_id": "DZ025",
+        "wilaya_name": "Constantine",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_2"
+      },
+      {
+        "wilaya_id": "DZ009",
+        "wilaya_name": "Blida",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_2"
+      },
+      {
+        "wilaya_id": "DZ013",
+        "wilaya_name": "Tlemcen",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_0"
+      },
+      {
+        "wilaya_id": "DZ027",
+        "wilaya_name": "Mostaganem",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_2"
+      },
+      {
+        "wilaya_id": "DZ027",
+        "wilaya_name": "Mostaganem",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_0"
+      },
+      {
+        "wilaya_id": "DZ036",
+        "wilaya_name": "El Tarf",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_2"
+      },
+      {
+        "wilaya_id": "DZ006",
+        "wilaya_name": "Béjaïa",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_0"
+      },
+      {
+        "wilaya_id": "DZ007",
+        "wilaya_name": "Biskra",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_0"
+      },
+      {
+        "wilaya_id": "DZ023",
+        "wilaya_name": "Annaba",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_2"
+      },
+      {
+        "wilaya_id": "DZ006",
+        "wilaya_name": "Béjaïa",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_1"
+      },
+      {
+        "wilaya_id": "DZ031",
+        "wilaya_name": "Oran",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_1"
+      },
+      {
+        "wilaya_id": "DZ035",
+        "wilaya_name": "Boumerdès",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_0"
+      },
+      {
+        "wilaya_id": "DZ022",
+        "wilaya_name": "Sidi Bel Abbès",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_0"
+      },
+      {
+        "wilaya_id": "DZ019",
+        "wilaya_name": "Sétif",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_2"
+      },
+      {
+        "wilaya_id": "DZ009",
+        "wilaya_name": "Blida",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_0"
+      },
+      {
+        "wilaya_id": "DZ018",
+        "wilaya_name": "Jijel",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_0"
+      },
+      {
+        "wilaya_id": "DZ013",
+        "wilaya_name": "Tlemcen",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_2"
+      },
+      {
+        "wilaya_id": "DZ019",
+        "wilaya_name": "Sétif",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_0"
+      },
+      {
+        "wilaya_id": "DZ013",
+        "wilaya_name": "Tlemcen",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_1"
+      },
+      {
+        "wilaya_id": "DZ042",
+        "wilaya_name": "Tipaza",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_2"
+      },
+      {
+        "wilaya_id": "DZ035",
+        "wilaya_name": "Boumerdès",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_1"
+      },
+      {
+        "wilaya_id": "DZ025",
+        "wilaya_name": "Constantine",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_1"
+      },
+      {
+        "wilaya_id": "DZ015",
+        "wilaya_name": "Tizi Ouzou",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_0"
+      },
+      {
+        "wilaya_id": "DZ006",
+        "wilaya_name": "Béjaïa",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_2"
+      },
+      {
+        "wilaya_id": "DZ036",
+        "wilaya_name": "El Tarf",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_1"
+      },
+      {
+        "wilaya_id": "DZ018",
+        "wilaya_name": "Jijel",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_1"
+      },
+      {
+        "wilaya_id": "DZ015",
+        "wilaya_name": "Tizi Ouzou",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_1"
+      },
+      {
+        "wilaya_id": "DZ042",
+        "wilaya_name": "Tipaza",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_1"
+      },
+      {
+        "wilaya_id": "DZ035",
+        "wilaya_name": "Boumerdès",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_2"
+      },
+      {
+        "wilaya_id": "DZ019",
+        "wilaya_name": "Sétif",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_1"
+      },
+      {
+        "wilaya_id": "DZ023",
+        "wilaya_name": "Annaba",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_1"
+      },
+      {
+        "wilaya_id": "DZ022",
+        "wilaya_name": "Sidi Bel Abbès",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_2"
+      },
+      {
+        "wilaya_id": "DZ015",
+        "wilaya_name": "Tizi Ouzou",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_2"
+      },
+      {
+        "wilaya_id": "DZ007",
+        "wilaya_name": "Biskra",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_1"
+      },
+      {
+        "wilaya_id": "DZ022",
+        "wilaya_name": "Sidi Bel Abbès",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_1"
+      },
+      {
+        "wilaya_id": "DZ027",
+        "wilaya_name": "Mostaganem",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_1"
+      },
+      {
+        "wilaya_id": "DZ018",
+        "wilaya_name": "Jijel",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_2"
+      },
+      {
+        "wilaya_id": "DZ007",
+        "wilaya_name": "Biskra",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_2"
+      },
+      {
+        "wilaya_id": "DZ009",
+        "wilaya_name": "Blida",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "house_code_1"
       }
     ],
     "ranges": {
       "surface_m2": {
-        "min": 168.0,
-        "max": 340.0
+        "min": 42.0,
+        "max": 550.0
+      },
+      "location_tier": {
+        "min": 1.0,
+        "max": 5.0
+      },
+      "condition_score": {
+        "min": 1.0,
+        "max": 5.0
+      },
+      "has_legal_deed": {
+        "min": 0.0,
+        "max": 1.0
       },
       "rooms": {
-        "min": 5.0,
-        "max": 7.0
+        "min": 1.0,
+        "max": 10.0
+      },
+      "floor": {
+        "min": 0.0,
+        "max": 10.0
+      },
+      "bathrooms": {
+        "min": 1.0,
+        "max": 5.0
+      },
+      "building_age_years": {
+        "min": 0.0,
+        "max": 55.0
+      },
+      "has_elevator": {
+        "min": 0.0,
+        "max": 1.0
+      },
+      "has_parking": {
+        "min": 0.0,
+        "max": 1.0
+      },
+      "has_garden_or_terrace": {
+        "min": 0.0,
+        "max": 1.0
+      },
+      "distance_to_center_km": {
+        "min": 0.5,
+        "max": 19.9
       }
     },
     "categories": {
       "wilaya_id": [
-        "DZ016"
-      ],
-      "commune_id": [
-        "DZ016_cheraga_ain-benian",
-        "DZ016_cheraga_dely-ibrahim"
+        "DZ006",
+        "DZ007",
+        "DZ009",
+        "DZ013",
+        "DZ015",
+        "DZ016",
+        "DZ018",
+        "DZ019",
+        "DZ022",
+        "DZ023",
+        "DZ025",
+        "DZ027",
+        "DZ031",
+        "DZ035",
+        "DZ036",
+        "DZ042"
       ],
       "type_code": [
-        "duplex",
-        "villa"
+        "house_code_0",
+        "house_code_1",
+        "house_code_2"
       ]
     }
-  }
+  },
+  "training_groups": 7988,
+  "testing_groups": 1998
 }

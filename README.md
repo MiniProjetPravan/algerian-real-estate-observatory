@@ -1,6 +1,27 @@
 # Algerian Real Estate Observatory
 
-University mini-project — Phases 1–6: Data Acquisition, Processing, MySQL Storage, Statistical Analysis, Flask REST Backend and Interactive SPA.
+## Current data integration — original datasets as primary sources
+
+The dashboard defaults to the original house_prices CSV amount (DZD; transaction and price basis unverified). The second original CSV contributes 9,863 property rows with independently labelled raw price/area values and known property categories. Lkeria supplies 22 supplementary listings for sale/rental analyses. All 19,885 observations remain available to the explorer, maps, source counts and filters. The three original house property codes are preserved as source categories 0–2, with unknown definitions.
+
+The user authorized an exploratory model of the original price_dzd target. The target is not established as a total residential sale price. The model uses 10,000 records, split into 7,999 training and 2,001 test records by related listing groups. Gradient Boosting Regressor is selected using training cross-validation. Test MAE is 2,097,488 DZD, RMSE 3,529,121 DZD, R² 0.975635 and median absolute error 1,271,633 DZD. These metrics characterize prediction of the supplied file. The units of the second CSV and the transaction basis of the first cannot be assumed; supplementary scraped sales are incompatible with the primary target.
+
+To reproduce the full correction using the existing MySQL server and original acquisition snapshots:
+
+```powershell
+.venv\Scripts\python.exe -m processing.run_processing
+.venv\Scripts\python.exe -m database.run_database
+.venv\Scripts\python.exe -m analysis.run_analysis
+.venv\Scripts\python.exe -m analysis.verify_analysis --reproduce
+.venv\Scripts\python.exe -m ml.run_training
+.venv\Scripts\python.exe -m pytest -q tests/test_api.py tests/test_ml.py tests/test_dashboard_browser.py
+.venv\Scripts\python.exe app.py
+```
+
+See the [reconciliation report](reports/data_integration_fix.md), [statistical report](reports/analysis_report.md), [ML report](reports/ml_report.md) and [recorded correction prompt](prompts/data_integration_fix.md). The following earlier phase descriptions provide historical context; the current corrected results and commands above supersede the earlier small-sample prediction status.
+
+
+University mini-project — Phases 1–7: Data Acquisition, Processing, MySQL Storage, Statistical Analysis, Flask REST Backend, Interactive SPA and Machine Learning.
 
 **Teacher's instructions** — [Original project README](TEACHER_README.md), imported from the teacher's Git repository with its history and original asset.
 
@@ -162,26 +183,9 @@ Run this only if the existing local instance is stopped and you still have its d
 
 ## Phase 4 — Statistical analysis
 
-With the existing MySQL server running and the local `.env` configured, install the updated dependencies and run:
+Run `python -m analysis.run_analysis` with the local MySQL server. The updated analysis reads all integrated observations and produces eight source-specific cohorts, including the original DZD amounts and ratio, the second CSV raw amounts, and the supplementary sale and rental populations. Four exploratory primary hypotheses cover geographical groups, surface, rooms and condition score. Four supplementary exact tests use Lkeria. Holm correction is applied within each family. Conditional bootstrap intervals and the adjusted log-price HC3 regression are available for the original DZD cohort. The five static visualizations and JSON reports are reproduced from the database. The provenance and transaction basis of the original source remain unverified, so population-wide conclusions are unavailable.
 
-```powershell
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe -m analysis.run_analysis
-```
-
-The command reads the `property_details` view, separates Lkeria sales and rentals by price basis, summarizes descriptive statistics and outputs exact permutation Spearman tests with Holm correction. The source `house_prices` is described separately because the underlying price basis and transaction type are unverified. The other supplied file has unverified price and area units. No assumption about sale or rental status is made for either supplied file.
-
-The four exploratory tests use the small observed Lkeria sample. Geographic and property-type group tests, adjusted multiple regression and population density testing are unsupported with current verified data and are explained in the report. The generated files include `results/statistics.json`, `results/hypotheses.json`, five PNG figures and the French analysis report. The JSON and figures contain aggregate results and can be reused in later phases. No raw data, secrets or individual source identifiers are exported there.
-
-### Phase 4 statistical audit
-
-The audit retained the original test family and estimates, clarified the exchangeability null and selection limitations, expanded price availability and missing-value counts, and added regression influence diagnostics and pairwise sample sizes. No reliable inferential confidence intervals are reported for this convenience sample. To independently verify the JSON, SQL aggregates, exact p-values, Holm adjustment, regression diagnostics and generated figures, run after the analysis:
-
-```powershell
-.venv\Scripts\python.exe -m analysis.verify_analysis --reproduce
-```
-
-The `--reproduce` option reruns the analysis and compares all eight result/report files byte-for-byte before performing the independent checks. See [verification results](results/verification.json) and the [audit prompt](prompts/phase_04_verification.md).
+Run `python -m analysis.verify_analysis --reproduce` to independently check the SQL cohorts, descriptive and correlation calculations, test family results, regression coefficients and byte-identical exports. See [verification results](results/verification.json).
 
 ## Phase 5 — Flask backend and REST API
 
@@ -207,7 +211,7 @@ GET /api/analysis/summary
 GET /api/map?level=wilaya
 ```
 
-The API reuses the Phase 3 connection, groups current MySQL price metrics by transaction and basis, and reads the audited Phase 4 results for the precomputed hypotheses and correlations. The filtered correlation endpoint uses the same population definitions for dynamic descriptive results. The API contract documents filtering, field types, pagination, sorting, price units, snapshot scope and error handling. The backend does not assume an unknown transaction or unit is verified.
+The API reuses the Phase 3 connection, groups current MySQL price metrics separately by source, transaction and basis, and reads the audited Phase 4 results for the precomputed hypotheses and correlations. The filtered correlation endpoint uses the same population definitions for dynamic descriptive results. The API contract documents filtering, field types, pagination, sorting, price units, snapshot scope and error handling. The backend does not assume an unknown transaction or unit is verified.
 
 Run the integration suite against the actual MySQL database and Phase 4 artifacts:
 
@@ -225,7 +229,7 @@ With the existing MySQL instance running and `.env` configured, start Flask and 
 .venv\Scripts\python.exe app.py
 ```
 
-The SPA uses HTML, CSS, modular vanilla JavaScript, Fetch, local Chart.js and Leaflet (no frontend build or framework). It offers overview KPIs, the geographic choropleth with 58 real wilaya polygons and commune reference points, surface/price scatter and descriptive fit, correlation heatmaps, characteristic and box-plot comparisons, audited hypothesis cards, a searchable paginated explorer with CSV export, and source/methodology panels. Global filters and navigation operate without a page reload. Sale and rental prices remain separate, and hypothesis results stay explicitly precomputed. The small Phase 4 samples and missing source values are visible in the dashboard.
+The SPA uses HTML, CSS, modular vanilla JavaScript, Fetch, local Chart.js and Leaflet (no frontend build or framework). It offers overview KPIs, the geographic choropleth with 58 real wilaya polygons and commune reference points, surface/price scatter and descriptive fit, correlation heatmaps, characteristic and box-plot comparisons, audited hypothesis cards, a searchable paginated explorer with CSV export, and source/methodology panels. Global filters and navigation operate without a page reload. The original CSV amount is the default price view; original raw units and supplementary sale/rental price modes stay separate. Hypothesis results are explicitly precomputed. The small Phase 4 samples and missing source values are visible in the dashboard.
 
 The API adds aggregate mean surface and logarithmic histogram bins in `/api/statistics`, `q` for search and `/api/properties/export.csv` for the complete filtered explorer result. See [API documentation](docs/api.md). Third-party [library licenses](static/vendor/README.md) and [boundary provenance](static/data/README.md) are included. The map does not require online basemap tiles. Data provenance and unavailable population density remain as documented in earlier reports.
 
@@ -242,21 +246,6 @@ Set `PLAYWRIGHT_BROWSER_PATH` to a different installed Chromium browser if neces
 
 ## Phase 7 — Machine learning and price estimation
 
-The target is the total residential sale asking price in DZD. With MySQL running, regenerate the eligibility assessment and, when the dataset supports it, train models:
+The model predicts the original house_prices price_dzd amount, whose transaction and price basis remain undocumented. Train it offline with `python -m ml.run_training`. The runner preserves categorical type codes and provisional wilaya IDs, selects features on training data, groups related rows and compares the four requested models on a fixed split. Its local Joblib artifact is ignored by Git; regenerate from the database. The prediction form exposes the applicable source code labels and optional characteristics, and shows the model's held-out metrics and limitations. The estimated amount/surface ratio is numerical; its interpretation as an actual sale rate is unverified.
 
-```powershell
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe -m ml.run_training
-```
-
-The actual Phase 7 snapshot contains 19,885 rows, including 19,863 unknown transactions, 15 sales and 7 rentals. Of the 15 sales, 12 quote land prices per square metre, and one total-price listing is commercial. Only two verified residential sales remain (villa and duplex in Alger). The runner requires at least 50 eligible rows and 25 independent listing groups before attempting group-separated training, plus minimum split sizes. These are preliminary feasibility thresholds. It records the unavailable state and does not fit or serve a price estimator on the current data.
-
-If enough verified observations are acquired, the training code compares Dummy, Linear, Random Forest and Gradient Boosting regressors with five-fold GroupKFold on a fixed training partition, tunes raw/log target treatment and tree parameters, selects by training CV MAE, and evaluates once on unseen listing groups. It exports the JSON metrics, permutation importance and four evaluation charts, and saves the selected pipeline locally in `models/price_model.joblib`. Joblib artifacts are excluded from Git and should only be loaded if generated locally by the project. Re-run training and restart Flask after updating the verified data.
-
-The French SPA includes **Estimation du prix immobilier** (`/#estimation`). It uses the model metadata to populate the form and displays model readiness, evaluation metrics and limitations. With current data, a valid AJAX request returns HTTP 503 and displays the reason. No estimated price or evaluation metric is invented. See the [Phase 7 report](reports/ml_report.md) and [API documentation](docs/api.md).
-
-```powershell
-.venv\Scripts\python.exe -m pytest -q tests/test_ml.py tests/test_api.py tests/test_dashboard_browser.py
-```
-
-The ML tests verify the actual MySQL eligibility gate and the unavailable API. An isolated, explicitly artificial fixture also checks the executable four-model path, group splitting, reproducibility, saving/loading and API prediction consistency. Its temporary models and numerical results are never used by the observatory.
+The other original CSV is used for source-specific descriptive analysis and the Lkeria records are used for separately labelled supplementary sale/rental analysis. They are excluded from this specific prediction target because their price bases are incompatible. See the correction report above.

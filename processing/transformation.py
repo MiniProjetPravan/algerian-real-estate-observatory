@@ -59,6 +59,9 @@ def transform(frame, source, filename):
     output.loc[currency.isin(["CENTIME", "CENTIMES"]), "price_dzd"] = output.raw_price / 100
     output["surface_m2"] = output.raw_area.where(output.raw_area_unit.eq("m2"))
     output["property_type"] = output.property_type_raw.map(normalize).map(TYPES)
+    # Preserve the original code as a source-specific category; meanings are undocumented.
+    if source == "house_prices":
+        output["property_type"] = output.property_type_raw.map({"0": "house_code_0", "1": "house_code_1", "2": "house_code_2"})
     output["condition"] = output.condition_raw.map(normalize).map(CONDITIONS)
     output["transaction_type"] = output.transaction_type.map(normalize).map({"sale": "sale", "vente": "sale", "rental": "rental", "location": "rental"}).fillna("unknown")
     output["price_basis"] = output.raw_price_unit.map(normalize).map({"m2": "per_m2", "mois": "per_month", "jour": "per_day", "nuit": "per_night", "an": "per_year", "semaine": "per_week"})

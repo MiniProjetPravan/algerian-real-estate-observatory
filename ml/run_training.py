@@ -1,4 +1,4 @@
-"""Reproducible Phase 7 runner; stop safely when verified sales are insufficient."""
+"""Train the source-specific model and preserve its limitations."""
 import hashlib
 import logging
 
@@ -11,9 +11,9 @@ from ml.prepare_data import BASE, TARGET, domain, prepare, retrieve, select_feat
 from ml.train import MODELS, SEED, split, train
 
 LIMITATIONS = [
-    "Prix affichés par les vendeurs, sans valeur d’expertise officielle.",
-    "Échantillon de convenance, couverture géographique et représentativité limitées.",
-    "Les transactions inconnues et les unités non vérifiées sont exclues.",
+    "Montant price_dzd du CSV fourni : nature du prix, provenance et transaction non vérifiées. Aucune valeur d’expertise officielle.",
+    "Le modèle reproduit les relations internes du fichier, potentiellement synthétique ; sa validité sur le marché réel reste inconnue.",
+    "Les annonces Lkeria et le second CSV restent séparés, faute de bases de prix comparables. Les codes de type et de wilaya du CSV sont interprétés provisoirement.",
     "Les importances mesurent une contribution prédictive, sans preuve de causalité.",
     "La densité de population est indisponible dans le référentiel actuel.",
 ]

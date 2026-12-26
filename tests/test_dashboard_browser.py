@@ -77,13 +77,17 @@ def page(browser, server, request):
     context.close()
     assert not js_errors, js_errors
     # The intentionally simulated HTTP 503 may produce a Chromium network console message.
-    if request.node.name in {"test_loading_error_recovery_and_mobile", "test_prediction_unavailable_on_real_data"}:
+    if request.node.name == "test_loading_error_recovery_and_mobile":
         console_errors = [message for message in console_errors if "503" not in message]
     assert not console_errors, console_errors
 
 
 def ready(page, section):
-    expect(page.locator(f"#view-{section}")).to_have_attribute("data-state", "ready", timeout=30000)
+    try:
+        expect(page.locator(f"#view-{section}")).to_have_attribute("data-state", "ready", timeout=30000)
+    except AssertionError:
+        print("View error:", page.locator("#status-message").inner_text())
+        raise
 
 
 def navigate(page, section):
@@ -103,7 +107,7 @@ def screenshot(page, name):
 def test_navigation_modes_charts_and_hypotheses(page, server):
     expected = requests.get(server + "/api/statistics", timeout=10).json()["data"]
     total_is(page, expected["counts"]["observations"])
-    expect(page.locator('#kpi-median')).to_contain_text('85')
+    expect(page.locator('#kpi-median')).to_contain_text(re.compile(r'20[\s\u202f]*405[\s\u202f]*000'))
     assert page.evaluate("!!Chart.getChart(document.getElementById('overview-geo')) && !!Chart.getChart(document.getElementById('overview-types')) && !!Chart.getChart(document.getElementById('overview-hist'))")
     screenshot(page, "dashboard-desktop.png")
     page.evaluate("window.__spaMarker = 'phase6'")
@@ -128,7 +132,7 @@ def test_navigation_modes_charts_and_hypotheses(page, server):
     ready(page,"caracteristiques")
     navigate(page,"hypotheses")
     audited=requests.get(server+'/api/hypotheses',timeout=5).json()['data']
-    assert page.locator('.hypothesis-card').count()==len(audited['tests'])==4
+    assert page.locator('.hypothesis-card').count()==len(audited['tests'])==8
     expect(page.locator('#hypothesis-grid')).to_contain_text('0,4063')
     expect(page.locator('#view-hypotheses .snapshot-banner')).to_contain_text('ne recalculent pas')
     page.locator('.hypothesis-card button').first.click()
@@ -144,7 +148,7 @@ def test_map_interactions_and_dependent_filters(page, server):
     navigate(page,"geographie")
     expect(page.locator('#algeria-map path[data-wilaya-id]')).to_have_count(58)
     page.locator('#map-metric').select_option('price');ready(page,"geographie")
-    expect(page.locator('#map-legend')).to_contain_text(re.compile('prix', re.IGNORECASE))
+    expect(page.locator('#map-legend')).to_contain_text(re.compile('montant', re.IGNORECASE))
     page.locator('.leaflet-control-zoom-in').click()
     page.locator('#algeria-map [data-wilaya-id="DZ016"]').dispatch_event('click')
     expect(page.locator('#filter-wilaya')).to_have_value('DZ016')
@@ -240,22 +244,48 @@ def test_loading_error_recovery_and_mobile(page, server):
     screenshot(page,'dashboard-mobile-explorer.png')
 
 
-def test_prediction_unavailable_on_real_data(page, server):
+def test_prediction_on_original_data(page, server):
     navigate(page, "estimation")
     expect(page.locator("#page-title")).to_have_text("Estimation du prix immobilier")
     expect(page.locator("#global-filters")).to_be_hidden()
-    expect(page.locator("#prediction-status-text")).to_contain_text("2 annonces admissibles")
+    expect(page.locator("#prediction-status-title")).to_contain_text("Gradient Boosting")
     expect(page.locator("#prediction-metrics tr")).to_have_count(4)
     expect(page.locator("#prediction-total")).to_have_text("—")
-    page.locator('#prediction-form [name="commune_id"]').select_option("DZ016_cheraga_ain-benian")
-    page.locator('#prediction-form [name="surface_m2"]').fill("340")
-    page.locator('#prediction-form [name="rooms"]').fill("7")
+    page.locator('#prediction-form [name="wilaya_id"]').select_option("DZ016")
+    page.locator('#prediction-form [name="type_code"]').select_option("house_code_0")
+    page.locator('#prediction-form [name="surface_m2"]').fill("120")
+    page.locator('#prediction-form [name="rooms"]').fill("4")
     with page.expect_response(lambda response: response.url.endswith("/api/predict")) as pending:
         page.locator("#prediction-submit").click()
-    assert pending.value.status == 503
-    expect(page.locator("#prediction-error")).to_contain_text("insuffisantes")
-    expect(page.locator("#prediction-total")).to_have_text("—")
+    assert pending.value.status == 200
+    expect(page.locator("#prediction-total")).to_contain_text("DZD")
+    assert page.evaluate("!!Chart.getChart(document.getElementById('prediction-importance'))")
     screenshot(page, "dashboard-estimation.png")
-    page.set_viewport_size({"width": 390, "height": 844})
+    page.set_viewport_size({"width":390,"height":844})
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     screenshot(page, "dashboard-estimation-mobile.png")
+
+
+def test_original_source_modes_and_filters(page, server):
+    total_is(page,19885)
+    expect(page.locator("#analysis-mode")).to_have_value("supplied")
+    expect(page.locator("#kpi-median")).to_contain_text(re.compile(r"20[\s\u202f]*405[\s\u202f]*000"))
+    navigate(page,"superficies")
+    expect(page.locator("#surface-rho")).to_have_text("0,7864")
+    expect(page.locator("#surface-regression-note")).to_contain_text("1,1242")
+    expect(page.locator("#scatter-note")).to_contain_text("population complète")
+    navigate(page,"vue-ensemble")
+    page.locator("#analysis-mode").select_option("raw")
+    ready(page,"vue-ensemble")
+    expect(page.locator("#kpi-median")).to_contain_text(re.compile(r"28[\s\u202f]*000[\s\u202f]*000"))
+    expect(page.locator("#kpi-median")).to_contain_text("unité inconnue")
+    page.locator("#advanced-filters summary").click()
+    page.locator("#filter-source").select_option("real_estate")
+    total_is(page,9863)
+    navigate(page,"caracteristiques")
+    page.locator("#other-characteristic").select_option("price_type")
+    ready(page,"caracteristiques")
+    assert page.evaluate("!!Chart.getChart(document.getElementById('characteristic-other'))")
+    navigate(page,"explorateur")
+    expect(page.locator("#table-count")).to_contain_text(re.compile(r"9[\s\u202f]*863"))
+    expect(page.locator("#property-rows")).to_contain_text("(brut)")

@@ -192,9 +192,12 @@ def test_statistics_match_audited_phase4(client):
     assert data["counts"]["observations"] == phase4["total_records"]
     assert data["counts"]["sales"] == phase4["transactions"]["sale"]
     assert data["counts"]["rentals"] == phase4["transactions"]["rental"]
+    assert data["counts"]["supplied_dzd_count"] == 10000 and data["counts"]["raw_source_count"] == 9863
     matching = {("sale", "total_sale", "advertised_dzd"): "sale_total", ("sale", "per_m2", "advertised_dzd"): "sale_land_rate",
                 ("rental", "per_month", "advertised_dzd"): "rent_monthly", ("sale", "per_m2", "sale_dzd_per_m2"): "sale_per_m2",
-                ("rental", "per_m2_month", "rent_dzd_per_m2_month"): "rent_per_m2_month"}
+                ("rental", "per_m2_month", "rent_dzd_per_m2_month"): "rent_per_m2_month",
+                ("unknown","unknown","supplied_dzd"): "supplied_unknown_basis", ("unknown","unknown","supplied_ratio"): "supplied_ratio",
+                ("unknown","unknown","raw_source_amount"): "real_estate_raw"}
     assert len(data["prices"]) == len(matching)
     for row in data["prices"]:
         cohort = phase4["populations"][matching[(row["transaction_type"], row["basis"], row["metric"])]]
@@ -204,7 +207,7 @@ def test_statistics_match_audited_phase4(client):
             assert row[api_field] == pytest.approx(actual[metric], rel=1e-10, abs=1e-6)
     unknown = get(client, "/api/statistics", {"transaction_type": "unknown"})["data"]
     assert unknown["counts"]["observations"] == phase4["transactions"]["unknown"]
-    assert unknown["prices"] == [] and unknown["counts"]["known_prices"] > 0
+    assert {row["metric"] for row in unknown["prices"]} == {"supplied_dzd","supplied_ratio","raw_source_amount"} and unknown["counts"]["known_prices"] == 10000
 
 
 def test_dynamic_aggregates_and_map(client):

@@ -1,4 +1,4 @@
-"""Read verified residential total-sale prices and identify related listings."""
+"""Prepare the original CSV DZD target, whose transaction and price basis are unverified."""
 import numpy as np
 import pandas as pd
 import pymysql
@@ -7,8 +7,8 @@ from database.connection import connection
 
 TARGET = "price_dzd"
 RESIDENTIAL = {"apartment", "villa", "duplex", "studio", "villa_floor", "bungalow", "house"}
-BASE = ["wilaya_id", "commune_id", "type_code", "surface_m2"]
-OPTIONAL = ["rooms", "property_condition", "floor", "bathrooms", "building_age_years",
+BASE = ["wilaya_id", "type_code", "surface_m2"]
+OPTIONAL = ["commune_id", "location_tier", "condition_score", "has_legal_deed", "rooms", "property_condition", "floor", "bathrooms", "building_age_years",
             "has_elevator", "has_parking", "has_garden_or_terrace", "distance_to_center_km"]
 CATEGORICAL = {"wilaya_id", "commune_id", "type_code", "property_condition"}
 NUMERIC = [name for name in BASE + OPTIONAL if name not in CATEGORICAL]
@@ -39,7 +39,12 @@ def related_groups(frame):
             i = parents[i]
         return i
 
-    for _, group in frame.groupby(["wilaya_id", "commune_id", "type_code"], dropna=False):
+    # Source-specific characteristics identify related rows more conservatively than
+    # chaining thousands of houses solely by similar surface.
+    identity = ["wilaya_id", "commune_id", "type_code", "rooms", "bathrooms", "floor",
+                "building_age_years", "condition_score", "location_tier", "has_elevator",
+                "has_parking", "has_garden_or_terrace", "has_legal_deed"]
+    for _, group in frame.groupby(identity, dropna=False):
         ordered = group.sort_values("surface_m2")
         previous = None
         for i, row in ordered.iterrows():
@@ -59,12 +64,10 @@ def prepare(raw):
         frame.loc[frame[name] < 0, name] = np.nan
     exclusions = {}
     checks = [
-        ("transaction_non_vente", frame.transaction_type.eq("sale")),
-        ("base_prix_incompatible", frame.price_basis.eq("total_sale")),
-        ("type_non_residentiel", frame.type_code.isin(RESIDENTIAL)),
+        ("source_cible_incompatible", frame.source_code.eq("house_prices")),
+        ("type_code_inconnu", frame.type_code.isin(["house_code_0", "house_code_1", "house_code_2"])),
         ("prix_ou_surface_invalide", frame[TARGET].gt(0) & frame.surface_m2.gt(0) & frame.price_placeholder.eq(0)),
-        ("geographie_non_confirmee", frame.geo_match_status.isin(["commune_with_wilaya", "unique_commune_name"]) &
-         frame.wilaya_id.notna() & frame.commune_id.notna()),
+        ("wilaya_absente", frame.wilaya_id.notna()),
         ("caracteristiques_invalides", frame.invalid_characteristics.eq(0)),
         ("doublon_inter_source_signale", frame.cross_source_duplicate_candidate.eq(0)),
     ]
@@ -80,9 +83,17 @@ def prepare(raw):
     exclusions["identifiant_repeté"] = int(duplicate.sum())
     eligible = eligible.loc[~duplicate].reset_index(drop=True)
     eligible["group"] = related_groups(eligible)
+    verified_sales = (
+        frame.transaction_type.eq("sale") & frame.price_basis.eq("total_sale") &
+        frame.type_code.isin(RESIDENTIAL) & frame[TARGET].gt(0) & frame.surface_m2.gt(0) &
+        frame.price_placeholder.eq(0)
+    )
     audit = {
         "mysql_rows": len(raw),
         "transactions": raw.transaction_type.value_counts().to_dict(),
+        "eligible_by_source": eligible.source_code.value_counts().to_dict(),
+        "separate_verified_sale_candidates": int(verified_sales.sum()),
+        "target_scope": "house_prices: price_dzd, transaction and basis unverified",
         "excluded_sequentially": exclusions,
         "eligible_rows": len(eligible),
         "independent_groups": int(eligible.group.nunique()),
@@ -103,7 +114,8 @@ def select_features(training):
 
 
 def domain(frame, features):
-    locations = frame[["wilaya_id", "wilaya_name", "commune_id", "commune_name", "type_code"]].drop_duplicates()
+    locations = frame[["wilaya_id", "wilaya_name", "commune_id", "commune_name", "type_code"]].drop_duplicates().astype(object)
+    locations = locations.where(locations.notna(), None)
     ranges = {name: {"min": float(frame[name].min()), "max": float(frame[name].max())}
               for name in features if name in NUMERIC and frame[name].notna().any()}
     categories = {name: sorted(frame[name].dropna().unique().tolist())

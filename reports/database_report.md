@@ -28,7 +28,7 @@ Keys use provider IDs or processed record IDs; monetary and surface values use f
 | Table | First import input | Reimport input | Actual stored rows | Missing or rejected |
 |---|---:|---:|---:|---:|
 | data_sources | 4 | 4 | 4 | 0 |
-| property_types | 12 | 12 | 12 | 0 |
+| property_types | 15 | 15 | 15 | 0 |
 | wilayas | 58 | 58 | 58 | 0 |
 | communes | 1,541 | 1,541 | 1,541 | 0 |
 | properties | 19,885 | 19,885 | 19,885 | 0 |
@@ -115,14 +115,16 @@ Ten largest result groups are shown below; all groups were executed and their co
 
 ### By Type
 
-Returned 13 result row(s).
+Returned 15 result row(s).
 
 | type_code | observations |
 |---|---|
-| Unknown / NULL | 10,000 |
+| house_code_0 | 6,944 |
 | apartment | 2,866 |
 | villa | 2,565 |
 | land | 2,051 |
+| house_code_1 | 1,559 |
+| house_code_2 | 1,497 |
 | commercial | 1,107 |
 | duplex | 432 |
 | unfinished_building | 361 |
@@ -188,7 +190,6 @@ The parameterized query used an existing sale record's wilaya, type and price ba
 | wilaya_code_raw | 9,885 |
 | wilaya_raw | 19,863 |
 | commune_raw | 10,000 |
-| type_code | 10,000 |
 | condition_raw | 19,885 |
 | property_condition | 19,885 |
 | price_type | 10,022 |
@@ -207,7 +208,7 @@ The parameterized query used an existing sale record's wilaya, type and price ba
 | has_garden_or_terrace | 9,885 |
 | has_legal_deed | 9,885 |
 | distance_to_center_km | 9,885 |
-| inconsistent_land_rooms | 12,050 |
+| inconsistent_land_rooms | 2,050 |
 | price_outlier | 36 |
 | area_outlier | 36 |
 | wilaya_id | 2,403 |

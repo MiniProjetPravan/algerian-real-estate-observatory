@@ -13,7 +13,7 @@ from .db import cursor
 
 ARTIFACTS = {"statistics.json", "hypotheses.json", "verification.json"}
 FIGURES = ("histogrammes.png", "comparaisons.png", "couverture.png", "regressions.png", "correlations.png")
-POPULATIONS = {"sale_total", "sale_per_m2", "sale_land_rate", "rent_monthly", "rent_per_m2_month", "supplied_unknown_basis"}
+POPULATIONS = {"sale_total", "sale_per_m2", "sale_land_rate", "rent_monthly", "rent_per_m2_month", "supplied_unknown_basis", "supplied_ratio", "real_estate_raw"}
 POPULATION_PREDICATES = {
     "sale_total": "p.source_code='lkeria' AND p.transaction_type='sale' AND p.price_basis='total_sale'",
     "sale_per_m2": "p.source_code='lkeria' AND p.transaction_type='sale'",
@@ -21,9 +21,11 @@ POPULATION_PREDICATES = {
     "rent_monthly": "p.source_code='lkeria' AND p.transaction_type='rental' AND p.price_basis='per_month'",
     "rent_per_m2_month": "p.source_code='lkeria' AND p.transaction_type='rental'",
     "supplied_unknown_basis": "p.source_code='house_prices'",
+    "supplied_ratio": "p.source_code='house_prices'",
+    "real_estate_raw": "p.source_code='real_estate'",
 }
-NUMERIC_COLUMNS = ["price_dzd", "price_per_m2_dzd", "monthly_rent_per_m2_dzd", "surface_m2", "rooms", "bathrooms",
-                   "floor", "building_age_years", "condition_score", "distance_to_center_km", "has_parking", "has_elevator"]
+NUMERIC_COLUMNS = ["raw_price", "raw_area", "price_dzd", "price_per_m2_dzd", "monthly_rent_per_m2_dzd", "surface_m2", "rooms", "bathrooms",
+                   "floor", "building_age_years", "condition_score", "location_tier", "has_legal_deed", "distance_to_center_km", "has_parking", "has_elevator"]
 CORRELATION_COLUMNS = ["source_code", "transaction_type", "price_basis", "type_code", *NUMERIC_COLUMNS]
 
 
@@ -49,7 +51,7 @@ def correlation_results(filters, population=None):
 
     predicate, params = where(filters)
     # Limit the selected sources and columns before using the Phase 4 population/correlation functions.
-    source_predicate = POPULATION_PREDICATES.get(population, "p.source_code IN ('house_prices','lkeria')")
+    source_predicate = POPULATION_PREDICATES.get(population, "p.source_code IN ('house_prices','real_estate','lkeria')")
     maximum = current_app.config["API_CORRELATION_LIMIT"]
     columns = ", ".join(f"p.{column}" for column in CORRELATION_COLUMNS)
     with cursor() as db:
@@ -60,6 +62,7 @@ def correlation_results(filters, population=None):
     frame = pd.DataFrame.from_records(records, columns=CORRELATION_COLUMNS)
     for name in NUMERIC_COLUMNS:
         frame[name] = pd.to_numeric(frame[name], errors="coerce")
+    frame["supplied_ratio"] = (frame.price_dzd / frame.surface_m2).where(frame.source_code.eq("house_prices") & frame.surface_m2.gt(0))
     cohorts = populations(frame)
     names = [population] if population is not None else sorted(cohorts)
     return {"correlations": {name: correlations(*cohorts[name]) for name in names},

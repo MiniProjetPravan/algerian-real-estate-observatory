@@ -308,3 +308,5 @@ dialog::backdrop { background: rgb(17 35 41 / 55%); }
 .prediction-placeholder { color: var(--muted); padding: 22px 12px; text-align: center; background: #f7f9f8; border-radius: 8px; }
 .prediction-limitations { padding-left: 20px; line-height: 1.7; color: var(--muted); font-size: 13px; }
 @media (max-width: 640px) { .prediction-panel { padding: 14px 12px; } }
+
+#prediction-importance-wrap { height: 415px; }

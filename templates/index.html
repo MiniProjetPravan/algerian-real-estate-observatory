@@ -41,7 +41,7 @@
     <div class="content">
       <section class="page-heading">
         <div><p class="section-kicker" id="page-kicker">Analyse du marché</p><h1 id="page-title">Vue d’ensemble</h1><p id="page-description">Analysez les annonces immobilières en Algérie, par localisation et caractéristiques.</p></div>
-        <label class="mode-control" id="mode-control"><span>Lecture des prix</span><select id="analysis-mode" aria-label="Lecture des prix"><option value="sale">Vente</option><option value="rental">Location</option></select></label>
+        <label class="mode-control" id="mode-control"><span>Lecture des prix</span><select id="analysis-mode" aria-label="Lecture des prix"><option value="supplied">CSV logements · DZD</option><option value="raw">CSV immobilier · brut</option><option value="sale">Vente Lkeria</option><option value="rental">Location Lkeria</option></select></label>
       </section>
 
       <form id="global-filters" class="filter-panel panel" novalidate>
@@ -83,7 +83,7 @@
             <article class="kpi panel"><p id="kpi-median-label">Prix médian · vente totale</p><strong id="kpi-median">—</strong><small id="kpi-median-note">Montants affichés comparables</small></article>
             <article class="kpi panel"><p id="kpi-mean-label">Prix moyen · vente totale</p><strong id="kpi-mean">—</strong><small id="kpi-mean-note">Montants affichés comparables</small></article>
             <article class="kpi panel"><p id="kpi-rate-label">Prix médian au m² · vente</p><strong id="kpi-rate">—</strong><small id="kpi-rate-note">Tarifs affichés ou calculés</small></article>
-            <article class="kpi panel"><p>Superficie moyenne</p><strong id="kpi-surface">—</strong><small id="kpi-surface-note">Surfaces renseignées en m²</small></article>
+            <article class="kpi panel"><p id="kpi-surface-label">Superficie moyenne</p><strong id="kpi-surface">—</strong><small id="kpi-surface-note">Surfaces renseignées en m²</small></article>
             <article class="kpi panel"><p>Wilayas couvertes</p><strong id="kpi-wilayas">—</strong><small id="kpi-wilayas-note">Correspondances géographiques</small></article>
           </div>
           <div class="dashboard-grid overview-grid">
@@ -107,7 +107,7 @@
 
       <section id="view-superficies" class="view" data-view="superficies" hidden>
         <div class="view-content dashboard-grid surface-grid">
-          <article class="panel chart-panel wide"><div class="panel-heading"><div><h2>Superficie et prix</h2><p>Points appariés et ajustement descriptif log-log</p></div><label class="panel-control">Indicateur<select id="surface-price-kind"><option value="total">Montant total / mensuel</option><option value="rate">Tarif au m²</option></select></label></div><div class="chart-wrap scatter-wrap"><canvas id="surface-scatter"></canvas><p class="chart-empty" hidden></p></div><p id="scatter-note" class="microcopy"></p></article>
+          <article class="panel chart-panel wide"><div class="panel-heading"><div><h2>Superficie et prix</h2><p>Points appariés et ajustement descriptif log-log</p></div><label class="panel-control">Indicateur<select id="surface-price-kind"><option value="total">Montant source</option><option value="rate">Ratio / tarif au m²</option></select></label></div><div class="chart-wrap scatter-wrap"><canvas id="surface-scatter"></canvas><p class="chart-empty" hidden></p></div><p id="scatter-note" class="microcopy"></p></article>
           <article class="panel quality-panel"><div class="panel-heading"><div><h2>Relation statistique</h2><p>Corrélation de Spearman</p></div></div><p id="surface-rho" class="large-stat">—</p><p id="surface-rho-note" class="notice"></p><p id="surface-regression-note" class="notice"></p><p class="microcopy">Association descriptive, sans conclusion causale.</p></article>
           <article class="panel chart-panel wide"><div class="panel-heading"><div><h2>Prix par tranche de superficie</h2><p id="surface-bands-note">Médiane par classe</p></div></div><div class="chart-wrap"><canvas id="surface-bands"></canvas><p class="chart-empty" hidden></p></div></article>
           <article class="panel chart-panel"><div class="panel-heading"><div><h2>Corrélations</h2><p>Effectif de chaque paire disponible</p></div></div><div id="correlation-heatmap" class="heatmap-wrap"></div></article>
@@ -120,7 +120,7 @@
           <article class="panel chart-panel"><div class="panel-heading"><div><h2>Prix par nombre de pièces</h2><p>Groupes à prix comparables</p></div></div><div class="chart-wrap"><canvas id="characteristic-rooms"></canvas><p class="chart-empty" hidden></p></div></article>
           <article class="panel chart-panel wide"><div class="panel-heading"><div><h2>Dispersion des prix par type</h2><p>Boîtes : Q1–Q3, médiane; moustaches : minimum et maximum</p></div></div><div class="chart-wrap"><canvas id="characteristic-box"></canvas><p class="chart-empty" hidden></p></div><p class="microcopy">Échelle logarithmique; n = nombre de prix exploitables. Un groupe d'une annonce ne donne pas une distribution.</p></article>
           <article class="panel chart-panel"><div class="panel-heading"><div><h2>État du bien</h2><p>Prix médians des groupes renseignés</p></div></div><div class="chart-wrap"><canvas id="characteristic-condition"></canvas><p class="chart-empty" hidden></p></div></article>
-          <article class="panel chart-panel wide"><div class="panel-heading"><div><h2>Autres caractéristiques</h2><p>Prix médians en fonction des valeurs renseignées</p></div><label class="panel-control">Caractéristique<select id="other-characteristic"><option value="floor">Étage</option><option value="bathrooms">Salles de bains</option><option value="building_age_years">Âge du bâtiment</option><option value="has_elevator">Ascenseur</option><option value="has_parking">Parking</option><option value="has_garden_or_terrace">Jardin / terrasse</option><option value="has_legal_deed">Acte</option><option value="distance_to_center_km">Distance au centre</option><option value="condition_score">Score d'état (code source)</option></select></label></div><div class="chart-wrap"><canvas id="characteristic-other"></canvas><p class="chart-empty" hidden></p></div></article>
+          <article class="panel chart-panel wide"><div class="panel-heading"><div><h2>Autres caractéristiques</h2><p>Prix médians en fonction des valeurs renseignées</p></div><label class="panel-control">Caractéristique<select id="other-characteristic"><option value="floor">Étage</option><option value="bathrooms">Salles de bains</option><option value="building_age_years">Âge du bâtiment</option><option value="has_elevator">Ascenseur</option><option value="has_parking">Parking</option><option value="has_garden_or_terrace">Jardin / terrasse</option><option value="has_legal_deed">Acte</option><option value="distance_to_center_km">Distance au centre</option><option value="condition_score">Score d'état (code source)</option><option value="location_tier">Niveau de localisation (code)</option><option value="price_type">Type de négociation (CSV immobilier)</option><option value="proximity_to_public_facilities">Proximité services (CSV immobilier)</option></select></label></div><div class="chart-wrap"><canvas id="characteristic-other"></canvas><p class="chart-empty" hidden></p></div></article>
           <article class="panel quality-panel"><div class="panel-heading"><div><h2>Disponibilité des champs</h2><p>Interprétation prudente des caractéristiques</p></div></div><dl id="characteristic-quality" class="quality-list"></dl><p class="notice">Les codes des fichiers fournis ne sont pas validés par un dictionnaire. Un prix absent ou une catégorie inconnue reste non renseigné.</p></article>
         </div>
       </section>
@@ -150,7 +150,7 @@
         <div class="view-content dashboard-grid">
           <article class="panel full snapshot-banner" id="prediction-status" role="status"><div><strong id="prediction-status-title">État du modèle</strong><p id="prediction-status-text">Chargement…</p></div></article>
           <article class="panel prediction-panel wide">
-            <div class="panel-heading"><div><h2>Caractéristiques du bien</h2><p>Vente résidentielle · prix total affiché</p></div></div>
+            <div class="panel-heading"><div><h2>Caractéristiques du bien</h2><p>CSV logements · montant DZD à base inconnue</p></div></div>
             <form id="prediction-form">
               <fieldset id="prediction-fields" disabled>
                 <div class="filter-grid prediction-grid">
@@ -168,8 +168,8 @@
           </article>
           <article class="panel prediction-panel">
             <div class="panel-heading"><h2>Estimation</h2></div>
-            <div class="prediction-result" aria-live="polite"><span>Prix total estimé</span><strong id="prediction-total">—</strong><span>Prix estimé au m²</span><strong id="prediction-rate">—</strong></div>
-            <p class="microcopy">Estimation du prix affiché. Aucune valeur d’expertise officielle.</p>
+            <div class="prediction-result" aria-live="polite"><span>Montant DZD estimé</span><strong id="prediction-total">—</strong><span>Montant / surface estimé</span><strong id="prediction-rate">—</strong></div>
+            <p class="microcopy">Estimation exploratoire du montant du CSV. Base du prix et transaction non vérifiées. Aucune valeur d’expertise officielle.</p>
           </article>
           <article class="panel prediction-panel wide"><div class="panel-heading"><div><h2>Performances du modèle</h2><p id="prediction-sample">—</p></div></div><div class="table-scroll"><table><thead><tr><th>Modèle</th><th>MAE (DZD)</th><th>RMSE (DZD)</th><th>R²</th><th>Erreur médiane (DZD)</th></tr></thead><tbody id="prediction-metrics"></tbody></table></div></article>
           <article class="panel prediction-panel"><div class="panel-heading"><h2>Importance des caractéristiques</h2></div><div id="prediction-importance-empty" class="prediction-placeholder">Importance non évaluée.</div><div class="chart-wrap" id="prediction-importance-wrap" hidden><canvas id="prediction-importance"></canvas></div></article>

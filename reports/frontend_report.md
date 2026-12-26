@@ -1,5 +1,7 @@
 # Phase 6 — Interactive SPA dashboard report
 
+Current correction: the dashboard defaults to the original DZD source and offers separate raw, sale and rental modes, with 19,885 total rows. See [data integration correction](data_integration_fix.md) for current tests and results.
+
 ## Implementation
 
 The French single-page dashboard uses HTML5, CSS3, modular vanilla JavaScript and the Fetch API. Flask now serves `templates/index.html` and `static/` assets from the project root. The responsive layout contains the sidebar, shared filters, active filter chips, sale/rental price mode, loading and error states. Navigation is hash-based and keeps the document and filter state. Local Chart.js 4.4.9 and Leaflet 1.9.4 render the charts and geographic map without CDN requests during use; license files are included.

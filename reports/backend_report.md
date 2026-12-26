@@ -1,5 +1,7 @@
 # Phase 5 — Flask backend and REST API report
 
+Current correction: source-specific original DZD and raw numeric metrics are included in the live analytical REST endpoints alongside the previous known-price groups. See [data integration correction](data_integration_fix.md) and the current API documentation.
+
 ## Implementation
 
 The Flask app factory registers three blueprints (`health`, `properties`, `analytics`) and serves a minimal HTML SPA entry point at `/`. Read-only services reuse the Phase 3 MySQL connection and the Phase 4 cohort and correlation functions. Configuration is loaded from environment variables or the ignored local `.env`. No database schema or acquired/processed dataset was changed.

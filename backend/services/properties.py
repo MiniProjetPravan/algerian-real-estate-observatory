@@ -13,9 +13,9 @@ LIST_COLUMNS = """p.record_id, p.listing_id, p.source_code, p.source_url, p.tran
     p.type_code, p.wilaya_id, p.wilaya_name, p.commune_id, p.commune_name, p.geo_match_status,
     p.latitude, p.longitude, p.coordinate_level, p.price_dzd, p.price_basis, p.price_per_m2_dzd,
     p.monthly_rent_per_m2_dzd, p.surface_m2, p.rooms, p.property_condition,
-    p.publication_date, p.collection_date, p.price_placeholder, p.extreme_price_screen, p.price_outlier"""
-DETAIL_COLUMNS = LIST_COLUMNS + """, CAST(p.raw_price AS CHAR) AS raw_price, p.raw_currency,
-    p.raw_price_unit, p.price_text, p.raw_area, p.raw_area_unit, p.property_type_raw,
+    CAST(p.raw_price AS CHAR) AS raw_price, p.raw_area, p.publication_date, p.collection_date, p.price_placeholder, p.extreme_price_screen, p.price_outlier"""
+DETAIL_COLUMNS = LIST_COLUMNS + """, p.raw_currency,
+    p.raw_price_unit, p.price_text, p.raw_area_unit, p.property_type_raw,
     p.wilaya_code_raw, p.wilaya_raw, p.commune_raw, p.condition_raw, p.price_type,
     p.proximity_to_public_facilities, p.last_updated_date, p.bathrooms, p.floor, p.building_age_years,
     p.condition_score, p.location_tier, p.has_elevator, p.has_parking, p.has_garden_or_terrace,

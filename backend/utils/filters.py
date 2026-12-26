@@ -12,7 +12,8 @@ from .responses import ApiError
 TYPE_LABELS = {"apartment": "Appartement", "villa": "Villa", "land": "Terrain", "commercial": "Local commercial",
                "unfinished_building": "Carcasse", "building": "Immeuble", "duplex": "Duplex", "studio": "Studio",
                "warehouse": "Hangar", "bungalow": "Bungalow", "factory": "Usine", "villa_floor": "Niveau de villa",
-               "office": "Bureau", "house": "Maison"}
+               "office": "Bureau", "house": "Maison",
+               **{f"house_code_{i}": f"Code logement {i} (CSV)" for i in range(3)}}
 TYPE_ALIASES = {**TYPES, **{normalize(label): code for code, label in TYPE_LABELS.items()}}
 FILTER_NAMES = {"wilaya", "commune", "property_type", "transaction_type", "price_basis", "source", "geo_match_status", "q",
                 "min_price", "max_price", "min_surface", "max_surface", "rooms", "condition", "publication_from", "publication_to"}

@@ -41,8 +41,8 @@ export function initTable(onChange, getFilters) {
       cell(row,typeLabel(item.type_code));
       const td=element('td');td.append(element('span',`transaction-pill ${item.transaction_type}`,transactions[item.transaction_type]||'Non renseignée'));row.append(td);
       const unit=item.price_basis?bases[item.price_basis]||'DZD':'DZD';
-      cell(row,money(item.price_dzd,unit),item.price_placeholder?'Prix de substitution':item.price_dzd!==null&&!item.price_basis?'Base inconnue':item.extreme_price_screen?'Prix extrême signalé':null);
-      cell(row,item.surface_m2===null?'—':`${fmt(item.surface_m2)} m²`);
+      cell(row,item.price_dzd===null && item.source_code==='real_estate'?fmt(Number(item.raw_price))+' (brut)':money(item.price_dzd,unit),item.source_code==='real_estate'?'Unité inconnue':item.price_placeholder?'Prix de substitution':item.price_dzd!==null&&!item.price_basis?'Base inconnue':item.extreme_price_screen?'Prix extrême signalé':null);
+      cell(row,item.surface_m2===null?(item.source_code==='real_estate'?`${fmt(item.raw_area)} (brut)`:'—'):`${fmt(item.surface_m2)} m²`);
       cell(row,fmt(item.rooms));cell(row,sources[item.source_code]||item.source_code);cell(row,dateLabel(item.publication_date));
       const action=element('td'),button=element('button','button button-secondary','Voir');button.type='button';button.setAttribute('aria-label',`Voir les détails de ${item.record_id}`);button.addEventListener('click',()=>showDetail(item.detail_url));action.append(button);row.append(action);body.append(row);
     }

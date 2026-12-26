@@ -45,10 +45,10 @@ def train(training):
     candidates = [
         (MODELS[0], DummyRegressor(strategy="median"), {}),
         (MODELS[1], LinearRegression(), {}),
-        (MODELS[2], RandomForestRegressor(n_estimators=100, random_state=SEED, n_jobs=1),
-         {"regressor__model__max_depth": [4, None], "regressor__model__min_samples_leaf": [2, 5]}),
+        (MODELS[2], RandomForestRegressor(n_estimators=60, random_state=SEED, n_jobs=1),
+         {"regressor__model__max_depth": [6, None], "regressor__model__min_samples_leaf": [3]}),
         (MODELS[3], GradientBoostingRegressor(random_state=SEED, n_estimators=100),
-         {"regressor__model__max_depth": [2, 3], "regressor__model__learning_rate": [.05, .1]}),
+         {"regressor__model__max_depth": [2, 3], "regressor__model__learning_rate": [.1]}),
     ]
     fitted, scores = {}, {}
     cv = GroupKFold(n_splits=5)

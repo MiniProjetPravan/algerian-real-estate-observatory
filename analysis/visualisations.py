@@ -23,16 +23,16 @@ def charts(groups, correlation_results, folder):
     folder.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False})
     fig, axes = plt.subplots(2, 2, figsize=(10, 7))
-    for ax, name, label in zip(axes.flat, ["sale_total", "rent_monthly", "sale_per_m2", "rent_per_m2_month"], ["Vente — prix total (DA)", "Location — DA/mois", "Vente — DA/m²", "Location — DA/m²/mois"]):
+    for ax, name, label in zip(axes.flat, ["supplied_unknown_basis", "real_estate_raw", "sale_total", "rent_monthly"], ["CSV logements — DZD, base inconnue", "CSV immobilier — unité brute", "Vente — prix total (DA)", "Location — DA/mois"]):
         frame, metric = groups[name]
         values = frame[metric].dropna()
-        ax.hist(np.log10(values), bins=min(8, len(values)), color=COLOR, edgecolor="white")
-        ax.set(title=f"{label} · n={len(values)}", xlabel="log₁₀ du prix affiché", ylabel="Effectif")
+        ax.hist(np.log10(values), bins=min(30, len(values)), color=COLOR, edgecolor="white")
+        ax.set(title=f"{label} · n={len(values)}", xlabel="log₁₀ du montant source", ylabel="Effectif")
         ax.yaxis.set_major_locator(MaxNLocator(integer=True))
     save(fig, folder, "histogrammes.png")
 
     fig, axes = plt.subplots(2, 2, figsize=(11, 8))
-    for ax, population, dimension in zip(axes.flat, ["sale_per_m2", "sale_per_m2", "rent_per_m2_month", "rent_per_m2_month"], ["wilaya_name", "type_code", "wilaya_name", "type_code"]):
+    for ax, population, dimension in zip(axes.flat, ["supplied_unknown_basis", "supplied_unknown_basis", "real_estate_raw", "real_estate_raw"], ["wilaya_name", "type_code", "wilaya_name", "type_code"]):
         frame, metric = groups[population]
         labels, values = [], []
         for label, group in frame.dropna(subset=[metric]).groupby(dimension, dropna=False):
@@ -48,7 +48,7 @@ def charts(groups, correlation_results, folder):
     save(fig, folder, "comparaisons.png")
 
     fig, axes = plt.subplots(1, 2, figsize=(10, 4))
-    for ax, name, label in zip(axes, ["sale_per_m2", "rent_monthly"], ["Ventes (toutes annonces)", "Locations (toutes annonces)"]):
+    for ax, name, label in zip(axes, ["supplied_unknown_basis", "real_estate_raw"], ["CSV logements (codes provisoires)", "CSV immobilier (communes appariées)"]):
         frame, _ = groups[name]
         counts = frame.wilaya_name.fillna("Non identifié").value_counts()
         counts.sort_values().plot.barh(ax=ax, color=COLOR)
@@ -57,7 +57,7 @@ def charts(groups, correlation_results, folder):
     save(fig, folder, "couverture.png")
 
     fig, axes = plt.subplots(2, 2, figsize=(10, 7))
-    for ax, residual_ax, name, label in zip(axes[0], axes[1], ["sale_total", "rent_monthly"], ["Prix total de vente (DA)", "Loyer mensuel (DA)"]):
+    for ax, residual_ax, name, label in zip(axes[0], axes[1], ["supplied_unknown_basis", "sale_total"], ["Montant CSV (DZD, base inconnue)", "Prix total de vente (DA)"]):
         frame, metric = groups[name]
         pairs = frame[["surface_m2", metric, "extreme_price_screen"]].dropna(subset=["surface_m2", metric])
         colors = np.where(pairs.extreme_price_screen.eq(1), EXTREME_COLOR, COLOR)
@@ -77,9 +77,9 @@ def charts(groups, correlation_results, folder):
         residual_ax.set(title="Résidus de l'ajustement", xlabel="log(prix) ajusté", ylabel="Résidu en log(prix)")
     save(fig, folder, "regressions.png")
 
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
-    labels = {"price_per_m2_dzd": "Prix (DA/m²)", "price_dzd": "Loyer (DA/mois)", "surface_m2": "Superficie (m²)", "rooms": "Pièces"}
-    for ax, name, title in zip(axes, ["sale_per_m2", "rent_monthly"], ["Vente", "Location"]):
+    fig, axes = plt.subplots(1, 2, figsize=(16, 8))
+    labels = {"price_per_m2_dzd": "Prix (DA/m²)", "price_dzd": "Montant DZD", "raw_price": "Montant brut", "raw_area": "Surface brute", "surface_m2": "Superficie (m²)", "rooms": "Pièces"}
+    for ax, name, title in zip(axes, ["supplied_unknown_basis", "real_estate_raw"], ["CSV logements", "CSV immobilier (brut)"]):
         data = pd.DataFrame(correlation_results[name]["spearman"])
         counts = pd.DataFrame(correlation_results[name]["pair_counts"]).reindex(index=data.index, columns=data.columns)
         cmap = matplotlib.colormaps["RdBu_r"].copy()
