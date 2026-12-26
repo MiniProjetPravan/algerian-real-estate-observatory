@@ -1,6 +1,6 @@
 # Algerian Real Estate Observatory
 
-University mini-project — Phases 1–4: Data Acquisition, Processing, MySQL Storage and Statistical Analysis.
+University mini-project — Phases 1–5: Data Acquisition, Processing, MySQL Storage, Statistical Analysis and Flask REST Backend.
 
 **Teacher's instructions** — [Original project README](TEACHER_README.md), imported from the teacher's Git repository with its history and original asset.
 
@@ -69,6 +69,9 @@ data/external/     geographic API responses and tables (local)
 processing/        Python cleaning, transformation, integration and validation
 database/          MySQL schema, connection, loader and SQL validation
 analysis/          descriptive analysis, exploratory tests and visualisations
+backend/           Flask blueprints, read-only services and API utilities
+tests/             API integration tests using MySQL and Phase 4 exports
+docs/              REST API contract and examples
 results/           aggregate JSON statistics and static figures
 data/processed/    cleaned properties, transaction subsets and audit files (local)
 logs/              collection diagnostics (local)
@@ -90,6 +93,9 @@ The initial CSVs, collected datasets, logs, credentials and virtual environments
 - [Phase 3 AI prompt](prompts/phase_03.md)
 - [Phase 4 analysis report (French)](reports/analysis_report.md)
 - [Phase 4 AI prompt](prompts/phase_04.md)
+- [Phase 5 backend report](reports/backend_report.md)
+- [REST API documentation](docs/api.md)
+- [Phase 5 AI prompt](prompts/phase_05.md)
 
 The completed Phase 1 runs inspected 20,305 supplied CSV rows, obtained 22 distinct Lkeria listing IDs and acquired 2,147 geographic reference entities. Detailed quality findings appear in the acquisition report.
 
@@ -148,7 +154,7 @@ $localLog = Join-Path (Get-Location) '.mysql-local\server.log'
 & $mysql --no-defaults "--datadir=$localData" --port=3307 --bind-address=127.0.0.1 --mysqlx=OFF "--log-error=$localLog"
 ```
 
-Run this only if the existing local instance is stopped and you still have its data directory. For a different workstation, use its own configured MySQL server and `.env`. Local database files, private credentials, processed data and validation logs stay outside Git. See the database report for verified execution results. Flask and other application functionality remain for subsequent phases.
+Run this only if the existing local instance is stopped and you still have its data directory. For a different workstation, use its own configured MySQL server and `.env`. Local database files, private credentials, processed data and validation logs stay outside Git. See the database report for verified execution results.
 
 ## Phase 4 — Statistical analysis
 
@@ -172,3 +178,37 @@ The audit retained the original test family and estimates, clarified the exchang
 ```
 
 The `--reproduce` option reruns the analysis and compares all eight result/report files byte-for-byte before performing the independent checks. See [verification results](results/verification.json) and the [audit prompt](prompts/phase_04_verification.md).
+
+## Phase 5 — Flask backend and REST API
+
+Ensure the Phase 3 MySQL server is running and `.env` has valid `DB_*` settings. Install the updated dependencies and start the local backend from the project root.
+
+```powershell
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe app.py
+```
+
+The default local URL is `http://127.0.0.1:5000`. `/` serves the future SPA entry point and `/api/health` verifies MySQL connectivity. `APP_HOST`, `APP_PORT`, `API_MAX_LIMIT` (1–100) and `API_CORRELATION_LIMIT` are configurable via environment variables. Keep `.env` private. The server is read-only and binds to loopback by default.
+
+Example requests:
+
+```text
+GET /api/health
+GET /api/properties?wilaya=Alger&property_type=Villa&transaction_type=sale&min_surface=80
+GET /api/statistics?transaction_type=sale
+GET /api/analysis/geographic?level=commune
+GET /api/analysis/correlations?transaction_type=rental&population=rent_monthly
+GET /api/hypotheses
+GET /api/analysis/summary
+GET /api/map?level=wilaya
+```
+
+The API reuses the Phase 3 connection, groups current MySQL price metrics by transaction and basis, and reads the audited Phase 4 results for the precomputed hypotheses and correlations. The filtered correlation endpoint uses the same population definitions for dynamic descriptive results. The API contract documents filtering, field types, pagination, sorting, price units, snapshot scope and error handling. The backend does not assume an unknown transaction or unit is verified.
+
+Run the integration suite against the actual MySQL database and Phase 4 artifacts:
+
+```powershell
+.venv\Scripts\python.exe -m pytest -q tests/test_api.py
+```
+
+The integration tests cover all endpoint families, validated filters, exact detail identifiers, catalog counts, SQL-backed KPIs, Phase 4 numerical equivalence, pagination, input errors and simulated database/snapshot failures. The frontend can consume the documented read-only endpoints and aggregate figures in the following phase.
