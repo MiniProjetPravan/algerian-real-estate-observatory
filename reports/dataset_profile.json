@@ -1,0 +1,393 @@
+[
+  {
+    "file": "algeria_house_prices.csv",
+    "size_bytes": 442698,
+    "sha256": "971dfc633759b0be1bd5fd758de30ca0965853a52ffdd9150fbc3da84ffd76a5",
+    "rows": 10000,
+    "columns_count": 15,
+    "malformed_rows": 0,
+    "columns": {
+      "wilaya_code": {
+        "inferred_type": "integer",
+        "missing": 0,
+        "distinct_nonmissing": 16,
+        "min": 6.0,
+        "max": 42.0
+      },
+      "location_tier": {
+        "inferred_type": "integer",
+        "missing": 0,
+        "distinct_nonmissing": 5,
+        "min": 1.0,
+        "max": 5.0,
+        "value_counts": {
+          "4": 2090,
+          "5": 975,
+          "1": 1191,
+          "2": 2470,
+          "3": 3274
+        }
+      },
+      "property_type": {
+        "inferred_type": "integer",
+        "missing": 0,
+        "distinct_nonmissing": 3,
+        "min": 0.0,
+        "max": 2.0,
+        "value_counts": {
+          "1": 1559,
+          "0": 6944,
+          "2": 1497
+        }
+      },
+      "surface_m2": {
+        "inferred_type": "decimal",
+        "missing": 0,
+        "distinct_nonmissing": 2502,
+        "min": 42.0,
+        "max": 550.0
+      },
+      "rooms": {
+        "inferred_type": "integer",
+        "missing": 0,
+        "distinct_nonmissing": 10,
+        "min": 1.0,
+        "max": 10.0,
+        "value_counts": {
+          "8": 270,
+          "5": 1171,
+          "3": 2674,
+          "2": 1283,
+          "4": 2387,
+          "6": 600,
+          "10": 827,
+          "7": 367,
+          "9": 216,
+          "1": 205
+        }
+      },
+      "bathrooms": {
+        "inferred_type": "integer",
+        "missing": 0,
+        "distinct_nonmissing": 5,
+        "min": 1.0,
+        "max": 5.0,
+        "value_counts": {
+          "3": 415,
+          "1": 6066,
+          "2": 2349,
+          "4": 655,
+          "5": 515
+        }
+      },
+      "floor": {
+        "inferred_type": "integer",
+        "missing": 0,
+        "distinct_nonmissing": 11,
+        "min": 0.0,
+        "max": 10.0,
+        "value_counts": {
+          "3": 926,
+          "0": 2420,
+          "9": 624,
+          "7": 600,
+          "5": 633,
+          "4": 912,
+          "1": 960,
+          "2": 990,
+          "6": 660,
+          "8": 639,
+          "10": 636
+        }
+      },
+      "building_age_years": {
+        "inferred_type": "integer",
+        "missing": 0,
+        "distinct_nonmissing": 56,
+        "min": 0.0,
+        "max": 55.0
+      },
+      "condition_score": {
+        "inferred_type": "integer",
+        "missing": 0,
+        "distinct_nonmissing": 5,
+        "min": 1.0,
+        "max": 5.0,
+        "value_counts": {
+          "5": 3898,
+          "3": 1630,
+          "4": 3704,
+          "1": 219,
+          "2": 549
+        }
+      },
+      "has_elevator": {
+        "inferred_type": "integer",
+        "missing": 0,
+        "distinct_nonmissing": 2,
+        "min": 0.0,
+        "max": 1.0,
+        "value_counts": {
+          "0": 6267,
+          "1": 3733
+        }
+      },
+      "has_parking": {
+        "inferred_type": "integer",
+        "missing": 0,
+        "distinct_nonmissing": 2,
+        "min": 0.0,
+        "max": 1.0,
+        "value_counts": {
+          "1": 6254,
+          "0": 3746
+        }
+      },
+      "has_garden_or_terrace": {
+        "inferred_type": "integer",
+        "missing": 0,
+        "distinct_nonmissing": 2,
+        "min": 0.0,
+        "max": 1.0,
+        "value_counts": {
+          "0": 6315,
+          "1": 3685
+        }
+      },
+      "has_legal_deed": {
+        "inferred_type": "integer",
+        "missing": 0,
+        "distinct_nonmissing": 2,
+        "min": 0.0,
+        "max": 1.0,
+        "value_counts": {
+          "1": 8771,
+          "0": 1229
+        }
+      },
+      "distance_to_center_km": {
+        "inferred_type": "decimal",
+        "missing": 0,
+        "distinct_nonmissing": 181,
+        "min": 0.5,
+        "max": 19.9
+      },
+      "price_dzd": {
+        "inferred_type": "integer",
+        "missing": 0,
+        "distinct_nonmissing": 4435,
+        "min": 3800000.0,
+        "max": 184090000.0
+      }
+    },
+    "exact_duplicate_rows_after_first": 0,
+    "duplicate_rows_after_first_excluding_index": 0,
+    "duplicate_groups_excluding_index": 0,
+    "rows_with_any_missing": 0,
+    "potential_invalid_records_by_rule": {
+      "price_dzd_nonpositive": 0,
+      "price_dzd_unparseable_nonmissing": 0,
+      "surface_m2_nonpositive": 0,
+      "surface_m2_unparseable_nonmissing": 0,
+      "rooms_negative": 0,
+      "bathrooms_negative": 0,
+      "building_age_years_negative": 0,
+      "floor_negative": 0,
+      "distance_to_center_km_negative": 0,
+      "has_elevator_outside_0_1": 0,
+      "has_parking_outside_0_1": 0,
+      "has_garden_or_terrace_outside_0_1": 0,
+      "has_legal_deed_outside_0_1": 0,
+      "wilaya_code_outside_1_58": 0
+    },
+    "geographic_coverage": {
+      "wilaya_code": {
+        "distinct": 16,
+        "counts": {
+          "16": 2424,
+          "31": 1410,
+          "25": 904,
+          "9": 614,
+          "23": 596,
+          "19": 595,
+          "6": 515,
+          "42": 500,
+          "35": 488,
+          "13": 401,
+          "15": 386,
+          "22": 291,
+          "27": 280,
+          "36": 207,
+          "7": 197,
+          "18": 192
+        }
+      },
+      "location_tier": {
+        "distinct": 5,
+        "counts": {
+          "3": 3274,
+          "2": 2470,
+          "4": 2090,
+          "1": 1191,
+          "5": 975
+        }
+      }
+    }
+  },
+  {
+    "file": "algeria_realEstate_dataset.csv",
+    "size_bytes": 583599,
+    "sha256": "f411633d8b6315d22c8515b2433312e4a3e9df8c0c97416e9413c3d44593ac62",
+    "rows": 10305,
+    "columns_count": 7,
+    "malformed_rows": 0,
+    "columns": {
+      "__unnamed_index": {
+        "inferred_type": "integer",
+        "missing": 0,
+        "distinct_nonmissing": 10305,
+        "min": 0.0,
+        "max": 10313.0
+      },
+      "asset_type": {
+        "inferred_type": "text",
+        "missing": 0,
+        "distinct_nonmissing": 11,
+        "value_counts": {
+          "terrain": 2127,
+          "appartement": 2996,
+          "villa": 2656,
+          "local": 1137,
+          "carcasse": 369,
+          "immeuble": 153,
+          "duplex": 480,
+          "studio": 265,
+          "hangar": 108,
+          "bungalow": 7,
+          "usine": 7
+        }
+      },
+      "location": {
+        "inferred_type": "text",
+        "missing": 0,
+        "distinct_nonmissing": 60
+      },
+      "area": {
+        "inferred_type": "decimal",
+        "missing": 0,
+        "distinct_nonmissing": 1356,
+        "min": 0.0,
+        "max": 600000.0
+      },
+      "proximity_to_public_facilities": {
+        "inferred_type": "text",
+        "missing": 0,
+        "distinct_nonmissing": 3,
+        "value_counts": {
+          "MEDIUM": 2370,
+          "LOW": 906,
+          "HIGH": 7029
+        }
+      },
+      "price_type": {
+        "inferred_type": "text",
+        "missing": 0,
+        "distinct_nonmissing": 3,
+        "value_counts": {
+          "NEGOTIABLE": 8820,
+          "FIXED": 1075,
+          "OFFERED": 410
+        }
+      },
+      "price": {
+        "inferred_type": "integer",
+        "missing": 0,
+        "distinct_nonmissing": 1197,
+        "min": 100000.0,
+        "max": 1.1111111111111e+18
+      }
+    },
+    "exact_duplicate_rows_after_first": 0,
+    "duplicate_rows_after_first_excluding_index": 431,
+    "duplicate_groups_excluding_index": 359,
+    "rows_with_any_missing": 0,
+    "potential_invalid_records_by_rule": {
+      "price_nonpositive": 0,
+      "price_unparseable_nonmissing": 0,
+      "area_nonpositive": 12,
+      "area_unparseable_nonmissing": 0,
+      "price_above_1000000000": 214,
+      "price_above_10000000000": 106,
+      "price_above_1000000000000": 36,
+      "area_above_10000": 172,
+      "area_above_100000": 11
+    },
+    "geographic_coverage": {
+      "location": {
+        "distinct": 60,
+        "counts": {
+          "bordj el kiffan": 416,
+          "cheraga": 323,
+          "alger centre": 296,
+          "birkhadem": 282,
+          "draria": 277,
+          "el achour": 272,
+          "kouba": 271,
+          "bordj el bahri": 266,
+          "ouled fayet": 258,
+          "douera": 247,
+          "birtouta": 243,
+          "bouzareah": 241,
+          "rouiba": 241,
+          "el biar": 236,
+          "hydra": 233,
+          "dely brahim": 229,
+          "ain benian": 219,
+          "saoula": 219,
+          "bir mourad rais": 218,
+          "bab ezzouar": 216,
+          "baraki": 214,
+          "reghaia": 207,
+          "hussein dey": 201,
+          "khraissia": 197,
+          "les eucalyptus": 191,
+          "ain naadja": 190,
+          "zeralda": 190,
+          "ain taya": 187,
+          "mohammadia": 187,
+          "baba hassen": 180,
+          "el mouradia": 180,
+          "dar el beida": 175,
+          "ouled chebel": 170,
+          "hraoua": 168,
+          "el harrach": 163,
+          "souidania": 163,
+          "staoueli": 158,
+          "ben aknoun": 145,
+          "belouizdad": 145,
+          "said hamdine": 143,
+          "bab el oued": 137,
+          "sidi moussa": 133,
+          "mahelma": 112,
+          "gue de constantine": 110,
+          "oued smar": 107,
+          "beni messous": 105,
+          "bachdjerrah": 105,
+          "sidi mhamed": 104,
+          "tessala el merdja": 102,
+          "el marsa": 88,
+          "hammamet": 81,
+          "chevalley": 80,
+          "el madania": 69,
+          "bologhine": 58,
+          "rais hamidou": 45,
+          "bourouba": 30,
+          "rahmania": 27,
+          "casbah": 22,
+          "el magharia": 17,
+          "oued koriche": 16
+        }
+      }
+    }
+  }
+]
