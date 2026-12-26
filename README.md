@@ -1,6 +1,6 @@
 # Algerian Real Estate Observatory
 
-University mini-project — Phases 1–3: Data Acquisition, Processing and MySQL Storage.
+University mini-project — Phases 1–4: Data Acquisition, Processing, MySQL Storage and Statistical Analysis.
 
 **Teacher's instructions** — [Original project README](TEACHER_README.md), imported from the teacher's Git repository with its history and original asset.
 
@@ -68,6 +68,8 @@ data/raw/          original listing extracts and policy snapshots (local)
 data/external/     geographic API responses and tables (local)
 processing/        Python cleaning, transformation, integration and validation
 database/          MySQL schema, connection, loader and SQL validation
+analysis/          descriptive analysis, exploratory tests and visualisations
+results/           aggregate JSON statistics and static figures
 data/processed/    cleaned properties, transaction subsets and audit files (local)
 logs/              collection diagnostics (local)
 prompts/           AI prompt records
@@ -86,6 +88,8 @@ The initial CSVs, collected datasets, logs, credentials and virtual environments
 - [Phase 2 AI prompt](prompts/phase_02.md)
 - [Phase 3 database report](reports/database_report.md)
 - [Phase 3 AI prompt](prompts/phase_03.md)
+- [Phase 4 analysis report (French)](reports/analysis_report.md)
+- [Phase 4 AI prompt](prompts/phase_04.md)
 
 The completed Phase 1 runs inspected 20,305 supplied CSV rows, obtained 22 distinct Lkeria listing IDs and acquired 2,147 geographic reference entities. Detailed quality findings appear in the acquisition report.
 
@@ -145,3 +149,16 @@ $localLog = Join-Path (Get-Location) '.mysql-local\server.log'
 ```
 
 Run this only if the existing local instance is stopped and you still have its data directory. For a different workstation, use its own configured MySQL server and `.env`. Local database files, private credentials, processed data and validation logs stay outside Git. See the database report for verified execution results. Flask and other application functionality remain for subsequent phases.
+
+## Phase 4 — Statistical analysis
+
+With the existing MySQL server running and the local `.env` configured, install the updated dependencies and run:
+
+```powershell
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m analysis.run_analysis
+```
+
+The command reads the `property_details` view, separates Lkeria sales and rentals by price basis, summarizes descriptive statistics and outputs exact permutation Spearman tests with Holm correction. The source `house_prices` is described separately because the underlying price basis and transaction type are unverified. The other supplied file has unverified price and area units. No assumption about sale or rental status is made for either supplied file.
+
+The four exploratory tests use the small observed Lkeria sample. Geographic and property-type group tests, adjusted multiple regression and population density testing are unsupported with current verified data and are explained in the report. The generated files include `results/statistics.json`, `results/hypotheses.json`, five PNG figures and the French analysis report. The JSON and figures contain aggregate results and can be reused in later phases. No raw data, secrets or individual source identifiers are exported there.

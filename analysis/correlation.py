@@ -1,0 +1,8 @@
+"""Pairwise Spearman correlations with explicit pair counts."""
+
+def correlations(frame, price):
+    columns = list(dict.fromkeys([price, "surface_m2", "rooms", "bathrooms", "floor", "building_age_years", "condition_score", "distance_to_center_km", "has_parking", "has_elevator"]))
+    values = frame[columns].dropna(axis=1, how="all")
+    values = values.loc[:, values.nunique() > 1]
+    counts = values.notna().astype(int).T @ values.notna().astype(int)
+    return {"spearman": values.corr(method="spearman", min_periods=3).to_dict(), "pair_counts": counts.to_dict()}
