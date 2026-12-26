@@ -1,0 +1,208 @@
+{
+  "status": "passed",
+  "versions": {
+    "pandas": "2.3.3",
+    "numpy": "2.2.6",
+    "scipy": "1.18.0",
+    "matplotlib": "3.11.1"
+  },
+  "reproduction_byte_identical": true,
+  "sha256": {
+    "results/statistics.json": "cae5bcf78353aee06400cf7d51332208dee059f3487e50a20e99d8b1efd8ac14",
+    "results/hypotheses.json": "e183bd294a20181a15e22f17b6237daf7e3e9338be114e994f8ae9af98b7cc1b",
+    "results/figures/comparaisons.png": "f0e4303bc9003b504278139e01d21499b9a2c851080f2caf92c74046ffca3d5c",
+    "results/figures/correlations.png": "85d15bd094cf1aee160947ad88ad5b2260b6bf6b4dee0d2c259305ad8bbfcbd2",
+    "results/figures/couverture.png": "e9e1acbaa1515cf4b3b46029055bf182187740eab2c779bc7dbff702ab59b043",
+    "results/figures/histogrammes.png": "e92a1676ad965d045eb17126c415f6a572a7ac91a9cb70b50d4680775969118e",
+    "results/figures/regressions.png": "e26f05a6ae14d2d75ccf63e4ac418fe772c75e97e8f82abf01e9e935a77aff2e",
+    "reports/analysis_report.md": "7c7bc4d2358ff574767ff4fa7f3024828f3406269dbf59252a051f724388ef48"
+  },
+  "cohorts": {
+    "sale_total": {
+      "rows": 3,
+      "valid_prices": 3,
+      "descriptive_and_group_checks": "passed",
+      "correlation_cells_checked": 9
+    },
+    "sale_per_m2": {
+      "rows": 15,
+      "valid_prices": 9,
+      "descriptive_and_group_checks": "passed",
+      "correlation_cells_checked": 9
+    },
+    "sale_land_rate": {
+      "rows": 12,
+      "valid_prices": 6,
+      "descriptive_and_group_checks": "passed",
+      "correlation_cells_checked": 4
+    },
+    "rent_monthly": {
+      "rows": 7,
+      "valid_prices": 7,
+      "descriptive_and_group_checks": "passed",
+      "correlation_cells_checked": 9
+    },
+    "rent_per_m2_month": {
+      "rows": 7,
+      "valid_prices": 7,
+      "descriptive_and_group_checks": "passed",
+      "correlation_cells_checked": 9
+    },
+    "supplied_unknown_basis": {
+      "rows": 10000,
+      "valid_prices": 10000,
+      "descriptive_and_group_checks": "passed",
+      "correlation_cells_checked": 100
+    }
+  },
+  "tests": {
+    "H1-alt": {
+      "primary": {
+        "n": 6,
+        "rho": -0.46381682852195877,
+        "p_exact_scipy": 0.39444444444444443,
+        "permutations": 720
+      },
+      "sensitivity": {
+        "n": 5,
+        "rho": -0.15389675281277312,
+        "p_exact_scipy": 0.8333333333333334,
+        "permutations": 120
+      },
+      "p_holm": 0.7888888888888889,
+      "decision": "H0 non rejetée"
+    },
+    "H2-vente": {
+      "primary": {
+        "n": 3,
+        "rho": 1.0,
+        "p_exact_scipy": 0.16666666666666666,
+        "permutations": 6
+      },
+      "sensitivity": {
+        "n": 3,
+        "rho": 1.0,
+        "p_exact_scipy": 0.16666666666666666,
+        "permutations": 6
+      },
+      "p_holm": 0.5,
+      "decision": "H0 non rejetée"
+    },
+    "H2-location": {
+      "primary": {
+        "n": 7,
+        "rho": 0.5555555555555556,
+        "p_exact_scipy": 0.10158730158730159,
+        "permutations": 5040
+      },
+      "sensitivity": {
+        "n": 6,
+        "rho": 0.8209869717864815,
+        "p_exact_scipy": 0.03333333333333333,
+        "permutations": 720
+      },
+      "p_holm": 0.40634920634920635,
+      "decision": "H0 non rejetée"
+    },
+    "H3-alt": {
+      "primary": {
+        "n": 7,
+        "rho": 0.14814814814814817,
+        "p_exact_scipy": 0.7579365079365079,
+        "permutations": 5040
+      },
+      "sensitivity": {
+        "n": 6,
+        "rho": 0.5373732906238788,
+        "p_exact_scipy": 0.26666666666666666,
+        "permutations": 720
+      },
+      "p_holm": 0.7888888888888889,
+      "decision": "H0 non rejetée"
+    }
+  },
+  "regression": {
+    "sale_total": {
+      "primary": {
+        "n": 3,
+        "log_intercept": 13.386731959832328,
+        "log_slope": 0.9159657781594224,
+        "r_squared": 0.9785405373872572,
+        "residual_df": 1,
+        "residual_std_error_log": 0.2232535841357177,
+        "max_leverage": 0.93884443349164,
+        "leave_one_out_n": 3,
+        "leave_one_out_slope_min": 0.4891481814601495,
+        "leave_one_out_slope_max": 1.0646726934096185,
+        "slope_confidence_interval_95": null
+      },
+      "sensitivity": {
+        "n": 3,
+        "log_intercept": 13.386731959832328,
+        "log_slope": 0.9159657781594224,
+        "r_squared": 0.9785405373872572,
+        "residual_df": 1,
+        "residual_std_error_log": 0.2232535841357177,
+        "max_leverage": 0.93884443349164,
+        "leave_one_out_n": 3,
+        "leave_one_out_slope_min": 0.4891481814601495,
+        "leave_one_out_slope_max": 1.0646726934096185,
+        "slope_confidence_interval_95": null
+      }
+    },
+    "rent_monthly": {
+      "primary": {
+        "n": 7,
+        "log_intercept": 11.953008525577074,
+        "log_slope": 0.2763097882969783,
+        "r_squared": 0.002631814538323174,
+        "residual_df": 5,
+        "residual_std_error_log": 4.007023457429835,
+        "max_leverage": 0.7183339900234471,
+        "leave_one_out_n": 7,
+        "leave_one_out_slope_min": -0.29998620402191917,
+        "leave_one_out_slope_max": 1.2112150457736919,
+        "slope_confidence_interval_95": null
+      },
+      "sensitivity": {
+        "n": 6,
+        "log_intercept": 5.759386916797745,
+        "log_slope": 1.2112150457736919,
+        "r_squared": 0.7925715102628859,
+        "residual_df": 4,
+        "residual_std_error_log": 0.5083594901329023,
+        "max_leverage": 0.7189070171196333,
+        "leave_one_out_n": 6,
+        "leave_one_out_slope_min": 0.42110246105242694,
+        "leave_one_out_slope_max": 1.4117473825614117,
+        "slope_confidence_interval_95": null
+      }
+    }
+  },
+  "figures": {
+    "comparaisons.png": {
+      "height_px": 1101,
+      "width_px": 1525
+    },
+    "correlations.png": {
+      "height_px": 563,
+      "width_px": 1365
+    },
+    "couverture.png": {
+      "height_px": 544,
+      "width_px": 1382
+    },
+    "histogrammes.png": {
+      "height_px": 965,
+      "width_px": 1384
+    },
+    "regressions.png": {
+      "height_px": 965,
+      "width_px": 1381
+    }
+  },
+  "mysql_version": "8.0.46",
+  "database_rows": 19885,
+  "price_basis_and_placeholder_checks": "passed",
+  "lkeria_unique_listings": 22
+}

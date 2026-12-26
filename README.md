@@ -162,3 +162,13 @@ With the existing MySQL server running and the local `.env` configured, install 
 The command reads the `property_details` view, separates Lkeria sales and rentals by price basis, summarizes descriptive statistics and outputs exact permutation Spearman tests with Holm correction. The source `house_prices` is described separately because the underlying price basis and transaction type are unverified. The other supplied file has unverified price and area units. No assumption about sale or rental status is made for either supplied file.
 
 The four exploratory tests use the small observed Lkeria sample. Geographic and property-type group tests, adjusted multiple regression and population density testing are unsupported with current verified data and are explained in the report. The generated files include `results/statistics.json`, `results/hypotheses.json`, five PNG figures and the French analysis report. The JSON and figures contain aggregate results and can be reused in later phases. No raw data, secrets or individual source identifiers are exported there.
+
+### Phase 4 statistical audit
+
+The audit retained the original test family and estimates, clarified the exchangeability null and selection limitations, expanded price availability and missing-value counts, and added regression influence diagnostics and pairwise sample sizes. No reliable inferential confidence intervals are reported for this convenience sample. To independently verify the JSON, SQL aggregates, exact p-values, Holm adjustment, regression diagnostics and generated figures, run after the analysis:
+
+```powershell
+.venv\Scripts\python.exe -m analysis.verify_analysis --reproduce
+```
+
+The `--reproduce` option reruns the analysis and compares all eight result/report files byte-for-byte before performing the independent checks. See [verification results](results/verification.json) and the [audit prompt](prompts/phase_04_verification.md).

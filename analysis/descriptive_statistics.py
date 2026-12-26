@@ -41,13 +41,21 @@ def summary(series):
 def describe(frame, groups):
     output = {"total_records": len(frame), "sources": frame.source_code.value_counts().to_dict(),
               "transactions": frame.transaction_type.value_counts().to_dict(),
-              "geo_status": frame.geo_match_status.value_counts().to_dict(), "populations": {}}
+              "geo_status": frame.geo_match_status.value_counts().to_dict(),
+              "missing_group_label": "non renseigné", "populations": {}}
     for name, (subset, metric) in groups.items():
+        priced = subset[subset[metric].notna()]
         entry = {"metric": metric, "price": summary(subset[metric]), "surface": summary(subset.surface_m2),
+                 "quality": {"rows": len(subset), "placeholders": int(subset.price_placeholder.eq(1).sum()),
+                             "extreme_price_screen": int(priced.extreme_price_screen.eq(1).sum()),
+                             "price_outlier_unassessed": int(subset.price_outlier.isna().sum()),
+                             "area_outlier_unassessed": int(subset.area_outlier.isna().sum())},
                  "coverage": {"wilayas": subset.wilaya_name.nunique(), "communes": subset.commune_name.nunique(),
-                              "wilaya_counts": subset.wilaya_name.fillna("non identifié").value_counts().to_dict()},
+                              "wilaya_counts": subset.wilaya_name.fillna("non identifié").value_counts().to_dict(),
+                              "priced_wilayas": priced.wilaya_name.nunique(), "priced_communes": priced.commune_name.nunique(),
+                              "priced_wilaya_counts": priced.wilaya_name.fillna("non identifié").value_counts().to_dict()},
                  "group_summaries": {}}
         for dimension in ["wilaya_name", "commune_name", "type_code", "rooms", "condition_score", "has_parking", "has_elevator"]:
-            entry["group_summaries"][dimension] = {str(label): summary(group[metric]) for label, group in subset.groupby(dimension, dropna=False)}
+            entry["group_summaries"][dimension] = {"non renseigné" if pd.isna(label) else str(label): summary(group[metric]) for label, group in subset.groupby(dimension, dropna=False)}
         output["populations"][name] = entry
     return output

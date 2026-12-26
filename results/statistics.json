@@ -17,6 +17,7 @@
     "ambiguous_commune": 649,
     "commune_with_wilaya": 22
   },
+  "missing_group_label": "non renseigné",
   "populations": {
     "sale_total": {
       "metric": "price_dzd",
@@ -42,10 +43,22 @@
         "q3": 254.0,
         "max": 340.0
       },
+      "quality": {
+        "rows": 3,
+        "placeholders": 0,
+        "extreme_price_screen": 0,
+        "price_outlier_unassessed": 3,
+        "area_outlier_unassessed": 3
+      },
       "coverage": {
         "wilayas": 1,
         "communes": 3,
         "wilaya_counts": {
+          "Alger": 3
+        },
+        "priced_wilayas": 1,
+        "priced_communes": 3,
+        "priced_wilaya_counts": {
           "Alger": 3
         }
       },
@@ -156,7 +169,7 @@
             "q3": 120000000.0,
             "max": 120000000.0
           },
-          "nan": {
+          "non renseigné": {
             "n": 1,
             "missing": 0,
             "mean": 16000000.0,
@@ -169,7 +182,7 @@
           }
         },
         "condition_score": {
-          "nan": {
+          "non renseigné": {
             "n": 3,
             "missing": 0,
             "mean": 73666666.66666667,
@@ -182,7 +195,7 @@
           }
         },
         "has_parking": {
-          "nan": {
+          "non renseigné": {
             "n": 3,
             "missing": 0,
             "mean": 73666666.66666667,
@@ -195,7 +208,7 @@
           }
         },
         "has_elevator": {
-          "nan": {
+          "non renseigné": {
             "n": 3,
             "missing": 0,
             "mean": 73666666.66666667,
@@ -233,12 +246,25 @@
         "q3": 1350.0,
         "max": 4600.0
       },
+      "quality": {
+        "rows": 15,
+        "placeholders": 6,
+        "extreme_price_screen": 1,
+        "price_outlier_unassessed": 15,
+        "area_outlier_unassessed": 15
+      },
       "coverage": {
         "wilayas": 3,
         "communes": 11,
         "wilaya_counts": {
           "Alger": 12,
           "Blida": 2,
+          "Tipaza": 1
+        },
+        "priced_wilayas": 2,
+        "priced_communes": 9,
+        "priced_wilaya_counts": {
+          "Alger": 8,
           "Tipaza": 1
         }
       },
@@ -449,7 +475,7 @@
             "q3": 352941.176471,
             "max": 352941.176471
           },
-          "nan": {
+          "non renseigné": {
             "n": 7,
             "missing": 6,
             "mean": 261573163.26530614,
@@ -462,7 +488,7 @@
           }
         },
         "condition_score": {
-          "nan": {
+          "non renseigné": {
             "n": 9,
             "missing": 6,
             "mean": 203541226.26828513,
@@ -475,7 +501,7 @@
           }
         },
         "has_parking": {
-          "nan": {
+          "non renseigné": {
             "n": 9,
             "missing": 6,
             "mean": 203541226.26828513,
@@ -488,7 +514,7 @@
           }
         },
         "has_elevator": {
-          "nan": {
+          "non renseigné": {
             "n": 9,
             "missing": 6,
             "mean": 203541226.26828513,
@@ -526,12 +552,25 @@
         "q3": 1775.0,
         "max": 4600.0
       },
+      "quality": {
+        "rows": 12,
+        "placeholders": 6,
+        "extreme_price_screen": 1,
+        "price_outlier_unassessed": 12,
+        "area_outlier_unassessed": 12
+      },
       "coverage": {
         "wilayas": 3,
         "communes": 8,
         "wilaya_counts": {
           "Alger": 9,
           "Blida": 2,
+          "Tipaza": 1
+        },
+        "priced_wilayas": 2,
+        "priced_communes": 6,
+        "priced_wilaya_counts": {
+          "Alger": 5,
           "Tipaza": 1
         }
       },
@@ -654,7 +693,7 @@
           }
         },
         "rooms": {
-          "nan": {
+          "non renseigné": {
             "n": 6,
             "missing": 6,
             "mean": 305092500.0,
@@ -667,7 +706,7 @@
           }
         },
         "condition_score": {
-          "nan": {
+          "non renseigné": {
             "n": 6,
             "missing": 6,
             "mean": 305092500.0,
@@ -680,7 +719,7 @@
           }
         },
         "has_parking": {
-          "nan": {
+          "non renseigné": {
             "n": 6,
             "missing": 6,
             "mean": 305092500.0,
@@ -693,7 +732,7 @@
           }
         },
         "has_elevator": {
-          "nan": {
+          "non renseigné": {
             "n": 6,
             "missing": 6,
             "mean": 305092500.0,
@@ -731,10 +770,23 @@
         "q3": 225.0,
         "max": 600.0
       },
+      "quality": {
+        "rows": 7,
+        "placeholders": 0,
+        "extreme_price_screen": 1,
+        "price_outlier_unassessed": 7,
+        "area_outlier_unassessed": 7
+      },
       "coverage": {
         "wilayas": 2,
         "communes": 5,
         "wilaya_counts": {
+          "Alger": 6,
+          "Béjaïa": 1
+        },
+        "priced_wilayas": 2,
+        "priced_communes": 5,
+        "priced_wilaya_counts": {
           "Alger": 6,
           "Béjaïa": 1
         }
@@ -925,7 +977,7 @@
           }
         },
         "condition_score": {
-          "nan": {
+          "non renseigné": {
             "n": 7,
             "missing": 0,
             "mean": 285969285.71428573,
@@ -938,7 +990,7 @@
           }
         },
         "has_parking": {
-          "nan": {
+          "non renseigné": {
             "n": 7,
             "missing": 0,
             "mean": 285969285.71428573,
@@ -951,7 +1003,7 @@
           }
         },
         "has_elevator": {
-          "nan": {
+          "non renseigné": {
             "n": 7,
             "missing": 0,
             "mean": 285969285.71428573,
@@ -989,10 +1041,23 @@
         "q3": 225.0,
         "max": 600.0
       },
+      "quality": {
+        "rows": 7,
+        "placeholders": 0,
+        "extreme_price_screen": 1,
+        "price_outlier_unassessed": 7,
+        "area_outlier_unassessed": 7
+      },
       "coverage": {
         "wilayas": 2,
         "communes": 5,
         "wilaya_counts": {
+          "Alger": 6,
+          "Béjaïa": 1
+        },
+        "priced_wilayas": 2,
+        "priced_communes": 5,
+        "priced_wilaya_counts": {
           "Alger": 6,
           "Béjaïa": 1
         }
@@ -1183,7 +1248,7 @@
           }
         },
         "condition_score": {
-          "nan": {
+          "non renseigné": {
             "n": 7,
             "missing": 0,
             "mean": 2198697.732055143,
@@ -1196,7 +1261,7 @@
           }
         },
         "has_parking": {
-          "nan": {
+          "non renseigné": {
             "n": 7,
             "missing": 0,
             "mean": 2198697.732055143,
@@ -1209,7 +1274,7 @@
           }
         },
         "has_elevator": {
-          "nan": {
+          "non renseigné": {
             "n": 7,
             "missing": 0,
             "mean": 2198697.732055143,
@@ -1247,10 +1312,37 @@
         "q3": 146.0,
         "max": 550.0
       },
+      "quality": {
+        "rows": 10000,
+        "placeholders": 0,
+        "extreme_price_screen": 0,
+        "price_outlier_unassessed": 0,
+        "area_outlier_unassessed": 0
+      },
       "coverage": {
         "wilayas": 16,
         "communes": 0,
         "wilaya_counts": {
+          "Alger": 2424,
+          "Oran": 1410,
+          "Constantine": 904,
+          "Blida": 614,
+          "Annaba": 596,
+          "Sétif": 595,
+          "Béjaïa": 515,
+          "Tipaza": 500,
+          "Boumerdès": 488,
+          "Tlemcen": 401,
+          "Tizi Ouzou": 386,
+          "Sidi Bel Abbès": 291,
+          "Mostaganem": 280,
+          "El Tarf": 207,
+          "Biskra": 197,
+          "Jijel": 192
+        },
+        "priced_wilayas": 16,
+        "priced_communes": 0,
+        "priced_wilaya_counts": {
           "Alger": 2424,
           "Oran": 1410,
           "Constantine": 904,
@@ -1449,7 +1541,7 @@
           }
         },
         "commune_name": {
-          "nan": {
+          "non renseigné": {
             "n": 10000,
             "missing": 0,
             "mean": 27908558.0,
@@ -1462,7 +1554,7 @@
           }
         },
         "type_code": {
-          "nan": {
+          "non renseigné": {
             "n": 10000,
             "missing": 0,
             "mean": 27908558.0,
@@ -2113,13 +2205,55 @@
       "n": 3,
       "log_intercept": 13.386731959832325,
       "log_slope": 0.9159657781594222,
-      "r_squared": 0.9785405373872575
+      "r_squared": 0.9785405373872575,
+      "residual_df": 1,
+      "residual_std_error_log": 0.22325358413571858,
+      "max_leverage": 0.938844433491639,
+      "leave_one_out_n": 3,
+      "leave_one_out_slope_min": 0.48914818146015016,
+      "leave_one_out_slope_max": 1.06467269340962,
+      "slope_confidence_interval_95": null
     },
     "rent_monthly": {
       "n": 7,
       "log_intercept": 11.953008525577067,
       "log_slope": 0.276309788296979,
-      "r_squared": 0.0026318145383231687
+      "r_squared": 0.0026318145383231687,
+      "residual_df": 5,
+      "residual_std_error_log": 4.007023457429835,
+      "max_leverage": 0.7183339900234462,
+      "leave_one_out_n": 7,
+      "leave_one_out_slope_min": -0.29998620402191545,
+      "leave_one_out_slope_max": 1.2112150457736925,
+      "slope_confidence_interval_95": null
+    }
+  },
+  "regression_sensitivity": {
+    "sale_total": {
+      "n": 3,
+      "log_intercept": 13.386731959832325,
+      "log_slope": 0.9159657781594222,
+      "r_squared": 0.9785405373872575,
+      "residual_df": 1,
+      "residual_std_error_log": 0.22325358413571858,
+      "max_leverage": 0.938844433491639,
+      "leave_one_out_n": 3,
+      "leave_one_out_slope_min": 0.48914818146015016,
+      "leave_one_out_slope_max": 1.06467269340962,
+      "slope_confidence_interval_95": null
+    },
+    "rent_monthly": {
+      "n": 6,
+      "log_intercept": 5.759386916797739,
+      "log_slope": 1.2112150457736925,
+      "r_squared": 0.7925715102628855,
+      "residual_df": 4,
+      "residual_std_error_log": 0.5083594901329027,
+      "max_leverage": 0.718907017119634,
+      "leave_one_out_n": 6,
+      "leave_one_out_slope_min": 0.4211024610524278,
+      "leave_one_out_slope_max": 1.4117473825614126,
+      "slope_confidence_interval_95": null
     }
   }
 }
