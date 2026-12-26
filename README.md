@@ -239,3 +239,24 @@ Run the API integration suite as before. The real-browser tests are optional dev
 ```
 
 Set `PLAYWRIGHT_BROWSER_PATH` to a different installed Chromium browser if necessary. The suite launches a temporary loopback Flask server using the existing MySQL data, exercises each SPA section and interactions, checks responsive desktop/mobile behavior and collects screenshots in the ignored `logs/browser/` directory. It stops its temporary server after testing.
+
+## Phase 7 — Machine learning and price estimation
+
+The target is the total residential sale asking price in DZD. With MySQL running, regenerate the eligibility assessment and, when the dataset supports it, train models:
+
+```powershell
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m ml.run_training
+```
+
+The actual Phase 7 snapshot contains 19,885 rows, including 19,863 unknown transactions, 15 sales and 7 rentals. Of the 15 sales, 12 quote land prices per square metre, and one total-price listing is commercial. Only two verified residential sales remain (villa and duplex in Alger). The runner requires at least 50 eligible rows and 25 independent listing groups before attempting group-separated training, plus minimum split sizes. These are preliminary feasibility thresholds. It records the unavailable state and does not fit or serve a price estimator on the current data.
+
+If enough verified observations are acquired, the training code compares Dummy, Linear, Random Forest and Gradient Boosting regressors with five-fold GroupKFold on a fixed training partition, tunes raw/log target treatment and tree parameters, selects by training CV MAE, and evaluates once on unseen listing groups. It exports the JSON metrics, permutation importance and four evaluation charts, and saves the selected pipeline locally in `models/price_model.joblib`. Joblib artifacts are excluded from Git and should only be loaded if generated locally by the project. Re-run training and restart Flask after updating the verified data.
+
+The French SPA includes **Estimation du prix immobilier** (`/#estimation`). It uses the model metadata to populate the form and displays model readiness, evaluation metrics and limitations. With current data, a valid AJAX request returns HTTP 503 and displays the reason. No estimated price or evaluation metric is invented. See the [Phase 7 report](reports/ml_report.md) and [API documentation](docs/api.md).
+
+```powershell
+.venv\Scripts\python.exe -m pytest -q tests/test_ml.py tests/test_api.py tests/test_dashboard_browser.py
+```
+
+The ML tests verify the actual MySQL eligibility gate and the unavailable API. An isolated, explicitly artificial fixture also checks the executable four-model path, group splitting, reproducibility, saving/loading and API prediction consistency. Its temporary models and numerical results are never used by the observatory.

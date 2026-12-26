@@ -5,6 +5,7 @@ const titles = {
   caracteristiques: ['Analyse du marché', 'Caractéristiques des biens', 'Comparez les types, les pièces et les caractéristiques disponibles.'],
   hypotheses: ['Analyse statistique', 'Hypothèses et résultats', 'Consultez les résultats exploratoires audités de la Phase 4.'],
   explorateur: ['Données', 'Explorateur de données', 'Recherchez, triez et exportez les observations immobilières filtrées.'],
+  estimation: ['Prédiction', 'Estimation du prix immobilier', 'Explorez les caractéristiques prises en charge et les performances sur des annonces de vente résidentielle.'],
   sources: ['Données', 'Sources et méthodologie', 'Comprenez la provenance, les traitements et les limites du projet.']
 };
 
@@ -34,7 +35,8 @@ export function initNavigation(onNavigate) {
     document.getElementById('page-kicker').textContent = kicker;
     document.getElementById('page-title').textContent = title;
     document.getElementById('page-description').textContent = description;
-    document.getElementById('mode-control').hidden = ['hypotheses','sources','explorateur'].includes(name);
+    document.getElementById('mode-control').hidden = ['hypotheses','sources','explorateur','estimation'].includes(name);
+    document.getElementById('global-filters').hidden = name === 'estimation';
     window.scrollTo(0, 0);
     onNavigate(name);
   }

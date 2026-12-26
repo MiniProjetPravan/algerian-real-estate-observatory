@@ -71,3 +71,19 @@ export async function downloadCSV(filters) {
   anchor.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
+
+export async function postJSON(path, body) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 22000);
+  try {
+    const response = await fetch(requestURL(path), {method:'POST', credentials:'same-origin',
+      headers:{'Content-Type':'application/json'}, body:JSON.stringify(body), signal:controller.signal});
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error?.message || 'Estimation indisponible.');
+    return payload;
+  } catch (error) {
+    if (error.name === 'AbortError') throw new Error('Le service met trop de temps à répondre.');
+    if (error instanceof TypeError) throw new Error('Impossible de joindre le serveur.');
+    throw error;
+  } finally { clearTimeout(timer); }
+}

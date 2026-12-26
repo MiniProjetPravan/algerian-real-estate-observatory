@@ -295,3 +295,16 @@ dialog::backdrop { background: rgb(17 35 41 / 55%); }
   .detail-grid { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+.prediction-panel { padding: 20px; }
+#prediction-fields { padding: 0; margin: 0; border: 0; min-width: 0; }
+.prediction-grid { grid-template-columns: repeat(2,minmax(0,1fr)); margin-bottom: 14px; }
+.prediction-optional { display: contents; }
+#prediction-submit { margin-top: 14px; }
+.prediction-result { display: grid; gap: 8px; padding: 18px; background: var(--teal-light); border-radius: 8px; margin-bottom: 12px; }
+.prediction-result span { font-size: 13px; color: var(--muted); }
+.prediction-result strong { font-size: 25px; color: var(--teal-dark); overflow-wrap: anywhere; }
+.prediction-error { color: #a12424; background: #fff2f2; padding: 10px; border-radius: 6px; margin-top: 10px; font-size: 13px; }
+.prediction-placeholder { color: var(--muted); padding: 22px 12px; text-align: center; background: #f7f9f8; border-radius: 8px; }
+.prediction-limitations { padding-left: 20px; line-height: 1.7; color: var(--muted); font-size: 13px; }
+@media (max-width: 640px) { .prediction-panel { padding: 14px 12px; } }

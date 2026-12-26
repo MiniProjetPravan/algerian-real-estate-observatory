@@ -8,7 +8,7 @@ from flask import Flask, request, render_template
 from werkzeug.exceptions import HTTPException
 
 from acquisition.common import ROOT, configure_logging
-from backend.routes import analytics, health, properties
+from backend.routes import analytics, health, properties, prediction
 from backend.utils.responses import ApiError, error_response
 
 
@@ -25,13 +25,14 @@ def create_app(config=None):
     app = Flask(__name__, template_folder=str(ROOT / "templates"), static_folder=str(ROOT / "static"))
     app.config.update(API_MAX_LIMIT=positive_setting("API_MAX_LIMIT", 100, 100),
                       API_CORRELATION_LIMIT=positive_setting("API_CORRELATION_LIMIT", 20000, 50000),
-                      RESULTS_DIR=ROOT / "results")
+                      RESULTS_DIR=ROOT / "results", MODELS_DIR=ROOT / "models")
     if config:
         app.config.update(config)
     app.config["RESULTS_DIR"] = Path(app.config["RESULTS_DIR"])
     app.register_blueprint(health.bp)
     app.register_blueprint(properties.bp)
     app.register_blueprint(analytics.bp)
+    app.register_blueprint(prediction.bp)
 
     @app.get("/")
     def index():

@@ -1,0 +1,116 @@
+{
+  "status": "insufficient_data",
+  "training_id": "95e8a40e08d1b31a361d030a42eeda5ffdac2d55e33477fdc2df86b4f864afd3",
+  "training_date": null,
+  "evaluated_at": "2026-12-26T19:50:29+00:00",
+  "sklearn_version": "1.9.0",
+  "seed": 42,
+  "target": "price_dzd",
+  "audit": {
+    "mysql_rows": 19885,
+    "transactions": {
+      "unknown": 19863,
+      "sale": 15,
+      "rental": 7
+    },
+    "excluded_sequentially": {
+      "transaction_non_vente": 19870,
+      "base_prix_incompatible": 12,
+      "type_non_residentiel": 1,
+      "prix_ou_surface_invalide": 0,
+      "geographie_non_confirmee": 0,
+      "caracteristiques_invalides": 0,
+      "doublon_inter_source_signale": 0,
+      "identifiant_repeté": 0
+    },
+    "eligible_rows": 2,
+    "independent_groups": 2,
+    "missing_features": {
+      "wilaya_id": 0,
+      "commune_id": 0,
+      "type_code": 0,
+      "surface_m2": 0,
+      "rooms": 0,
+      "property_condition": 2,
+      "floor": 2,
+      "bathrooms": 2,
+      "building_age_years": 2,
+      "has_elevator": 2,
+      "has_parking": 2,
+      "has_garden_or_terrace": 2,
+      "distance_to_center_km": 2
+    },
+    "price_min": 85000000.0,
+    "price_max": 120000000.0,
+    "price_skew": null,
+    "extreme_flags_retained": 0,
+    "minimum_rows": 50,
+    "minimum_groups": 25
+  },
+  "training_rows": 0,
+  "testing_rows": 0,
+  "features": [
+    "wilaya_id",
+    "commune_id",
+    "type_code",
+    "surface_m2",
+    "rooms"
+  ],
+  "selected_model": null,
+  "models": {
+    "Dummy Regressor": null,
+    "Linear Regression": null,
+    "Random Forest Regressor": null,
+    "Gradient Boosting Regressor": null
+  },
+  "subgroups": {},
+  "limitations": [
+    "Effectifs insuffisants pour un test indépendant et une validation croisée par groupes.",
+    "Prix affichés par les vendeurs, sans valeur d’expertise officielle.",
+    "Échantillon de convenance, couverture géographique et représentativité limitées.",
+    "Les transactions inconnues et les unités non vérifiées sont exclues.",
+    "Les importances mesurent une contribution prédictive, sans preuve de causalité.",
+    "La densité de population est indisponible dans le référentiel actuel."
+  ],
+  "domain": {
+    "locations": [
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_cheraga_ain-benian",
+        "commune_name": "Ain Benian",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_cheraga_dely-ibrahim",
+        "commune_name": "Dely Ibrahim",
+        "type_code": "duplex"
+      }
+    ],
+    "ranges": {
+      "surface_m2": {
+        "min": 168.0,
+        "max": 340.0
+      },
+      "rooms": {
+        "min": 5.0,
+        "max": 7.0
+      }
+    },
+    "categories": {
+      "wilaya_id": [
+        "DZ016"
+      ],
+      "commune_id": [
+        "DZ016_cheraga_ain-benian",
+        "DZ016_cheraga_dely-ibrahim"
+      ],
+      "type_code": [
+        "duplex",
+        "villa"
+      ]
+    }
+  }
+}

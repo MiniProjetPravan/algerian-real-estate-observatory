@@ -77,7 +77,7 @@ def page(browser, server, request):
     context.close()
     assert not js_errors, js_errors
     # The intentionally simulated HTTP 503 may produce a Chromium network console message.
-    if request.node.name == "test_loading_error_recovery_and_mobile":
+    if request.node.name in {"test_loading_error_recovery_and_mobile", "test_prediction_unavailable_on_real_data"}:
         console_errors = [message for message in console_errors if "503" not in message]
     assert not console_errors, console_errors
 
@@ -130,7 +130,7 @@ def test_navigation_modes_charts_and_hypotheses(page, server):
     audited=requests.get(server+'/api/hypotheses',timeout=5).json()['data']
     assert page.locator('.hypothesis-card').count()==len(audited['tests'])==4
     expect(page.locator('#hypothesis-grid')).to_contain_text('0,4063')
-    expect(page.locator('.snapshot-banner')).to_contain_text('ne recalculent pas')
+    expect(page.locator('#view-hypotheses .snapshot-banner')).to_contain_text('ne recalculent pas')
     page.locator('.hypothesis-card button').first.click()
     expect(page.locator('#figure-dialog')).to_be_visible()
     page.wait_for_function("document.getElementById('figure-img').naturalWidth > 0")
@@ -238,3 +238,24 @@ def test_loading_error_recovery_and_mobile(page, server):
     navigate(page,'explorateur');assert 'menu-open' not in (page.locator('body').get_attribute('class') or '')
     assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth+1')
     screenshot(page,'dashboard-mobile-explorer.png')
+
+
+def test_prediction_unavailable_on_real_data(page, server):
+    navigate(page, "estimation")
+    expect(page.locator("#page-title")).to_have_text("Estimation du prix immobilier")
+    expect(page.locator("#global-filters")).to_be_hidden()
+    expect(page.locator("#prediction-status-text")).to_contain_text("2 annonces admissibles")
+    expect(page.locator("#prediction-metrics tr")).to_have_count(4)
+    expect(page.locator("#prediction-total")).to_have_text("—")
+    page.locator('#prediction-form [name="commune_id"]').select_option("DZ016_cheraga_ain-benian")
+    page.locator('#prediction-form [name="surface_m2"]').fill("340")
+    page.locator('#prediction-form [name="rooms"]').fill("7")
+    with page.expect_response(lambda response: response.url.endswith("/api/predict")) as pending:
+        page.locator("#prediction-submit").click()
+    assert pending.value.status == 503
+    expect(page.locator("#prediction-error")).to_contain_text("insuffisantes")
+    expect(page.locator("#prediction-total")).to_have_text("—")
+    screenshot(page, "dashboard-estimation.png")
+    page.set_viewport_size({"width": 390, "height": 844})
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    screenshot(page, "dashboard-estimation-mobile.png")

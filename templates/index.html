@@ -24,6 +24,7 @@
       <a href="#superficies" data-nav="superficies"><span class="nav-icon" aria-hidden="true">⌁</span>Superficies</a>
       <a href="#caracteristiques" data-nav="caracteristiques"><span class="nav-icon" aria-hidden="true">▤</span>Caractéristiques</a>
       <a href="#hypotheses" data-nav="hypotheses"><span class="nav-icon" aria-hidden="true">∑</span>Hypothèses et résultats</a>
+      <a href="#estimation" data-nav="estimation"><span class="nav-icon" aria-hidden="true">◇</span>Estimation du prix</a>
       <p class="nav-caption nav-caption-data">Données</p>
       <a href="#explorateur" data-nav="explorateur"><span class="nav-icon" aria-hidden="true">▥</span>Explorateur de données</a>
       <a href="#sources" data-nav="sources"><span class="nav-icon" aria-hidden="true">ⓘ</span>Sources et méthodologie</a>
@@ -142,6 +143,38 @@
           <div class="table-pagination"><p id="page-indicator" aria-live="polite"></p><div><button id="previous-page" type="button" class="button button-secondary">← Précédent</button><button id="next-page" type="button" class="button button-secondary">Suivant →</button></div></div>
           <p class="microcopy">Tri et recherche sur tout le résultat filtré. Le prix est affiché avec sa base; les montants de bases différentes ne sont pas directement comparables.</p>
         </article></div>
+      </section>
+
+
+      <section id="view-estimation" class="view" data-view="estimation" hidden>
+        <div class="view-content dashboard-grid">
+          <article class="panel full snapshot-banner" id="prediction-status" role="status"><div><strong id="prediction-status-title">État du modèle</strong><p id="prediction-status-text">Chargement…</p></div></article>
+          <article class="panel prediction-panel wide">
+            <div class="panel-heading"><div><h2>Caractéristiques du bien</h2><p>Vente résidentielle · prix total affiché</p></div></div>
+            <form id="prediction-form">
+              <fieldset id="prediction-fields" disabled>
+                <div class="filter-grid prediction-grid">
+                  <label>Wilaya<select name="wilaya_id" required></select></label>
+                  <label>Commune<select name="commune_id" required></select></label>
+                  <label>Type de bien<select name="type_code" required></select></label>
+                  <label>Superficie (m²)<input name="surface_m2" type="number" required min="0.01" step="any"></label>
+                  <div id="prediction-optional" class="prediction-optional"></div>
+                </div>
+                <p class="microcopy" id="prediction-feature-note"></p>
+                <button class="button button-primary" type="submit" id="prediction-submit">Estimer le prix</button>
+              </fieldset>
+            </form>
+            <p id="prediction-error" class="prediction-error" role="alert" hidden></p>
+          </article>
+          <article class="panel prediction-panel">
+            <div class="panel-heading"><h2>Estimation</h2></div>
+            <div class="prediction-result" aria-live="polite"><span>Prix total estimé</span><strong id="prediction-total">—</strong><span>Prix estimé au m²</span><strong id="prediction-rate">—</strong></div>
+            <p class="microcopy">Estimation du prix affiché. Aucune valeur d’expertise officielle.</p>
+          </article>
+          <article class="panel prediction-panel wide"><div class="panel-heading"><div><h2>Performances du modèle</h2><p id="prediction-sample">—</p></div></div><div class="table-scroll"><table><thead><tr><th>Modèle</th><th>MAE (DZD)</th><th>RMSE (DZD)</th><th>R²</th><th>Erreur médiane (DZD)</th></tr></thead><tbody id="prediction-metrics"></tbody></table></div></article>
+          <article class="panel prediction-panel"><div class="panel-heading"><h2>Importance des caractéristiques</h2></div><div id="prediction-importance-empty" class="prediction-placeholder">Importance non évaluée.</div><div class="chart-wrap" id="prediction-importance-wrap" hidden><canvas id="prediction-importance"></canvas></div></article>
+          <article class="panel prediction-panel full"><div class="panel-heading"><h2>Limites du modèle</h2></div><ul id="prediction-limitations" class="prediction-limitations"></ul></article>
+        </div>
       </section>
 
       <section id="view-sources" class="view" data-view="sources" hidden>

@@ -2,6 +2,7 @@ import {clearCache, getJSON} from './api.js';
 import {initNavigation} from './navigation.js';
 import {initFilters} from './filters.js';
 import {initMap} from './map.js';
+import {initPrediction} from './prediction.js';
 import {initTable} from './table.js';
 import {boxplot, countBar, heatmap, histogram, priceBar, scatter, typesDonut} from './charts.js';
 import {bands, characteristicLabel, characteristics, dateLabel, element, externalLink, findMetric, finite,
@@ -215,6 +216,7 @@ async function refresh(){
     else if(currentView==='caracteristiques')await caracteristiques(snapshot,segment,current);
     else if(currentView==='hypotheses')await hypotheses(current);
     else if(currentView==='explorateur')await explorer(snapshot,current);
+    else if(currentView==='estimation')await prediction.refresh(current);
     else if(currentView==='sources')await methodology(current);
     if(!current())return;
     section.dataset.state='ready';stateMessage('');
@@ -226,10 +228,11 @@ function filterError(err){const node=document.getElementById('filter-error');nod
 const filterController=initFilters(newFilters=>{
   filters=newFilters;table.resetPage();
   if(['sale','rental'].includes(filters.transaction_type)){mode=filters.transaction_type;modeSelect.value=mode;modeSelect.disabled=true;}else modeSelect.disabled=false;
-  if(!['hypotheses','sources'].includes(active))refresh();
+  if(!['hypotheses','sources','estimation'].includes(active))refresh();
 },filterError);
 const map=initMap((wid,cid)=>filterController.setLocation(wid,cid));
 const table=initTable(()=>{if(active==='explorateur')refresh();},()=>filters);
+const prediction=initPrediction();
 const navigation=initNavigation(name=>{active=name;refresh();});
 modeSelect.addEventListener('change',()=>{mode=modeSelect.value;refresh();});
 for(const input of [geoLevel,mapMetric,surfaceKind,otherCharacteristic])input.addEventListener('change',refresh);

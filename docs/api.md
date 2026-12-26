@@ -178,3 +178,30 @@ All JSON endpoints, including errors from the figure route, use the same envelop
 | 503 | Database connectivity/configuration failure or an unavailable Phase 4 file |
 
 API responses do not expose database exceptions, credential values, SQL errors or local private paths. Parameter values are bound through PyMySQL and dynamic SQL identifiers come from fixed whitelists. No login is needed for the local development SPA and the server listens on loopback by default.
+
+## Phase 7 — Model and prediction endpoints
+
+All responses use the existing JSON envelope. The model is trained offline by `python -m ml.run_training`. A locally generated Joblib artifact is cached on first use and paired with the training snapshot identifier. Phase 7 currently has insufficient verified residential total-sale prices, so the endpoints expose that status without supplying predictions or performance figures.
+
+| Method | Route | Response |
+|---|---|---|
+| GET | `/api/model/metrics` | Eligibility audit, feature names, observed/training domain, model comparison (null per model if unavailable), split sizes, selected model and limitations. |
+| GET | `/api/model/features` | Readiness, feature list, categorical values, numeric observed ranges, and observed location/type combinations. |
+| GET | `/api/model/importance` | Readiness and permutation MAE importance on held-out data, if available. |
+| POST | `/api/predict` | Validated estimated total advertised price and price per m² (DZD), model name and warnings, when a model is ready. |
+
+Example JSON request using observed values from the current snapshot:
+
+```json
+{
+  "wilaya_id": "DZ016",
+  "commune_id": "DZ016_cheraga_ain-benian",
+  "type_code": "villa",
+  "surface_m2": 340,
+  "rooms": 7
+}
+```
+
+The first four fields are required. Optional inputs are those listed by the features endpoint, and omitted optional values are imputed by the fitted pipeline when a model exists. Additional fields are rejected. The API validates residential category, positive finite surface, integral counts, category membership, numeric training ranges and observed commune/wilaya/type combinations. The model is unavailable for unseen categories or out-of-distribution inputs. Once trained, the returned prices are advertised values, with no official valuation or fabricated prediction interval.
+
+Errors include HTTP 400 `invalid_input`, `unsupported_category`, `outside_distribution`, and HTTP 503 `model_unavailable` for missing or insufficient model artifacts. With current data the example returns 503. Metrics and features still return 200 with `status: insufficient_data`.

@@ -30,3 +30,7 @@ secrets.json
 *.log
 .idea/
 .vscode/
+
+# Locally trained ML models
+/models/*
+!/models/.gitkeep
