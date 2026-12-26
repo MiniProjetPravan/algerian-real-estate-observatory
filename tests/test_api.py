@@ -1,5 +1,7 @@
 """Integration tests: real local MySQL and audited Phase 4 artifacts."""
 
+import csv
+import io
 import json
 import math
 from decimal import Decimal
@@ -276,3 +278,32 @@ def test_dynamic_correlation_limit(flask_app, client, monkeypatch):
 def test_missing_snapshot(flask_app, client, monkeypatch, tmp_path):
     monkeypatch.setitem(flask_app.config, "RESULTS_DIR", tmp_path)
     error(client, "/api/hypotheses", 503, "analysis_unavailable")
+
+
+def test_dashboard_surface_and_histogram(client):
+    data = get(client, "/api/statistics", {"source": "lkeria"})["data"]
+    SQL = sql("SELECT COUNT(surface_m2) AS n, AVG(surface_m2) AS avg_area FROM properties WHERE source_code='lkeria'")[0]
+    assert data["surface"]["observations"] == SQL["n"]
+    assert data["surface"]["mean_m2"] == pytest.approx(float(SQL["avg_area"]))
+    for metric in data["prices"]:
+        bins = [row for row in data["histogram"] if all(row[key] == metric[key] for key in ("transaction_type", "basis", "metric"))]
+        assert sum(row["observations"] for row in bins) == metric["observations"]
+        assert all(row["lower_dzd"] < row["upper_dzd"] for row in bins)
+    empty = get(client, "/api/statistics", {"wilaya": "NoSuchWilaya"})["data"]
+    assert empty["surface"] == {"observations": 0, "mean_m2": None} and empty["histogram"] == []
+
+
+def test_dashboard_search_and_csv_export(client):
+    filters = {"source": "lkeria", "transaction_type": "sale", "q": "Ain Benian", "sort": "price", "order": "desc"}
+    listings = get(client, "/api/properties", filters)
+    expected = sql("SELECT record_id FROM property_details WHERE source_code='lkeria' AND transaction_type='sale' AND commune_name='Ain Benian'")
+    assert expected and [row["record_id"] for row in listings["data"]] == [row["record_id"] for row in expected]
+    exported = client.get("/api/properties/export.csv", query_string=filters)
+    assert exported.status_code == 200 and exported.mimetype == "text/csv"
+    rows = list(csv.DictReader(io.StringIO(exported.data.decode("utf-8-sig"))))
+    assert [row["record_id"] for row in rows] == [row["record_id"] for row in expected]
+    # Export the full filtered result, not just the five-row page shown in the explorer.
+    full = client.get("/api/properties/export.csv", query_string={"source":"lkeria", "transaction_type":"sale"})
+    assert len(list(csv.DictReader(io.StringIO(full.data.decode("utf-8-sig"))))) == sql("SELECT COUNT(*) AS n FROM properties WHERE source_code='lkeria' AND transaction_type='sale'")[0]["n"]
+    no_match = client.get("/api/properties/export.csv", query_string={"q":"' OR 1=1 --"})
+    assert no_match.status_code == 200 and list(csv.DictReader(io.StringIO(no_match.data.decode("utf-8-sig")))) == []

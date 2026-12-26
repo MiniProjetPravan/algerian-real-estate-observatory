@@ -10,10 +10,11 @@ from backend.utils.responses import ApiError
 
 
 @contextmanager
-def cursor():
+def cursor(server_side=False):
     opened = False
     try:
-        with connection() as client, client.cursor(pymysql.cursors.DictCursor) as db_cursor:
+        cursor_type = pymysql.cursors.SSDictCursor if server_side else pymysql.cursors.DictCursor
+        with connection() as client, client.cursor(cursor_type) as db_cursor:
             opened = True
             yield db_cursor
     except (pymysql.OperationalError, pymysql.InterfaceError) as exc:

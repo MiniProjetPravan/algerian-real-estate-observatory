@@ -1,6 +1,6 @@
 # Algerian Real Estate Observatory
 
-University mini-project — Phases 1–5: Data Acquisition, Processing, MySQL Storage, Statistical Analysis and Flask REST Backend.
+University mini-project — Phases 1–6: Data Acquisition, Processing, MySQL Storage, Statistical Analysis, Flask REST Backend and Interactive SPA.
 
 **Teacher's instructions** — [Original project README](TEACHER_README.md), imported from the teacher's Git repository with its history and original asset.
 
@@ -70,6 +70,8 @@ processing/        Python cleaning, transformation, integration and validation
 database/          MySQL schema, connection, loader and SQL validation
 analysis/          descriptive analysis, exploratory tests and visualisations
 backend/           Flask blueprints, read-only services and API utilities
+templates/         French SPA entry point
+static/            CSS, JavaScript, local Chart.js/Leaflet assets and wilaya polygons
 tests/             API integration tests using MySQL and Phase 4 exports
 docs/              REST API contract and examples
 results/           aggregate JSON statistics and static figures
@@ -96,6 +98,8 @@ The initial CSVs, collected datasets, logs, credentials and virtual environments
 - [Phase 5 backend report](reports/backend_report.md)
 - [REST API documentation](docs/api.md)
 - [Phase 5 AI prompt](prompts/phase_05.md)
+- [Phase 6 frontend report](reports/frontend_report.md)
+- [Phase 6 AI prompt](prompts/phase_06.md)
 
 The completed Phase 1 runs inspected 20,305 supplied CSV rows, obtained 22 distinct Lkeria listing IDs and acquired 2,147 geographic reference entities. Detailed quality findings appear in the acquisition report.
 
@@ -188,7 +192,7 @@ Ensure the Phase 3 MySQL server is running and `.env` has valid `DB_*` settings.
 .venv\Scripts\python.exe app.py
 ```
 
-The default local URL is `http://127.0.0.1:5000`. `/` serves the future SPA entry point and `/api/health` verifies MySQL connectivity. `APP_HOST`, `APP_PORT`, `API_MAX_LIMIT` (1–100) and `API_CORRELATION_LIMIT` are configurable via environment variables. Keep `.env` private. The server is read-only and binds to loopback by default.
+The default local URL is `http://127.0.0.1:5000`. `/` serves the SPA dashboard and `/api/health` verifies MySQL connectivity. `APP_HOST`, `APP_PORT`, `API_MAX_LIMIT` (1–100) and `API_CORRELATION_LIMIT` are configurable via environment variables. Keep `.env` private. The server is read-only and binds to loopback by default.
 
 Example requests:
 
@@ -211,4 +215,27 @@ Run the integration suite against the actual MySQL database and Phase 4 artifact
 .venv\Scripts\python.exe -m pytest -q tests/test_api.py
 ```
 
-The integration tests cover all endpoint families, validated filters, exact detail identifiers, catalog counts, SQL-backed KPIs, Phase 4 numerical equivalence, pagination, input errors and simulated database/snapshot failures. The frontend can consume the documented read-only endpoints and aggregate figures in the following phase.
+The integration tests cover all endpoint families, validated filters, exact detail identifiers, catalog counts, SQL-backed KPIs, Phase 4 numerical equivalence, pagination, input errors and simulated database/snapshot failures. The frontend consumes the documented read-only endpoints and aggregate figures.
+
+## Phase 6 — Interactive French dashboard
+
+With the existing MySQL instance running and `.env` configured, start Flask and open [http://127.0.0.1:5000](http://127.0.0.1:5000).
+
+```powershell
+.venv\Scripts\python.exe app.py
+```
+
+The SPA uses HTML, CSS, modular vanilla JavaScript, Fetch, local Chart.js and Leaflet (no frontend build or framework). It offers overview KPIs, the geographic choropleth with 58 real wilaya polygons and commune reference points, surface/price scatter and descriptive fit, correlation heatmaps, characteristic and box-plot comparisons, audited hypothesis cards, a searchable paginated explorer with CSV export, and source/methodology panels. Global filters and navigation operate without a page reload. Sale and rental prices remain separate, and hypothesis results stay explicitly precomputed. The small Phase 4 samples and missing source values are visible in the dashboard.
+
+The API adds aggregate mean surface and logarithmic histogram bins in `/api/statistics`, `q` for search and `/api/properties/export.csv` for the complete filtered explorer result. See [API documentation](docs/api.md). Third-party [library licenses](static/vendor/README.md) and [boundary provenance](static/data/README.md) are included. The map does not require online basemap tiles. Data provenance and unavailable population density remain as documented in earlier reports.
+
+### Frontend tests
+
+Run the API integration suite as before. The real-browser tests are optional development tests and require Playwright and Chrome/Chromium. For the tested Windows environment, the browser was already installed and Playwright was installed into the ignored local test directory:
+
+```powershell
+.venv\Scripts\python.exe -m pip install --target .browser-tools playwright==1.56.0
+.venv\Scripts\python.exe -m pytest -q tests/test_api.py tests/test_dashboard_browser.py
+```
+
+Set `PLAYWRIGHT_BROWSER_PATH` to a different installed Chromium browser if necessary. The suite launches a temporary loopback Flask server using the existing MySQL data, exercises each SPA section and interactions, checks responsive desktop/mobile behavior and collects screenshots in the ignored `logs/browser/` directory. It stops its temporary server after testing.

@@ -1,7 +1,13 @@
 """Paginated property observations, detail lookups and reference catalogs."""
 
+import csv
+import io
+import tempfile
+from datetime import datetime
+
 from .db import cursor
 from backend.utils.filters import TYPE_LABELS, where
+from backend.utils.responses import json_value
 
 LIST_COLUMNS = """p.record_id, p.listing_id, p.source_code, p.source_url, p.transaction_type,
     p.type_code, p.wilaya_id, p.wilaya_name, p.commune_id, p.commune_name, p.geo_match_status,
@@ -29,11 +35,16 @@ def property_row(row):
     return row
 
 
-def listings(filters, page, limit, sort, order):
-    predicate, params = where(filters)
+def sort_clause(sort, order):
     ordering = f"p.{sort} IS NULL, p.{sort} {order.upper()}"
     if sort != "record_id":
         ordering += ", p.record_id ASC"
+    return ordering
+
+
+def listings(filters, page, limit, sort, order):
+    predicate, params = where(filters)
+    ordering = sort_clause(sort, order)
     with cursor() as db:
         db.execute(f"SELECT COUNT(*) AS total FROM properties p WHERE {predicate}", params)
         total = db.fetchone()["total"]
@@ -45,6 +56,35 @@ def listings(filters, page, limit, sort, order):
     pages = (total + limit - 1) // limit
     return records, {"page": page, "limit": limit, "total": total, "pages": pages, "has_next": page < pages,
                      "has_previous": 1 < page <= pages + 1}
+
+
+def csv_value(value):
+    if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@", "\t", "\r")):
+        return "'" + value  # Prevent spreadsheet formula injection in source text.
+    return json_value(value) if isinstance(value, datetime) else value
+
+
+def export_csv(filters, sort, order):
+    """Materialize a CSV in a bounded spool using an unbuffered MySQL cursor."""
+    predicate, params = where(filters)
+    ordering = sort_clause(sort, order)
+    stream = tempfile.SpooledTemporaryFile(max_size=1024 * 1024, mode="w+b")
+    text = io.TextIOWrapper(stream, encoding="utf-8-sig", newline="")
+    try:
+        with cursor(server_side=True) as db:
+            db.execute(f"SELECT {LIST_COLUMNS} FROM property_details p WHERE {predicate} ORDER BY {ordering}", params)
+            headers = [column[0] for column in db.description]
+            writer = csv.writer(text)
+            writer.writerow(headers)
+            for row in db:
+                writer.writerow([csv_value(row[field]) for field in headers])
+        text.flush()
+        text.detach()
+        stream.seek(0)
+        return stream
+    except Exception:
+        text.close()
+        raise
 
 
 def detail(record_id):

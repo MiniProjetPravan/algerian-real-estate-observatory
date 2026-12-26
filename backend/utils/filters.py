@@ -14,7 +14,7 @@ TYPE_LABELS = {"apartment": "Appartement", "villa": "Villa", "land": "Terrain", 
                "warehouse": "Hangar", "bungalow": "Bungalow", "factory": "Usine", "villa_floor": "Niveau de villa",
                "office": "Bureau", "house": "Maison"}
 TYPE_ALIASES = {**TYPES, **{normalize(label): code for code, label in TYPE_LABELS.items()}}
-FILTER_NAMES = {"wilaya", "commune", "property_type", "transaction_type", "price_basis", "source", "geo_match_status",
+FILTER_NAMES = {"wilaya", "commune", "property_type", "transaction_type", "price_basis", "source", "geo_match_status", "q",
                 "min_price", "max_price", "min_surface", "max_surface", "rooms", "condition", "publication_from", "publication_to"}
 SORT_COLUMNS = {"record_id": "record_id", "price": "price_dzd", "price_dzd": "price_dzd", "surface": "surface_m2",
                 "surface_m2": "surface_m2", "rooms": "rooms", "publication_date": "publication_date", "collection_date": "collection_date"}
@@ -95,7 +95,7 @@ def parse_filters(args, extra=()):
     values = {}
     for key in FILTER_NAMES.intersection(args):
         raw = args[key]
-        if key in {"wilaya", "commune"}:
+        if key in {"wilaya", "commune", "q"}:
             values[key] = text_value(raw, key)
         elif key == "property_type":
             values[key] = canonical_code(raw, key, TYPE_ALIASES)
@@ -140,7 +140,17 @@ def where(filters):
     ranges = {"min_price": ("price_dzd", ">="), "max_price": ("price_dzd", "<="),
               "min_surface": ("surface_m2", ">="), "max_surface": ("surface_m2", "<=")}
     for key, value in filters.items():
-        if key in {"wilaya", "commune"}:
+        if key == "q":
+            # LIKE wildcards in user search remain literal; all terms are bound parameters.
+            term = "%" + value.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%"
+            columns = ("record_id", "listing_id", "source_code", "type_code", "property_type_raw", "wilaya_raw", "commune_raw")
+            alternatives = [f"p.{column} LIKE %s ESCAPE '!'" for column in columns]
+            params.extend([term] * len(columns))
+            for table, identifier in [("wilayas", "wilaya_id"), ("communes", "commune_id")]:
+                alternatives.append(f"p.{identifier} IN (SELECT {identifier} FROM {table} WHERE name_en LIKE %s ESCAPE '!' OR name_local LIKE %s ESCAPE '!')")
+                params.extend((term, term))
+            conditions.append("(" + " OR ".join(alternatives) + ")")
+        elif key in {"wilaya", "commune"}:
             table, id_column = ("wilayas", "wilaya_id") if key == "wilaya" else ("communes", "commune_id")
             # Match both the provider ID and documented names, including Arabic names.
             conditions.append(f"p.{id_column} IN (SELECT g.{id_column} FROM {table} g WHERE g.{id_column}=%s OR g.name_en=%s OR g.name_local=%s)")

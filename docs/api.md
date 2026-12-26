@@ -2,9 +2,9 @@
 
 ## Connection and conventions
 
-Run `python app.py` from the project root after configuring the MySQL `.env`, with Python dependencies installed and the Phase 3 database loaded. The default development base URL is `http://127.0.0.1:5000`. `APP_HOST` and `APP_PORT` configure the listener. The API is read-only and uses the same origin as the future SPA entry point at `/`.
+Run `python app.py` from the project root after configuring the MySQL `.env`, with Python dependencies installed and the Phase 3 database loaded. The default development base URL is `http://127.0.0.1:5000`. `APP_HOST` and `APP_PORT` configure the listener. The API is read-only and uses the same origin as the Phase 6 SPA at `/`.
 
-Send `GET` requests with URL-encoded query parameters. Except for `/` (HTML) and the figure endpoint (PNG), responses use `application/json` and this envelope.
+Send `GET` requests with URL-encoded query parameters. Except for `/` (HTML), the figure endpoint (PNG) and the export endpoint (CSV), responses use `application/json` and this envelope.
 
 ```json
 {
@@ -34,6 +34,7 @@ These query parameters are supported consistently by `/api/properties`, `/api/st
 | `rooms` | Exact count, integer 0–32767 |
 | `condition` | Canonical code or French label, e.g. `good`, `bon état`; `unknown` selects NULL standardized condition |
 | `publication_from`, `publication_to` | Inclusive calendar dates `YYYY-MM-DD` (UTC), filtering on the original publication date |
+| `q` | Optional text search (up to 180 characters) across record/listing IDs, source/type, raw location strings and reference wilaya/commune names. The explorer uses this locally alongside the global filters. |
 
 Missing prices, surfaces, rooms and dates fail the corresponding numeric/date comparisons. The API preserves unknown categories and provisional geographic matches, and does not infer units or dates. Name matching uses the MySQL accent-insensitive collation on catalog labels. Well-formed unmatched names or codes may return zero records. Unsupported parameters, duplicates, reversed ranges, invalid dates, invalid numerics and out-of-range pagination are HTTP 400.
 
@@ -48,7 +49,8 @@ All routes are GET. The table includes example URLs and the main `data` shapes. 
 | `/api/health` | None | `{ "backend": "ok", "database": "ok" }` |
 | `/api/properties` | `page`, `limit`, `sort`, `order`; `/api/properties?wilaya=Alger&property_type=Villa&transaction_type=sale` | Array of property records; pagination and sort in `meta` |
 | `/api/properties/{record_id}` | None; follow `detail_url` from listings | One property record including source values and extra features; 404 if absent |
-| `/api/statistics` | `/api/statistics?wilaya=Alger&transaction_type=sale` | `{ "counts": {...}, "prices": [...] }` |
+| `/api/properties/export.csv` | All shared filters, `sort`, `order`; `/api/properties/export.csv?transaction_type=sale` | Download UTF-8 BOM CSV containing every matching listing (no page/limit); errors are JSON |
+| `/api/statistics` | `/api/statistics?wilaya=Alger&transaction_type=sale` | `{ "counts": {...}, "prices": [...], "surface": {...}, "histogram": [...] }` |
 | `/api/wilayas` | None | Array of wilaya identifiers, names, administrative coordinates and commune counts |
 | `/api/communes` | Optional `wilaya` only; `/api/communes?wilaya=DZ016` | Array of communes with parent wilaya, names, postal code and coordinates |
 | `/api/property-types` | None | Array of `{ "type_code": "apartment", "label_fr": "Appartement", "observations": ... }`; `meta.unknown_count` covers missing types |
@@ -79,6 +81,8 @@ The record ID in a response is the stable source observation identifier, distinc
 
 `page` defaults to 1 and ranges from 1 to 1,000,000; `limit` defaults to 20 and ranges from 1 to the configured `API_MAX_LIMIT` (maximum 100). `sort` defaults to `record_id`; allowed names are `record_id`, `price`/`price_dzd`, `surface`/`surface_m2`, `rooms`, `publication_date`, `collection_date`. `order` is `asc` (default) or `desc`. Nulls sort last in either direction, with stable record-ID tie breaking. An out-of-range page returns an empty array with the true `total` and `pages`.
 
+`/api/properties/export.csv` uses the same search, filters and ordering as the explorer, without page or limit. It returns the listing fields as CSV, preserving missing values as empty cells and prefixing formula-like source text for safe spreadsheet handling. A no-match export returns the header row. The backend uses an unbuffered MySQL cursor and bounded temporary spool, allowing full filtered exports without hundreds of pagination requests.
+
 | Property field(s) | Type and meaning |
 |---|---|
 | `record_id`, `listing_id`, `source_code`, `source_url`, `detail_url` | Opaque record ID, optional platform ID, provenance source and link |
@@ -102,6 +106,8 @@ The common `counts` object contains integer fields:
 - `without_wilaya`, `without_commune`, `distinct_wilayas`, `distinct_communes`
 
 Every `prices` array contains distinct `transaction_type`, `basis`, `metric` groups. Each entry includes `observations`, `mean_dzd`, `median_dzd`, `std_dzd`, `min_dzd`, `max_dzd`, `q1_dzd` and `q3_dzd`. Standard deviation is sample standard deviation (NULL for one observation); quantiles use linear interpolation as in Phase 4. The monetary units are determined by `metric` and `basis`: `advertised_dzd` (original advertised basis), `sale_dzd_per_m2` (`per_m2`), `rent_dzd_per_m2_month` (`per_m2_month`). Never pool sale, rent, total and per-area amounts. `observations` is the denominator for that statistic. Advertised-price and rate summaries can overlap; summing their counts would double-count properties. A group with no comparable prices has an empty `prices` array. Extreme values remain included; `extreme_prices` reports the pre-existing quality flags.
+
+The additional Phase 6 `surface` object is `{ "observations": n, "mean_m2": number_or_null }`, calculated across verified normalized surface values in the filtered population. `histogram` includes only nonempty logarithmic bins for each `transaction_type`, `basis`, `metric`, with `bin = floor(4*log10(amount))`, `lower_dzd = 10^(bin/4)`, `upper_dzd = 10^((bin+1)/4)` and `observations`. These bins cover all comparable rows, not only surface scatter points. The SPA fills intermediate empty bins with zero for plotting; each group retains its own price unit.
 
 Example excerpt for `/api/statistics` on the current snapshot:
 

@@ -4,6 +4,14 @@ from backend.utils.filters import where
 from .db import cursor
 
 COMPARABLE = "transaction_type IN ('sale','rental') AND price_basis IS NOT NULL AND price_dzd IS NOT NULL AND price_placeholder=0"
+AMOUNTS = f"""amounts AS (
+    SELECT group_id, transaction_type, price_basis AS basis, 'advertised_dzd' AS metric, price_dzd AS amount
+    FROM filtered WHERE {COMPARABLE}
+    UNION ALL SELECT group_id, 'sale', 'per_m2', 'sale_dzd_per_m2', price_per_m2_dzd
+    FROM filtered WHERE transaction_type='sale' AND price_per_m2_dzd IS NOT NULL AND price_placeholder=0
+    UNION ALL SELECT group_id, 'rental', 'per_m2_month', 'rent_dzd_per_m2_month', monthly_rent_per_m2_dzd
+    FROM filtered WHERE transaction_type='rental' AND monthly_rent_per_m2_dzd IS NOT NULL AND price_placeholder=0
+)"""
 SURFACE_BAND = "CASE WHEN p.surface_m2 IS NULL THEN 'unknown' WHEN p.surface_m2<80 THEN 'under_80' WHEN p.surface_m2<150 THEN '80_to_149' WHEN p.surface_m2<300 THEN '150_to_299' ELSE '300_and_above' END"
 GROUPS = {"all": ("'all'", "'All observations'"), "wilaya": ("p.wilaya_id", "p.wilaya_name"),
           "commune": ("p.commune_id", "p.commune_name"), "property_type": ("p.type_code", "p.type_code"),
@@ -59,14 +67,7 @@ def _grouped(db, filters, dimension="all", characteristic=None):
         groups[key] = {"id": key, "label": row["label"], "counts": {name: row[name] for name in COUNT_COLUMNS}, "prices": []}
     if groups:
         partition = "group_id, transaction_type, basis, metric"
-        db.execute(base + f""", amounts AS (
-                    SELECT group_id, transaction_type, price_basis AS basis, 'advertised_dzd' AS metric, price_dzd AS amount
-                    FROM filtered WHERE {COMPARABLE}
-                    UNION ALL SELECT group_id, 'sale', 'per_m2', 'sale_dzd_per_m2', price_per_m2_dzd
-                    FROM filtered WHERE transaction_type='sale' AND price_per_m2_dzd IS NOT NULL AND price_placeholder=0
-                    UNION ALL SELECT group_id, 'rental', 'per_m2_month', 'rent_dzd_per_m2_month', monthly_rent_per_m2_dzd
-                    FROM filtered WHERE transaction_type='rental' AND monthly_rent_per_m2_dzd IS NOT NULL AND price_placeholder=0
-                ), ranked AS (
+        db.execute(base + f""", {AMOUNTS}, ranked AS (
                     SELECT amounts.*, ROW_NUMBER() OVER(PARTITION BY {partition} ORDER BY amount) AS rn,
                            COUNT(*) OVER(PARTITION BY {partition}) AS n FROM amounts
                 ) SELECT {partition}, COUNT(*) AS observations, AVG(amount) AS mean_dzd,
@@ -81,10 +82,22 @@ def _grouped(db, filters, dimension="all", characteristic=None):
 
 
 def statistics(filters):
-    groups = grouped(filters)
-    if groups:
-        return {"counts": groups[0]["counts"], "prices": groups[0]["prices"]}
-    return {"counts": dict.fromkeys(COUNT_COLUMNS, 0), "prices": []}
+    predicate, params = where(filters)
+    with cursor() as db:
+        groups = _grouped(db, filters)
+        db.execute(f"SELECT COUNT(p.surface_m2) AS observations, AVG(p.surface_m2) AS mean_m2 FROM properties p WHERE {predicate}", params)
+        surface = db.fetchone()
+        db.execute(f"""WITH filtered AS (
+                    SELECT 'all' AS group_id, p.transaction_type, p.price_basis, p.price_dzd, p.price_placeholder,
+                           p.price_per_m2_dzd, p.monthly_rent_per_m2_dzd FROM properties p WHERE {predicate}
+                ), {AMOUNTS}, binned AS (
+                    SELECT transaction_type, basis, metric, FLOOR(4*LOG10(amount)) AS bin FROM amounts
+                ) SELECT transaction_type, basis, metric, bin, COUNT(*) AS observations FROM binned
+                  GROUP BY transaction_type, basis, metric, bin ORDER BY transaction_type, basis, metric, bin""", params)
+        histogram = [{**row, "bin": int(row["bin"]), "lower_dzd": 10 ** (int(row["bin"]) / 4),
+                      "upper_dzd": 10 ** ((int(row["bin"]) + 1) / 4)} for row in db.fetchall()]
+    return {"counts": groups[0]["counts"] if groups else dict.fromkeys(COUNT_COLUMNS, 0),
+            "prices": groups[0]["prices"] if groups else [], "surface": surface, "histogram": histogram}
 
 
 def surface_analysis(filters, limit):

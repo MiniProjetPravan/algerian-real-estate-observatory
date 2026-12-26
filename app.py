@@ -22,7 +22,7 @@ def positive_setting(name, default, maximum):
 def create_app(config=None):
     load_dotenv(ROOT / ".env", override=False)
     configure_logging("backend")
-    app = Flask(__name__, template_folder=str(ROOT / "backend" / "templates"), static_folder=None)
+    app = Flask(__name__, template_folder=str(ROOT / "templates"), static_folder=str(ROOT / "static"))
     app.config.update(API_MAX_LIMIT=positive_setting("API_MAX_LIMIT", 100, 100),
                       API_CORRELATION_LIMIT=positive_setting("API_CORRELATION_LIMIT", 20000, 50000),
                       RESULTS_DIR=ROOT / "results")
