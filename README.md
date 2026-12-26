@@ -1,6 +1,6 @@
 # Algerian Real Estate Observatory
 
-University mini-project — Phases 1 and 2: Data Acquisition and Processing.
+University mini-project — Phases 1–3: Data Acquisition, Processing and MySQL Storage.
 
 **Teacher's instructions** — [Original project README](TEACHER_README.md), imported from the teacher's Git repository with its history and original asset.
 
@@ -67,6 +67,7 @@ acquisition/       Python acquisition commands and shared utilities
 data/raw/          original listing extracts and policy snapshots (local)
 data/external/     geographic API responses and tables (local)
 processing/        Python cleaning, transformation, integration and validation
+database/          MySQL schema, connection, loader and SQL validation
 data/processed/    cleaned properties, transaction subsets and audit files (local)
 logs/              collection diagnostics (local)
 prompts/           AI prompt records
@@ -83,6 +84,8 @@ The initial CSVs, collected datasets, logs, credentials and virtual environments
 - [Git setup AI prompt](prompts/git_setup.md)
 - [Phase 2 processing report](reports/processing_report.md)
 - [Phase 2 AI prompt](prompts/phase_02.md)
+- [Phase 3 database report](reports/database_report.md)
+- [Phase 3 AI prompt](prompts/phase_03.md)
 
 The completed Phase 1 runs inspected 20,305 supplied CSV rows, obtained 22 distinct Lkeria listing IDs and acquired 2,147 geographic reference entities. Detailed quality findings appear in the acquisition report.
 
@@ -106,4 +109,39 @@ Outputs in `data/processed/` are regenerated locally and excluded from Git becau
 
 The actual Phase 2 run retained 19,885 records from 20,330 inputs. The unknown transaction group and unverified currency/area units should be resolved before market price analysis. Statistical outliers remain flagged in the dataset. Geographic coordinates are administrative reference points.
 
-The processing report documents the missing-value comparison, joins, duplicate decisions, outlier method, feature definitions and validation outcomes. MySQL, Flask, the dashboard, statistical hypothesis tests and modeling belong to later phases.
+The processing report documents the missing-value comparison, joins, duplicate decisions, outlier method, feature definitions and validation outcomes.
+
+## Phase 3 — MySQL database
+
+Requires MySQL 8.0 or newer, a running server, and a dedicated account permitted to create and load the project database. Phase 3 uses the local Phase 2 cleaned CSV and the complete geographic API snapshot. The schema creates five normalized tables for properties, sources, property types, wilayas and communes and a joined `property_details` view. Geographic coordinates are stored at the administrative level. Population and density are unavailable in the source.
+
+Install dependencies, copy `.env.example` to `.env` if it does not already exist, and enter your local MySQL user and password. Never commit `.env`. Existing environment variables override the local file. Use the server's actual port and a dedicated database name.
+
+```powershell
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+# After filling in the local connection settings:
+.venv\Scripts\python.exe -m database.run_database
+```
+
+The runner initializes the schema, loads the tables in foreign-key order, validates stored values and aggregates, repeats the import to verify idempotence, and tests key constraints and transaction rollback. `--reference` selects the same geographic API snapshot used in Phase 2. `--batch-size` controls parameterized insert batches. Existing records that are outside the provided snapshot cause a rollback instead of silent removal.
+
+To independently load or validate the database after initialization:
+
+```powershell
+.venv\Scripts\python.exe -m database.load_data
+.venv\Scripts\python.exe -m database.validate
+```
+
+`database/queries.sql` contains named SQL statements for totals, price averages and medians, price-per-square-metre summaries, geographic/type distributions, surface and property characteristic comparisons, and parameterized price filters. Sale and rental prices are grouped by actual price basis and transaction. Unknown transaction or unit records are excluded from comparable price metrics.
+
+For the local Phase 3 verification, an isolated MySQL 8.0.46 instance was initialized in `.mysql-local/data`, bound to `127.0.0.1:3307` with a dedicated project account. The local `.env` is already configured for that instance. If it is stopped, restart it from the project folder in a separate PowerShell terminal (requires the same installed MySQL binary):
+
+```powershell
+$mysql = 'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqld.exe'
+$localData = Join-Path (Get-Location) '.mysql-local\data'
+$localLog = Join-Path (Get-Location) '.mysql-local\server.log'
+& $mysql --no-defaults "--datadir=$localData" --port=3307 --bind-address=127.0.0.1 --mysqlx=OFF "--log-error=$localLog"
+```
+
+Run this only if the existing local instance is stopped and you still have its data directory. For a different workstation, use its own configured MySQL server and `.env`. Local database files, private credentials, processed data and validation logs stay outside Git. See the database report for verified execution results. Flask and other application functionality remain for subsequent phases.
