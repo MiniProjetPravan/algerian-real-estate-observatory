@@ -177,3 +177,7 @@ Quatre sections accessibles : Vue d’ensemble, Analyse du marché, Hypothèses 
 - [Expansion des données](reports/dataset_expansion.md), [hypothèses actives](reports/dashboard_polish_report.md), [modèles](reports/ml_report.md)
 - [API](docs/api.md), [interface](reports/final_visual_polish_report.md), [prompts](prompts/)
 - Les rapports historiques documentent les étapes antérieures. Les résultats actuels sont dans results/active_hypotheses.json, results/statistics.json, results/ml_metrics.json et results/ml_metrics_sale.json.
+
+### Déploiement sur Vercel
+
+Vercel détecte Flask à partir de app.py et utilise Python 3.12. Le backend envoie les journaux vers la sortie du runtime sur Vercel. Pour rendre les API de données disponibles, provisionner une instance MySQL 8 accessible depuis Vercel, charger le snapshot traité avec les scripts de la section 6 et configurer DB_HOST, DB_PORT, DB_NAME, DB_USER et DB_PASSWORD dans les variables d'environnement Production du projet. Une adresse 127.0.0.1 désigne l'environnement de la fonction, et ne permet pas d'accéder à MySQL sur l'ordinateur de l'équipe. Redéployer après modification des variables, puis vérifier /api/health. Les deux modèles Joblib locaux doivent également être mis à disposition de la fonction à partir d'artefacts de confiance correspondant aux métadonnées d'entraînement. Les fichiers .env, données brutes et modèles locaux restent exclus du dépôt.

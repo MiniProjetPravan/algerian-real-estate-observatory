@@ -21,12 +21,15 @@ def run_id():
     return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
 
 
-def configure_logging(name):
-    log_dir = ROOT / "logs"
-    log_dir.mkdir(exist_ok=True)
+def configure_logging(name, file_logging=True):
+    handlers = [logging.StreamHandler()]
+    if file_logging:
+        log_dir = ROOT / "logs"
+        log_dir.mkdir(exist_ok=True)
+        handlers.append(logging.FileHandler(log_dir / f"{name}.log", encoding="utf-8"))
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
-        handlers=[logging.StreamHandler(), logging.FileHandler(log_dir / f"{name}.log", encoding="utf-8")],
+        handlers=handlers,
     )
 
 

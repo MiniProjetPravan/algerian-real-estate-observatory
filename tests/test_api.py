@@ -56,6 +56,19 @@ def test_index_and_health(client):
     assert get(client, "/api/health")["data"] == {"backend": "ok", "database": "ok"}
 
 
+def test_vercel_startup_does_not_open_log_files(monkeypatch):
+    import logging
+
+    monkeypatch.setenv("VERCEL", "1")
+    def read_only(*args, **kwargs):
+        raise OSError("Read-only file system")
+    monkeypatch.setattr(logging, "FileHandler", read_only)
+    with create_app({"TESTING": True}).test_client() as client:
+        assert client.get("/").status_code == 200
+        assert client.get("/static/js/app.js").status_code == 200
+        assert client.get("/api/hypotheses").status_code == 200
+
+
 def test_properties_and_detail(client):
     body = get(client, "/api/properties", {"page": 1, "limit": 5})
     expected = sql("SELECT record_id FROM properties ORDER BY record_id LIMIT 5")

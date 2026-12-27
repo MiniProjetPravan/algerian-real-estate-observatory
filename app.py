@@ -21,7 +21,8 @@ def positive_setting(name, default, maximum):
 
 def create_app(config=None):
     load_dotenv(ROOT / ".env", override=False)
-    configure_logging("backend")
+    # Vercel function deployments have a read-only application directory.
+    configure_logging("backend", file_logging=not bool(os.getenv("VERCEL")))
     app = Flask(__name__, template_folder=str(ROOT / "templates"), static_folder=str(ROOT / "static"))
     app.config.update(API_MAX_LIMIT=positive_setting("API_MAX_LIMIT", 100, 100),
                       API_CORRELATION_LIMIT=positive_setting("API_CORRELATION_LIMIT", 40000, 50000),
