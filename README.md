@@ -1,268 +1,179 @@
-# Algerian Real Estate Observatory
+# Observatoire de l’immobilier en Algérie
 
-## Dataset expansion (27 December 2026)
+## 1. Le cadre du projet
 
-The existing application now supports the supplied annonces_final.csv sale export and the separate commune, population and economic indicator CSVs. The user confirmed that prix_total is DZD, surface is m² and the export represents sales. Original records are preserved, matching Kaggle observations enrich their existing original record instead of inserting a second property, and matching Lkeria listing IDs are linked. The default dashboard price mode and prediction model use integrated residential sale data; the original exploratory model and price modes remain available. The database contains 20,393 unique properties (7,206 sales, 7 rentals, 13,180 unknown transactions), 25 linked wilayas and 117 communes. The median of 7,087 usable total-sale prices is 35,500,000 DZD. The default sale model is Gradient Boosting, trained on 4,542 and tested on 861 grouped records (MAE 19,925,778 DZD; RMSE 35,762,265 DZD; R² 0.750096). The original exploratory model is unchanged. The numerical results and reconciliation are in [dataset expansion report](reports/dataset_expansion.md).
+Mini-projet universitaire USTHB (2026), réalisé en équipe pour construire un observatoire Web du marché immobilier algérien. Le projet transforme des données immobilières collectées et fournies en indicateurs, visualisations interactives et estimations de prix.
 
-To reproduce, obtain the four new original files (local, excluded from Git), copy annonces_final.csv into data/raw/open_data/, copy communes.csv, population.csv and economie.csv into data/external/supplied_context/, and restore the expanded Lkeria snapshots documented in the report. Use the existing API reference snapshot and rerun the processing, database, analysis, and ML commands below. The training command now regenerates both local model artifacts.
+**Problématique** — Quels sont les facteurs qui déterminent les prix de l’immobilier en Algérie, et comment varient-ils selon la localisation géographique, la superficie et les caractéristiques des biens immobiliers sur le marché immobilier algérien ?
 
-Ouedkniss extraction requires prior written authorization; see the expansion report. The permitted Lkeria scraper supports card-only sales, configurable limits, checkpointing and resumption, and bounded retry of transient failures. The supplied contextual indicators retain their vintage and unverified provenance.
+[Consignes originales de l’enseignant](TEACHER_README.md) · [Dépôt de l’équipe](https://github.com/MiniProjetPravan/algerian-real-estate-observatory)
 
-The remaining 13,180 unknown transactions comprise the 10,000 house_prices rows and 3,180 unmatched real_estate rows. Neither original CSV identifies sale/rental, and price_type in real_estate denotes negotiation terms. Unknown records remain browsable but excluded from sale and rental metrics. The original model is explicitly exploratory. The Phase 8 submission work is paused. Its local drafts are preserved in logs/phase8_paused until the user requests resumption.
+## 2. Le module concerné
 
+**Programmation Avancée (PRAVAN).** Le mini-projet mobilise les technologies Web, les bases de données et l’analyse de données étudiées dans le module.
 
-## Previous integration baseline (before the 27 December expansion)
+## 3. Les noms des étudiants
 
-At this earlier baseline, the dashboard defaulted to the original house_prices CSV amount (DZD; transaction and price basis unverified). The second original CSV contributes 9,863 property rows with independently labelled raw price/area values and known property categories. Lkeria supplied 22 supplementary listings in that baseline. At that time, all 19,885 observations were available to the explorer, maps, source counts and filters. The three original house property codes are preserved as source categories 0–2, with unknown definitions.
+Équipe MiniProjetPravan. Les noms complets des étudiants restent à fournir par l’équipe.
 
-For this earlier baseline, the user authorized an exploratory model of the original price_dzd target. The target is not established as a total residential sale price. The model uses 10,000 records, split into 7,999 training and 2,001 test records by related listing groups. Gradient Boosting Regressor is selected using training cross-validation. Test MAE is 2,097,488 DZD, RMSE 3,529,121 DZD, R² 0.975635 and median absolute error 1,271,633 DZD. These metrics characterize prediction of the supplied file. The units of the second CSV and the transaction basis of the first cannot be assumed; supplementary scraped sales are incompatible with the primary target.
+## 4. Les concepts clés utilisés
 
-To reproduce the full correction using the existing MySQL server and original acquisition snapshots:
+- Acquisition multicanal, qualité des données, déduplication, traçabilité, standardisation et appariement géographique.
+- Prix affiché, prix médian, prix par mètre carré, surface, type de bien et séparation entre vente, location et transaction inconnue.
+- Statistiques descriptives, corrélation de Spearman, test de Kruskal–Wallis, correction de Holm et régression.
+- Apprentissage supervisé, validation croisée et séparation par groupes, MAE, RMSE et R².
 
-```powershell
-.venv\Scripts\python.exe -m processing.run_processing
-.venv\Scripts\python.exe -m database.run_database
-.venv\Scripts\python.exe -m analysis.run_analysis
-.venv\Scripts\python.exe -m analysis.verify_analysis --reproduce
-.venv\Scripts\python.exe -m ml.run_training
-.venv\Scripts\python.exe -m pytest -q tests/test_api.py tests/test_ml.py tests/test_dashboard_browser.py
-.venv\Scripts\python.exe app.py
-```
-
-See the [reconciliation report](reports/data_integration_fix.md), [statistical report](reports/analysis_report.md), [ML report](reports/ml_report.md) and [recorded correction prompt](prompts/data_integration_fix.md). The following earlier phase descriptions provide historical context; the current corrected results and commands above supersede the earlier small-sample prediction status.
-
-
-University mini-project — Phases 1–7: Data Acquisition, Processing, MySQL Storage, Statistical Analysis, Flask REST Backend, Interactive SPA and Machine Learning.
-
-**Teacher's instructions** — [Original project README](TEACHER_README.md), imported from the teacher's Git repository with its history and original asset.
-
-**Module** — Exact module title to be supplied by the team.
-
-**Team** — MiniProjetPravan. Student names to be supplied by the team.
-
-**Problématique** — Quels sont les facteurs qui déterminent les prix de l'immobilier en Algérie, et comment varient-ils selon la localisation géographique, la superficie et les caractéristiques des biens immobiliers sur le marché immobilier algérien ?
-
-Key concepts for the observatory include open data, web scraping, REST API acquisition, geographic coverage, data quality and property price indicators. The proposed analytical questions concern differences by wilaya and commune, the relationship between property surface and price, and the association between property features and prices. Their hypotheses and statistical validation belong to later phases.
-
-## Acquisition pipeline
-
-| Step | Source | Local output |
+| Technologie obligatoire | Utilisation réelle | Fichiers principaux |
 |---|---|---|
-| Inspect | Two supplied CSVs, unchanged at the project root | `reports/dataset_profile.json`, byte-identical local snapshots in `data/raw/open_data/` |
-| Scrape | Public property listings on [Lkeria](https://www.lkeria.com/annonces/immobilier/) | `data/raw/lkeria_<UTC run>/listings.csv`, manifest and robots snapshot |
-| Request API | [Open Admin Data Algeria API](https://openadmindata.org/api/dz/) | `data/external/open_admin_data_<UTC run>/` (exact response, three CSV tables and manifest) |
+| HTML | Structure de la SPA et formulaires | templates/index.html |
+| CSS | Mise en page responsive, états et animations | static/css/style.css |
+| JavaScript | Navigation, graphiques, filtres et estimation | static/js/app.js, charts.js, prediction.js |
+| Python | Acquisition, traitement, analyse et apprentissage | acquisition/, processing/, analysis/, ml/ |
+| Flask | Application et routes HTTP | app.py, backend/routes/ |
+| MySQL | Stockage relationnel et requêtes | database/schema.sql, database/connection.py |
+| REST Web Services | Ressources, agrégats, hypothèses et prédiction | backend/routes/, docs/api.md |
+| AJAX | Requêtes asynchrones Fetch | static/js/api.js |
+| SPA | Navigation et actualisation sans rechargement complet | static/js/navigation.js, app.js |
 
-### Requirements
+Chart.js et Leaflet sont livrés localement avec leurs licences. Le projet n’exige aucun framework frontend ni processus de compilation.
 
-Python 3.12 was used for verification. From the project directory, create a virtual environment and install the dependencies.
+## 5. Les questions d’analyse posées
+
+1. Les prix totaux affichés à la vente diffèrent-ils selon la wilaya ?
+2. La superficie des terrains est-elle associée à leur prix affiché au m² ?
+3. Les prix totaux affichés à la vente diffèrent-ils selon le type de bien ?
+
+H1 et H3 utilisent le test de Kruskal–Wallis. H2 utilise la corrélation de Spearman bilatérale. Les trois tests actifs appliquent la correction de Holm au seuil de 5 %. Les locations et transactions inconnues restent séparées des ventes confirmées. Les associations ne permettent pas d’établir un effet causal.
+
+## 6. La chaîne de collecte de données
+
+| Méthode | Source et exécution | Données disponibles |
+|---|---|---|
+| Données ouvertes et fichiers fournis | acquisition/inspect_dataset.py ; CSV immobiliers locaux ; contours [Algeria Cities GeoJSON](static/data/README.md) sous licence MIT | 3 CSV immobiliers, 27 411 lignes ; contours de 58 wilayas |
+| Web scraping | acquisition/scraper.py ; [Lkeria](https://www.lkeria.com/annonces/immobilier/) ; pagination, robots.txt, limitation et reprise | 682 lignes dans 5 collectes locales, avant rapprochement et déduplication |
+| Consommation d’API | acquisition/api_collection.py ; [Open Admin Data Algeria](https://openadmindata.org/api/dz/) | Réponse JSON HTTP 200 vérifiée le 26 décembre 2026 ; 58 wilayas, 548 dairas, 1 541 communes |
+
+Les contours et le référentiel administratif sont documentés dans les sources ouvertes. La provenance complète et les droits de redistribution des CSV immobiliers fournis ne sont pas établis. Les fichiers communaux, démographiques et économiques fournis complètent l’analyse (population de 2008). Les données originales sont conservées localement, sans modification.
+
+Le traitement suit la chaîne suivante :
+
+Collecte → fichiers bruts → nettoyage et harmonisation → intégration géographique → MySQL → analyse et apprentissage → services REST → SPA.
+
+Les rapprochements Kaggle et Lkeria préservent les liens de provenance sans double comptage. Lkeria reste la source de scraping utilisée. Ouedkniss nécessite une autorisation écrite préalable pour la collecte automatisée. Toute nouvelle collecte doit respecter les conditions d’accès en vigueur, sans contournement.
+
+### Installation et exécution après clonage
+
+Prérequis : Python 3.12, MySQL 8 ou supérieur, Git. Les tests navigateur utilisent Playwright et Chrome/Chromium. Les dépendances Python sont figées dans requirements.txt.
 
 ```powershell
+git clone https://github.com/MiniProjetPravan/algerian-real-estate-observatory.git
+cd algerian-real-estate-observatory
 python -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-If `python` is unavailable on Windows, substitute the full path of your Python installation or use `py -3.12` if the Windows launcher is configured. On macOS/Linux, activate the environment or use `.venv/bin/python` in the examples.
+Sur macOS/Linux, utiliser `source .venv/bin/activate`. Si Python n’est pas accessible dans le PATH, utiliser le chemin de l’installation Python 3.12.
 
-### Reproduce Phase 1
+1. Démarrer MySQL et créer un compte local disposant des droits nécessaires à la création du schéma et aux imports dans une base dédiée. Copier .env.example vers .env une seule fois, puis renseigner DB_HOST, DB_PORT, DB_NAME, DB_USER et DB_PASSWORD avec les valeurs locales. Le port MySQL par défaut est 3306 ; l’instance de vérification locale utilisait 3307. Ne jamais versionner .env.
+2. Restaurer les données locales nécessaires au résultat exact de 20 393 observations. Les fichiers bruts ne sont pas hébergés dans Git en raison de leurs droits de redistribution non établis. Les membres de l’équipe doivent récupérer les copies originales et les snapshots autorisés auprès de l’équipe, en conservant les noms et chemins suivants.
 
-1. Place the two original CSV files (`algeria_house_prices.csv` and `algeria_realEstate_dataset.csv`) at the project root. These files were supplied locally and their original download sites and licenses are unknown. The profiler is read-only.
-2. Install the requirements and run a small sample with the environment's Python.
+| Chemin local | Fichiers attendus |
+|---|---|
+| data/raw/open_data/ | algeria_house_prices.csv (10 000), algeria_realEstate_dataset.csv (10 305), annonces_final.csv (7 106) |
+| data/raw/lkeria_20261226T133640192727Z/ | listings.csv (3), manifest/policy de collecte |
+| data/raw/lkeria_20261226T133723906454Z/ | listings.csv (22), manifest/policy de collecte |
+| data/raw/lkeria_20261227T093418586873Z/ | listings.csv (379), manifest/checkpoint |
+| data/raw/lkeria_20261227T094307529289Z/ | listings.csv (192), manifest/checkpoint |
+| data/raw/lkeria_20261227T094341538756Z/ | listings.csv (86), manifest/checkpoint |
+| data/external/open_admin_data_20261226T133653918178Z/ | algeria_response.json, manifest.json, wilaya.csv, daira.csv, commune.csv |
+| data/external/supplied_context/ | communes.csv (141), population.csv (48), economie.csv (48) |
+
+Une nouvelle collecte est possible avec les scripts ci-dessous, mais elle crée un instantané différent. Le résultat historique exact nécessite les fichiers listés ci-dessus. Pour exécuter le profileur acquisition.inspect_dataset, placer également les deux premiers CSV d’origine à la racine.
 
 ```powershell
-.venv\Scripts\python.exe -m acquisition.run_collection --limit 3 --max-pages 1
+python -m acquisition.inspect_dataset
+python -m acquisition.scraper --limit 3 --max-pages 1 --delay 3
+python -m acquisition.api_collection
 ```
 
-3. After inspecting the resulting manifest and CSV, optionally request a larger bounded collection.
+3. Régénérer les observations, initialiser la base dédiée, charger les données, vérifier l’intégrité et régénérer les résultats et les deux modèles locaux.
 
 ```powershell
-.venv\Scripts\python.exe -m acquisition.scraper --limit 22 --max-pages 2 --delay 3
+python -m processing.run_processing --reference data/external/open_admin_data_20261226T133653918178Z
+python -c "from database.connection import initialize; initialize()"
+python -m database.load_data --reference data/external/open_admin_data_20261226T133653918178Z
+python -m database.validate --reference data/external/open_admin_data_20261226T133653918178Z
+python -m analysis.run_analysis
+python -m analysis.active_hypotheses
+python -m ml.run_training
 ```
 
-Each command can also be run independently.
+Les commandes de traitement et d’analyse régénèrent également leurs exports historiques. Le chargement est transactionnel, utilise des requêtes paramétrées et évite les doublons. Choisir une base dédiée vide ou correspondant au même snapshot. Les modèles Joblib locaux et fichiers traités sont ignorés par Git et régénérés par les commandes ci-dessus.
+
+4. Démarrer Flask.
 
 ```powershell
-.venv\Scripts\python.exe -m acquisition.inspect_dataset
-.venv\Scripts\python.exe -m acquisition.scraper --limit 3 --max-pages 1
-.venv\Scripts\python.exe -m acquisition.api_collection
+python app.py
 ```
 
-The scraper follows actual pagination links and uses at least three seconds between consecutive requests. It checks `robots.txt` before visiting listings, honors additional declared delay requirements, and stops on access denial, rate limiting, redirects or a challenge. Review the [Lkeria legal notice](https://www.lkeria.com/Mentions-Legales.html) and robots policy before future collections because they can change. There are no accounts, personal contact fields or CAPTCHA-solving services involved. Prices and units reflect the source as displayed. Missing fields are blank.
+Ouvrir [http://127.0.0.1:5000](http://127.0.0.1:5000). L’endpoint [/api/health](http://127.0.0.1:5000/api/health) vérifie la connexion MySQL. APP_HOST et APP_PORT peuvent être configurés localement. Les endpoints /api/statistics, /api/hypotheses, /api/map et /api/predict alimentent l’application. Les endpoints des biens, sources et export CSV restent disponibles via l’[API REST](docs/api.md).
 
-The API endpoint returns the complete administrative dataset in one document, so there is no API pagination. CSVs include the provider's administrative IDs, parent hierarchy and geographic coordinates. Keep the provider's original response and attribution with the exports. The supplied API vintage has 58 wilayas. The candidate numeric wilaya code requires crosswalk verification before joins.
+### Tests
 
-All live acquisitions create timestamped directories and retain their own manifests. An unsuccessful collector exits nonzero and saves the error/partial data, when possible. Logs are under `logs/`. The combined runner continues to independent steps, then exits nonzero if a step failed. Internet access is required for the scraper and API.
-
-## Project layout
-
-```text
-acquisition/       Python acquisition commands and shared utilities
-data/raw/          original listing extracts and policy snapshots (local)
-data/external/     geographic API responses and tables (local)
-processing/        Python cleaning, transformation, integration and validation
-database/          MySQL schema, connection, loader and SQL validation
-analysis/          descriptive analysis, exploratory tests and visualisations
-backend/           Flask blueprints, read-only services and API utilities
-templates/         French SPA entry point
-static/            CSS, JavaScript, local Chart.js/Leaflet assets and wilaya polygons
-tests/             API integration tests using MySQL and Phase 4 exports
-docs/              REST API contract and examples
-results/           aggregate JSON statistics and static figures
-data/processed/    cleaned properties, transaction subsets and audit files (local)
-logs/              collection diagnostics (local)
-prompts/           AI prompt records
-reports/           data profile and acquisition report
-```
-
-The initial CSVs, collected datasets, logs, credentials and virtual environments are excluded from Git. Preserve the local originals and run snapshots separately for reproducibility. Before adding additional files, inspect `git status --short` and `git count-objects -vH` to keep the project under 20 MB.
-
-## Documentation
-
-- [Acquisition report](reports/acquisition_report.md)
-- [Machine-readable dataset profile](reports/dataset_profile.json)
-- [Phase 1 AI prompt](prompts/phase_01.md)
-- [Git setup AI prompt](prompts/git_setup.md)
-- [Phase 2 processing report](reports/processing_report.md)
-- [Phase 2 AI prompt](prompts/phase_02.md)
-- [Phase 3 database report](reports/database_report.md)
-- [Phase 3 AI prompt](prompts/phase_03.md)
-- [Historical Phase 4 analysis report (French)](reports/analysis_report.md)
-- [Phase 4 AI prompt](prompts/phase_04.md)
-- [Phase 5 backend report](reports/backend_report.md)
-- [REST API documentation](docs/api.md)
-- [Phase 5 AI prompt](prompts/phase_05.md)
-- [Phase 6 frontend report](reports/frontend_report.md)
-- [Phase 6 AI prompt](prompts/phase_06.md)
-
-The completed Phase 1 runs inspected 20,305 supplied CSV rows, obtained 22 distinct Lkeria listing IDs and acquired 2,147 geographic reference entities. Detailed quality findings appear in the acquisition report.
-
-## Phase 2 — Reproduce processing
-
-Install the updated requirements and run the following command from the project root after Phase 1 data is available.
+Installer Playwright dans l’environnement de développement. Si Chrome/Chromium n’est pas déjà installé, utiliser la commande Playwright pour installer Chromium.
 
 ```powershell
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe -m processing.run_processing
+python -m pip install playwright==1.56.0
+python -m playwright install chromium
+python -m pytest -q
 ```
 
-The runner uses the original snapshots under `data/raw/open_data/`, all Lkeria listing snapshots, and the latest complete geographic API snapshot. Use `--reference data/external/<snapshot-directory>` to specify the reference explicitly. Input hashes are checked for preservation.
+Pour utiliser une installation de Chrome/Edge spécifique, définir PLAYWRIGHT_BROWSER_PATH. La suite utilise la base MySQL restaurée et un serveur Flask temporaire en loopback. Elle couvre les scripts de collecte sans relancer le scraping, les API, les calculs statistiques, les modèles et le dashboard en navigateur. Les captures et journaux restent dans logs/browser/. La vérification technique finale a réussi **63 tests sur 63** avec MySQL et Chrome.
 
-Outputs in `data/processed/` are regenerated locally and excluded from Git because the input data's provenance and reuse rights remain unverified.
+### Organisation
 
-- `properties_cleaned.csv` — unified property observations with source references, original units, standardized values, geographic match confidence and quality flags.
-- `properties_sale.csv`, `properties_rental.csv`, `properties_unknown.csv` — separate transaction groups.
-- `removed_records.csv` — repeated and invalid observations retained with exclusion reasons.
-- `geographic_review.csv` — candidate code joins and unresolved/ambiguous commune matches.
+- acquisition/, processing/, database/ — collecte, traitement et stockage.
+- analysis/, ml/ — analyses et prédiction.
+- backend/, templates/, static/ — application Flask, REST et interface française.
+- tests/ — tests automatisés ; results/ — résultats agrégés et figures.
+- data/, models/, logs/ — données, modèles et journaux locaux, ignorés par Git.
+- prompts/ — prompts enregistrés et modèle/version lorsqu’elle est connue.
+- reports/, docs/ — documents existants et références.
 
-The expanded run retained 20,393 records from 28,093 property inputs, preserving all 19,885 records from the original Phase 2 run. The unknown transaction group and unverified currency/area units should be resolved before market price analysis. Statistical outliers remain flagged in the dataset. Geographic coordinates are administrative reference points.
+## 7. Les résultats obtenus
 
-The processing report documents the missing-value comparison, joins, duplicate decisions, outlier method, feature definitions and validation outcomes.
+### Données intégrées
 
-## Phase 3 — MySQL database
+- **20 393 biens uniques** sur 28 093 lignes d’entrée avant nettoyage et rapprochement.
+- 7 206 ventes, 7 locations, 13 180 transactions inconnues. Les catégories inconnues restent explicites.
+- 25 wilayas et 117 communes représentées ; 2 105 terrains conservés.
+- Prix médian des 7 087 prix totaux de vente comparables : **35 500 000 DZD (3,55 milliards de centimes)**.
 
-Requires MySQL 8.0 or newer, a running server, and a dedicated account permitted to create and load the project database. Phase 3 uses the local Phase 2 cleaned CSV and the complete geographic API snapshot. The expanded schema creates nine tables: properties, sources, types, wilayas, communes, property source links, historical wilaya population, commune context and economic indicators, with a joined property_details view. Geographic coordinates are stored at the administrative level. Open Admin Data does not provide population density. The expansion supplies historical 2008 population and additional contextual CSVs independently.
+### Hypothèses actives
 
-Install dependencies, copy `.env.example` to `.env` if it does not already exist, and enter your local MySQL user and password. Never commit `.env`. Existing environment variables override the local file. Use the server's actual port and a dedicated database name.
+| Hypothèse | Effectif | Effet | p corrigée | Conclusion |
+|---|---:|---:|---:|---|
+| H1 — Wilaya | 6 997 | ε² = 0,0193 | 8,606 × 10⁻²⁹ | H₀ rejetée ; différences observées |
+| H2 — Surface des terrains et prix au m² | 37 | ρ = −0,2734 | 0,1016 | H₀ non rejetée ; hypothèse non confirmée |
+| H3 — Type de bien | 7 067 | ε² = 0,4225 | < 0,0001 | H₀ rejetée ; différences observées |
 
-```powershell
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-# After filling in the local connection settings:
-.venv\Scripts\python.exe -m database.run_database
-```
+H2 ne démontre ni l’absence de relation ni un effet causal. Les faibles effectifs, la concentration géographique et la provenance incomplète limitent la généralisation. Les montants affichés ne sont pas nécessairement les prix effectivement conclus.
 
-The runner initializes the schema, loads the tables in foreign-key order, validates stored values and aggregates, repeats the import to verify idempotence, and tests key constraints and transaction rollback. `--reference` selects the same geographic API snapshot used in Phase 2. `--batch-size` controls parameterized insert batches. Existing records that are outside the provided snapshot cause a rollback instead of silent removal.
+### Estimation de prix
 
-To independently load or validate the database after initialization:
+| Modèle Gradient Boosting | Apprentissage | Test | MAE (DZD) | RMSE (DZD) | R² |
+|---|---:|---:|---:|---:|---:|
+| Ventes résidentielles confirmées | 4 542 | 861 | 19 925 778 | 35 762 265 | 0,7501 |
+| CSV logements exploratoire | 7 999 | 2 001 | 2 097 488 | 3 529 121 | 0,9756 |
 
-```powershell
-.venv\Scripts\python.exe -m database.load_data
-.venv\Scripts\python.exe -m database.validate
-```
+Les deux cibles restent distinctes. La seconde correspond au montant DZD fourni, dont la transaction et la base ne sont pas vérifiées. L’estimation résidentielle est indisponible pour les terrains. Les nombres et prix affichés conservent leurs valeurs DZD internes, avec affichage en millions/milliards de centimes.
 
-`database/queries.sql` contains named SQL statements for totals, price averages and medians, price-per-square-metre summaries, geographic/type distributions, surface and property characteristic comparisons, and parameterized price filters. Sale and rental prices are grouped by actual price basis and transaction. Unknown transaction or unit records are excluded from comparable price metrics.
+### Application et documentation
 
-For the local Phase 3 verification, an isolated MySQL 8.0.46 instance was initialized in `.mysql-local/data`, bound to `127.0.0.1:3307` with a dedicated project account. The local `.env` is already configured for that instance. If it is stopped, restart it from the project folder in a separate PowerShell terminal (requires the same installed MySQL binary):
+Quatre sections accessibles : Vue d’ensemble, Analyse du marché, Hypothèses et Estimation du prix. Les filtres, cartes, graphiques, transitions et animations respectent les préférences de mouvement réduit. Les sources et données sous-jacentes sont toujours accessibles via REST.
 
-```powershell
-$mysql = 'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqld.exe'
-$localData = Join-Path (Get-Location) '.mysql-local\data'
-$localLog = Join-Path (Get-Location) '.mysql-local\server.log'
-& $mysql --no-defaults "--datadir=$localData" --port=3307 --bind-address=127.0.0.1 --mysqlx=OFF "--log-error=$localLog"
-```
-
-Run this only if the existing local instance is stopped and you still have its data directory. For a different workstation, use its own configured MySQL server and `.env`. Local database files, private credentials, processed data and validation logs stay outside Git. See the database report for verified execution results.
-
-## Phase 4 — Statistical analysis
-
-Run `python -m analysis.run_analysis` with the local MySQL server. The updated analysis reads all integrated observations and produces nine source-specific cohorts, including the original DZD amounts and ratio, the second CSV raw amounts, and the supplementary sale and rental populations. The historical analysis is preserved for reproducibility. The active dashboard and hypothesis endpoint use exactly three tests on confirmed sales: total-price differences by wilaya and type (Kruskal–Wallis), and the historical association between land surface and advertised price per square metre (Spearman). Holm correction is applied across the active family; the original historical adjustment remains documented. The land association is not established at the 5% threshold. Reproduce them with `python -m analysis.active_hypotheses`. Conditional bootstrap intervals and the adjusted log-price HC3 regression are available for the original DZD cohort. The five static visualizations and JSON reports are reproduced from the database. The provenance and transaction basis of the original source remain unverified, so population-wide conclusions are unavailable.
-
-Run `python -m analysis.verify_analysis --reproduce` to independently check the SQL cohorts, descriptive and correlation calculations, test family results, regression coefficients and byte-identical exports. See [verification results](results/verification.json).
-
-## Phase 5 — Flask backend and REST API
-
-Ensure the Phase 3 MySQL server is running and `.env` has valid `DB_*` settings. Install the updated dependencies and start the local backend from the project root.
-
-```powershell
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe app.py
-```
-
-The default local URL is `http://127.0.0.1:5000`. `/` serves the SPA dashboard and `/api/health` verifies MySQL connectivity. `APP_HOST`, `APP_PORT`, `API_MAX_LIMIT` (1–100) and `API_CORRELATION_LIMIT` are configurable via environment variables. Keep `.env` private. The server is read-only and binds to loopback by default.
-
-Example requests:
-
-```text
-GET /api/health
-GET /api/properties?wilaya=Alger&property_type=Villa&transaction_type=sale&min_surface=80
-GET /api/statistics?transaction_type=sale
-GET /api/analysis/geographic?level=commune
-GET /api/analysis/correlations?transaction_type=rental&population=rent_monthly
-GET /api/hypotheses
-GET /api/analysis/summary
-GET /api/map?level=wilaya
-```
-
-The API reuses the Phase 3 connection, groups current MySQL price metrics separately by source, transaction and basis, and reads the three active hypothesis results and the existing Phase 4 correlations. The filtered correlation endpoint uses the same population definitions for dynamic descriptive results. The API contract documents filtering, field types, pagination, sorting, price units, snapshot scope and error handling. The backend does not assume an unknown transaction or unit is verified.
-
-Run the integration suite against the actual MySQL database and Phase 4 artifacts:
-
-```powershell
-.venv\Scripts\python.exe -m pytest -q tests/test_api.py
-```
-
-The integration tests cover all endpoint families, validated filters, exact detail identifiers, catalog counts, SQL-backed KPIs, Phase 4 numerical equivalence, pagination, input errors and simulated database/snapshot failures. The frontend consumes the documented read-only endpoints and aggregate figures.
-
-## Phase 6 — Interactive French dashboard
-
-With the existing MySQL instance running and `.env` configured, start Flask and open [http://127.0.0.1:5000](http://127.0.0.1:5000).
-
-```powershell
-.venv\Scripts\python.exe app.py
-```
-
-The SPA uses HTML, CSS, modular vanilla JavaScript, Fetch, local Chart.js and Leaflet (no frontend build or framework). It offers overview KPIs, the geographic choropleth with 58 real wilaya polygons and commune reference points, surface/price scatter and descriptive fit, correlation heatmaps, characteristic and box-plot comparisons, audited hypothesis cards, four primary sections with four overview KPIs, market analytics, hypotheses and estimation; search, pagination, CSV export and source metadata remain available through REST endpoints. Global filters and navigation operate without a page reload. The current default is integrated sale prices; the original CSV, raw amounts and supplementary rental modes remain separate. Hypothesis results are explicitly precomputed. The expanded sale cohort, smaller rental sample and missing source values are visible in the dashboard.
-
-The API adds aggregate mean surface and logarithmic histogram bins in `/api/statistics`, `q` for search and `/api/properties/export.csv` for the complete filtered explorer result. See [API documentation](docs/api.md). Third-party [library licenses](static/vendor/README.md) and [boundary provenance](static/data/README.md) are included. The map does not require online basemap tiles. Data provenance and unavailable population density remain as documented in earlier reports.
-
-### Frontend tests
-
-Run the API integration suite as before. The real-browser tests are optional development tests and require Playwright and Chrome/Chromium. For the tested Windows environment, the browser was already installed and Playwright was installed into the ignored local test directory:
-
-```powershell
-.venv\Scripts\python.exe -m pip install --target .browser-tools playwright==1.56.0
-.venv\Scripts\python.exe -m pytest -q tests/test_api.py tests/test_dashboard_browser.py
-```
-
-Set `PLAYWRIGHT_BROWSER_PATH` to a different installed Chromium browser if necessary. The suite launches a temporary loopback Flask server using the existing MySQL data, exercises each SPA section and interactions, checks responsive desktop/mobile behavior and collects screenshots in the ignored `logs/browser/` directory. It stops its temporary server after testing.
-
-## Phase 7 — Machine learning and price estimation
-
-Two models are available: the default expanded residential sale model predicts a total asking price in DZD, and the original house_prices model predicts price_dzd with undocumented transaction and price basis. Train it offline with `python -m ml.run_training`. The runner preserves categorical type codes and provisional wilaya IDs, selects features on training data, groups related rows and compares the four requested models on a fixed split. Its local Joblib artifact is ignored by Git; regenerate from the database. The prediction form exposes the applicable source code labels and optional characteristics, and shows the model's held-out metrics and limitations. The estimated amount/surface ratio is numerical; its interpretation as an actual sale rate is unverified.
-
-The expanded sale model includes 5,101 matched real_estate rows, 177 Lkeria sale listings and 125 Darrna-labelled sales after eligibility checks. Unknown transaction rows and rentals are excluded from it. The original model remains restricted to its own separate cohort. See the correction report above.
-
-## Interface refinement
-
-Four main sections, with market sub-tabs and secondary technical details. The explorer and sources sections were removed from the client navigation; their REST endpoints and data remain available. Prices use millions and milliards of centimes with DZD equivalents; filter inputs accept all three units and convert to DZD. Terrain remains visible in all property categories and statistical analyses; residential estimation is unavailable for land. See [interface refinement report](reports/interface_refinement_report.md).
-
-See [dashboard polish report](reports/dashboard_polish_report.md) for the current hypothesis selection, decisions and verification. The prior interface refinement report records the previous snapshot.
+- [Acquisition](reports/acquisition_report.md), [traitement](reports/processing_report.md), [base MySQL](reports/database_report.md)
+- [Expansion des données](reports/dataset_expansion.md), [hypothèses actives](reports/dashboard_polish_report.md), [modèles](reports/ml_report.md)
+- [API](docs/api.md), [interface](reports/final_visual_polish_report.md), [prompts](prompts/)
+- Les rapports historiques documentent les étapes antérieures. Les résultats actuels sont dans results/active_hypotheses.json, results/statistics.json, results/ml_metrics.json et results/ml_metrics_sale.json.

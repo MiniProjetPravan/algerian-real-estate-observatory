@@ -34,4 +34,19 @@ Verify the Git configuration before proceeding with Phase 1. Do not overwrite or
 
 
 
-[https://github.com/MiniProjetPravan](https://github.com/MiniProjetPravan) this is the team's github account 
+[https://github.com/MiniProjetPravan](https://github.com/MiniProjetPravan) this is the team's github account
+
+## Subsequent user messages (in order)
+
+There is no repo
+
+[https://github.com/MiniProjetPravan/algerian-real-estate-observatory](https://github.com/MiniProjetPravan/algerian-real-estate-observatory)
+**mini.projet.pravan@gmail.com**
+
+what about the cloning
+
+how to configure git with the new account
+
+go ahead and tryp pushing now
+
+go

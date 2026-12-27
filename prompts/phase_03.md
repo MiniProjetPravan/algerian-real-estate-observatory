@@ -154,3 +154,7 @@ Push the changes to the team's configured GitHub repository.
 
 
 Stop after completing Phase 3.
+
+## Follow-up user prompt
+
+show me the db
