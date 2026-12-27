@@ -2,7 +2,7 @@
 
 ## Connection and conventions
 
-Run `python app.py` from the project root after configuring the MySQL `.env`, with Python dependencies installed and the Phase 3 database loaded. The default development base URL is `http://127.0.0.1:5000`. `APP_HOST` and `APP_PORT` configure the listener. The API is read-only and uses the same origin as the Phase 6 SPA at `/`.
+Run `python app.py` from the project root after configuring the MySQL `.env`, with Python dependencies installed and the Phase 3 database loaded. The default development base URL is `http://127.0.0.1:5000`. `APP_HOST` and `APP_PORT` configure the listener. The API reads the database and serves predictions from pre-trained models. It uses the same origin as the SPA at `/`.
 
 Send `GET` requests with URL-encoded query parameters. Except for `/` (HTML), the figure endpoint (PNG) and the export endpoint (CSV), responses use `application/json` and this envelope.
 
@@ -38,11 +38,11 @@ These query parameters are supported consistently by `/api/properties`, `/api/st
 
 Missing prices, surfaces, rooms and dates fail the corresponding numeric/date comparisons. The API preserves unknown categories and provisional geographic matches, and does not infer units or dates. Name matching uses the MySQL accent-insensitive collation on catalog labels. Well-formed unmatched names or codes may return zero records. Unsupported parameters, duplicates, reversed ranges, invalid dates, invalid numerics and out-of-range pagination are HTTP 400.
 
-Price filters operate on the stored standardized advertised DZD amount with its original price basis. For a comparable total-price filter, also use `transaction_type=sale&price_basis=total_sale`; for monthly rent, use `transaction_type=rental&price_basis=per_month`. They do not filter by the separate derived per-square-metre rate. Unknown transaction or price-basis rows may be included in property counts and price filters when a DZD amount exists, but are excluded from marketed price summaries. Source `real_estate` has undocumented original price and surface units, and those normalized fields remain NULL. As a result, the example `property_type=Appartement&min_surface=80` can legitimately return an empty collection on the current data.
+Price filters operate on the stored standardized advertised DZD amount with its original price basis. For a comparable total-price filter, also use `transaction_type=sale&price_basis=total_sale`; for monthly rent, use `transaction_type=rental&price_basis=per_month`. They do not filter by the separate derived per-square-metre rate. Unknown transaction or price-basis rows may be included in property counts and price filters when a DZD amount exists, but are excluded from marketed price summaries. Source real_estate retains original undocumented units. The 6,683 rows matched to the user-confirmed sale export have standardized DZD/m² fields and sale provenance; the remaining 3,180 rows retain NULL normalized units and unknown transaction. Numeric filters include only available normalized fields.
 
 ## REST endpoints
 
-All routes are GET. The table includes example URLs and the main `data` shapes. Examples are illustrative excerpts from the current Phase 3/4 snapshot, so row counts can change on future imports. Dynamic endpoints accept all shared filters unless indicated otherwise.
+The routes in this table are GET. POST /api/predict and the model endpoints are described below. Examples are excerpts from the expanded snapshot, so counts may change on future imports. Dynamic endpoints accept all shared filters unless indicated otherwise.
 
 | Endpoint | Extra parameters / example | Response data |
 |---|---|---|
@@ -67,12 +67,12 @@ All routes are GET. The table includes example URLs and the main `data` shapes. 
 
 ### Properties and pagination
 
-`GET /api/properties?wilaya=Alger&property_type=Villa&transaction_type=sale&min_surface=80&limit=1` returns one observation (excerpt):
+`GET /api/properties?source=lkeria&wilaya=Alger&commune=Ain%20Benian&property_type=Villa&transaction_type=sale&min_surface=80&limit=1` returns one observation (excerpt):
 
 ```json
 {
   "data": [{"record_id": "data/raw/lkeria_20261226T133723906454Z/listings.csv:23", "transaction_type": "sale", "price_dzd": 120000000.0, "price_basis": "total_sale", "surface_m2": 340.0, "detail_url": "/api/properties/data/raw/lkeria_20261226T133723906454Z/listings.csv:23"}],
-  "meta": {"filters": {"min_surface": 80.0, "property_type": "villa", "transaction_type": "sale", "wilaya": "Alger"}, "pagination": {"page": 1, "limit": 1, "total": 1, "pages": 1, "has_next": false, "has_previous": false}, "mode": "dynamic"},
+  "meta": {"filters": {"commune": "Ain Benian", "min_surface": 80.0, "property_type": "villa", "source": "lkeria", "transaction_type": "sale", "wilaya": "Alger"}, "pagination": {"page": 1, "limit": 1, "total": 1, "pages": 1, "has_next": false, "has_previous": false}, "mode": "dynamic"},
   "error": null
 }
 ```
@@ -114,8 +114,8 @@ Example excerpt for `/api/statistics` on the current snapshot:
 ```json
 {
   "data": {
-    "counts": {"observations": 19885, "sales": 15, "rentals": 7, "unknown_transactions": 19863, "comparable_prices": 16},
-    "prices": [{"transaction_type": "sale", "basis": "total_sale", "metric": "advertised_dzd", "observations": 3, "mean_dzd": 73666666.66666667, "median_dzd": 85000000.0}]
+    "counts": {"observations": 20393, "sales": 7206, "rentals": 7, "unknown_transactions": 13180, "comparable_prices": 7144},
+    "prices": [{"transaction_type": "sale", "basis": "total_sale", "metric": "advertised_dzd", "observations": 7087, "mean_dzd": 84780914.79920982, "median_dzd": 35500000.0}]
   },
   "meta": {"filters": {}, "mode": "dynamic"},
   "error": null
@@ -124,13 +124,13 @@ Example excerpt for `/api/statistics` on the current snapshot:
 
 The geographic, surface, property-type and characteristic group endpoints return `groups` whose entries have `id`, `label`, `counts`, `prices` using the same structure. NULL group IDs explicitly represent unresolved/missing categories. Group counts sum to the filtered listing total and price summaries retain their separate bases. Geographic groups include the count of provisional code matches; use `geo_match_status` to restrict matching confidence if necessary. By default geographic grouping is at wilaya level; `level=commune` groups by commune ID.
 
-- Surface groups use `under_80`, `80_to_149` (80–<150), `150_to_299` (150–<300), `300_and_above`, `unknown`. Surface points are filtered known-sale/rental advertised prices with valid normalized surface, sorted by record ID. Each point has `record_id`, `source_code`, `transaction_type`, `price_basis`, `type_code`, `wilaya_id`, `surface_m2`, `price_dzd`, `price_per_m2_dzd`, `monthly_rent_per_m2_dzd`, `extreme_price_screen`. `meta.points` gives `total`, `returned`, `limit`, `truncated`, `order`; the points are a bounded deterministic subset, not a random sample. Group counts and aggregates always use all matching observations.
+- Surface groups use `under_80`, `80_to_149` (80–<150), `150_to_299` (150–<300), `300_and_above`, `unknown`. When a population is selected, surface points use positive paired amounts and surfaces in that cohort, including a separately labelled raw source mode. Large responses use a stable hash ordering and a full-population descriptive fit. Each point has `record_id`, `source_code`, `transaction_type`, `price_basis`, `type_code`, `wilaya_id`, `surface_m2`, `price_dzd`, `price_per_m2_dzd`, `monthly_rent_per_m2_dzd`, `extreme_price_screen`. `meta.points` gives `total`, `returned`, `limit`, `truncated`, `order`; the points are a bounded deterministic subset, not a random sample. Group counts and aggregates always use all matching observations.
 - Property-type groups use canonical type codes; `/api/property-types` maps codes to French labels.
 - Characteristic grouping accepts `rooms`, `bathrooms`, `condition`, `condition_score`, `floor`, `building_age_years`, `has_elevator`, `has_parking`, `has_garden_or_terrace`, `has_legal_deed`, `distance_to_center_km`. Group IDs are the corresponding values (including NULL). Some fields are undocumented coded attributes from the supplied CSV; counts do not imply verified market effects.
 
 ### Correlations, hypotheses and Phase 4 snapshot
 
-`/api/analysis/correlations` without shared filters serves the original audited Phase 4 correlation matrices. An optional `population` restricts the response to one of `sale_total`, `sale_per_m2`, `sale_land_rate`, `rent_monthly`, `rent_per_m2_month`, `supplied_unknown_basis`. `data.correlations` maps population names to `spearman` matrices and `pair_counts` matrices. Null correlations indicate unavailable/insufficient pairs or constant variables. `data.population_counts` contains `rows` and `valid_prices` for each named cohort.
+`/api/analysis/correlations` without shared filters serves the latest audited expanded correlation matrices. An optional `population` restricts the response to one of sale_total, sale_per_m2, sale_advertised_rate, sale_land_rate, rent_monthly, rent_per_m2_month, supplied_unknown_basis, supplied_ratio, real_estate_raw. `data.correlations` maps population names to `spearman` matrices and `pair_counts` matrices. Null correlations indicate unavailable/insufficient pairs or constant variables. `data.population_counts` contains `rows` and `valid_prices` for each named cohort.
 
 Example excerpt for `/api/analysis/correlations?population=rent_monthly`:
 
@@ -142,19 +142,19 @@ Example excerpt for `/api/analysis/correlations?population=rent_monthly`:
 }
 ```
 
-If any shared filter is supplied, correlations are computed from the filtered live MySQL observations using the existing Phase 4 cohort definitions and pairwise Spearman method, requiring at least three complete observations. A source `real_estate` filter yields no valid quantitative cohorts because units remain undocumented. Empty/constant cohorts return empty matrices. For efficiency, only relevant fields and sources are selected, with a configured maximum `API_CORRELATION_LIMIT` (default 20,000); above it, the API returns HTTP 400 and requests narrower filters. This endpoint never runs new hypothesis significance tests.
+If any shared filter is supplied, correlations are computed from the filtered live MySQL observations using the existing Phase 4 cohort definitions and pairwise Spearman method, requiring at least three complete observations. The real_estate source contributes to sale cohorts for matched confirmed rows and to a separate unverified raw cohort. Empty/constant cohorts return empty matrices. For efficiency, only relevant fields and sources are selected, with a configured maximum `API_CORRELATION_LIMIT` (default 40,000); above it, the API returns HTTP 400 and requests narrower filters. This endpoint never runs new hypothesis significance tests.
 
-`/api/hypotheses` returns the complete audited `results/hypotheses.json`; each `tests` element includes `id`, `population`, `question`, `x`, `y`, `h0`, `h1`, `method`, `alternative`, `n`, `status`, `rho`, `p_value`, `p_holm`, `decision`, `permutations`, `extreme_permutations`, ties, missing-pair counts, reported interval availability and the sensitivity result. Four tests on the current snapshot have the decision `H0 non rejetée`, after Holm correction. No shared filter is accepted, because these are precomputed hypothesis results and cannot be reinterpreted as a filtered test.
+`/api/hypotheses` returns the complete audited `results/hypotheses.json`; each `tests` element includes `id`, `population`, `question`, `x`, `y`, `h0`, `h1`, `method`, `alternative`, `n`, `status`, `rho`, `p_value`, `p_holm`, `decision`, `permutations`, `extreme_permutations`, ties, missing-pair counts, reported interval availability and the sensitivity result. The expanded snapshot contains eight tests: five reject H0 and three retain the decision H0 non rejetée after Holm correction within their respective families. No shared filter is accepted, because these are precomputed hypothesis results and cannot be reinterpreted as a filtered test.
 
 `/api/analysis/summary` returns all Phase 4 `statistics.json` fields (sources, transaction/geo counts, descriptive statistics, group summaries, correlation matrices, regression diagnostics and sensitivity) verbatim, links to the five PNG figures and the audit status from `verification.json`. The approved figures are `histogrammes.png`, `comparaisons.png`, `couverture.png`, `regressions.png`, `correlations.png`. Both static snapshot endpoints are independent of live database queries and explicitly scoped as precomputed. If live imports change, regenerate Phase 4 separately to refresh those artifacts.
 
 ### Geographic map, reference catalogs and sources
 
-`/api/map` returns the chosen administrative level, only resolved locations with matching observations, and the count lacking an ID at the requested level as `unmapped_observations`. Each `locations` entry contains `id`, `name_en`, `name_local`, `wilaya_id`, `latitude`, `longitude`, `counts` and `prices`. This uses the provider's administrative point, not property coordinates or geographic boundary polygons. Location count plus `unmapped_observations` equals the filtered listing count. On the unfiltered snapshot, 2,403 observations have no wilaya ID; 12,403 have no commune ID, including provisional wilaya-only records.
+`/api/map` returns the chosen administrative level, only resolved locations with matching observations, and the count lacking an ID at the requested level as `unmapped_observations`. Each `locations` entry contains `id`, `name_en`, `name_local`, `wilaya_id`, `latitude`, `longitude`, `counts` and `prices`. This uses the provider's administrative point, not property coordinates or geographic boundary polygons. Location count plus `unmapped_observations` equals the filtered listing count. On the unfiltered snapshot, 824 observations have no wilaya ID; 11,899 have no commune ID, including provisional wilaya-only records.
 
-`/api/wilayas` returns `wilaya_id`, `name_en`, `name_local`, `code_candidate`, `latitude`, `longitude`, `commune_count` for all reference wilayas. `/api/communes` returns `commune_id`, `wilaya_id`, `wilaya_name`, `name_en`, `name_local`, `postal_code`, `latitude`, `longitude`; full or restricted by wilaya name or ID. Example excerpt for `/api/wilayas`: `{"wilaya_id":"DZ016","name_en":"Alger","code_candidate":16}`. Candidate numeric codes and administrative names belong to the provider reference vintage. The property-type catalog returns the 12 known standardized types in the database, with observation counts and French display labels, and reports missing types in metadata.
+`/api/wilayas` returns `wilaya_id`, `name_en`, `name_local`, `code_candidate`, `latitude`, `longitude`, `commune_count` for all reference wilayas. `/api/communes` returns `commune_id`, `wilaya_id`, `wilaya_name`, `name_en`, `name_local`, `postal_code`, `latitude`, `longitude`; full or restricted by wilaya name or ID. Example excerpt for `/api/wilayas`: `{"wilaya_id":"DZ016","name_en":"Alger","code_candidate":16}`. Candidate numeric codes and administrative names belong to the provider reference vintage. The property-type catalog returns the 16 standardized or source-coded types in the database, with observation counts and French display labels, and reports missing types in metadata.
 
-`/api/sources` returns `source_code`, `label`, `homepage`, `properties`, `wilayas`, `communes`, `property_collection_from`, `property_collection_to`, `wilaya_collection_from`, `wilaya_collection_to`, `commune_collection_from` and `commune_collection_to`. For example, the current Lkeria row contains `source_code: "lkeria"`, `properties: 22`; the administrative source contains 58 wilayas and 1,541 communes. Collection dates are derived from stored values; the supplied files have undocumented acquisition dates. Counts reflect loaded, cleaned records rather than raw scraped observations. No database credentials are returned.
+`/api/sources` returns `source_code`, `label`, `homepage`, `properties`, `wilayas`, `communes`, `property_collection_from`, `property_collection_to`, `wilaya_collection_from`, `wilaya_collection_to`, `commune_collection_from` and `commune_collection_to`. For example, the current Lkeria row contains `source_code: "lkeria"`, `properties: 386`; the administrative source contains 58 wilayas and 1,541 communes. Collection dates are derived from stored values; the supplied files have undocumented acquisition dates. Counts reflect loaded, cleaned records rather than raw scraped observations. No database credentials are returned.
 
 ## Errors and status codes
 
@@ -181,11 +181,11 @@ API responses do not expose database exceptions, credential values, SQL errors o
 
 ## Corrected source-specific price metrics
 
-The same global filters apply to every source. The statistics, geographic, characteristic, map and price histogram endpoints return independently scoped metrics: unknown/unknown/supplied_dzd (house_prices DZD amount), unknown/unknown/supplied_ratio (house_prices amount divided by m²) and unknown/unknown/raw_source_amount (real_estate raw amount, unit unknown), alongside the existing Lkeria sale/rental metrics. Legacy numeric keys ending in _dzd are used for compatibility by the raw metric only and must be displayed with the unknown-unit label. Property list rows expose the raw amount as a decimal string and raw surface separately. House type codes are house_code_0, house_code_1 and house_code_2, whose meanings are undocumented. The surface endpoint accepts a population identifier, computes an optional full-population descriptive log-log fit, and returns a stable sampled scatter when limited. The primary default is supplied_unknown_basis; supplied_ratio and real_estate_raw are also supported by the correlation endpoint. Raw price and area are never relabelled as DZD or m².
+The same global filters apply to every source. The statistics, geographic, characteristic, map and price histogram endpoints return independently scoped metrics: unknown/unknown/supplied_dzd (house_prices DZD amount), unknown/unknown/supplied_ratio (house_prices amount divided by m²) and unknown/unknown/raw_source_amount (real_estate raw amount, unit unknown), alongside the integrated known sale/rental metrics. Legacy numeric keys ending in _dzd are used for compatibility by the raw metric only and must be displayed with the unknown-unit label. Property list rows expose the raw amount as a decimal string and raw surface separately. House type codes are house_code_0, house_code_1 and house_code_2, whose meanings are undocumented. The surface endpoint accepts a population identifier, computes an optional full-population descriptive log-log fit, and returns a stable sampled scatter when limited. The default dashboard price mode is sale; supplied_ratio and real_estate_raw are also supported by the correlation endpoint. Raw price and area are never relabelled as DZD or m².
 
 ## Phase 7 — Model and prediction endpoints
 
-The model predicts the supplied house_prices price_dzd amount, with unknown transaction and price basis. The original source is primary. The Joblib model is generated locally with `python -m ml.run_training` and loaded once per process/training identifier.
+The original scope (scope=original) predicts the supplied house_prices price_dzd amount, with unknown transaction and price basis. The default sale scope is documented in the expansion section below. The original model is retained as a separate exploratory target, with scope=original on GET and POST requests. The Joblib model is generated locally with `python -m ml.run_training` and loaded once per process/training identifier.
 
 | Method | Route | Purpose |
 |---|---|---|
@@ -201,3 +201,17 @@ Example JSON input:
 ```
 
 Required fields are wilaya_id, type_code and surface_m2; commune is not required. Optional features are listed in the features endpoint. Input categories must be valid original source codes and within the observed training domain. The endpoint returns estimated_price_dzd, estimated_price_per_m2_dzd (numeric ratio with unverified price basis), model, target_scope and warnings. HTTP 400 indicates invalid input or values outside the supported domain. HTTP 503 indicates absent or insufficient locally trained model artifacts. No official valuation or verified sale estimate is provided.
+
+## Dataset expansion
+
+The expanded database includes residential total sale amounts confirmed by the supplier of annonces_final.csv, original source-code links, and historical context. Source filters for annonces_kaggle and annonces_lkeria include properties linked through property_source_links. These linked records count once in unfiltered totals. /api/sources also reports linked_properties. The listing detail includes source_links, population_2008, commune_distance_km, schools and stops when available.
+
+GET /api/context provides the supplied historical wilaya population, matched commune indicators, and annual national economic values. Provenance is unverified; population refers to 2008. The characteristic endpoint can group by population_2008, schools, stops and commune_distance_km. The sale analytics populations now include all integrated known sale-basis sources, and sale_advertised_rate covers all explicitly advertised DZD/m² rates.
+
+The model endpoints accept scope=sale (default) or scope=original. The original model remains separately accessible. An example expanded sale request to POST /api/predict?scope=sale is:
+
+~~~json
+{"wilaya_id":"DZ016","type_code":"apartment","surface_m2":120}
+~~~
+
+The supported categories and optional inputs are returned by /api/model/features?scope=sale. Commune is optional. The sale model is evaluated on distinct groups of actual residential sale asking prices. The original model estimates the unverified CSV DZD amount. Their evaluation metrics characterize different targets and must not be compared as an improvement claim.

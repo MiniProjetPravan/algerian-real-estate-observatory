@@ -1,15 +1,16 @@
 # Analyse statistique — intégration des sources originales
 
-Les 19 885 observations MySQL incluent les deux CSV originaux et les annonces Lkeria. Les populations sont séparées selon les unités et la base du prix. Le montant price_dzd du fichier house_prices constitue la cible exploratoire principale, de provenance et de transaction non vérifiées. Les codes de types restent des codes, et les wilayas sont des correspondances provisoires. Le fichier real_estate fournit des types, lieux et montants/surfaces bruts aux unités inconnues.
+Les 20,393 observations MySQL incluent les deux CSV originaux, les annonces Lkeria et annonces_final. Les populations sont séparées selon les unités et la base du prix. Le montant price_dzd du fichier house_prices constitue la cible exploratoire principale, de provenance et de transaction non vérifiées. Les codes de types restent des codes, et les wilayas sont des correspondances provisoires. Les montants originaux non rapprochés restent bruts ; les lignes rapprochées de annonces_final sont des ventes en DZD et m² selon confirmation du fournisseur.
 
 | Population | n prix | Moyenne | Médiane | Q1 | Q3 |
 |---|---:|---:|---:|---:|---:|
 | supplied_unknown_basis | 10000 | 27 908 558,00 | 20 405 000,00 | 14 010 000,00 | 31 900 000,00 |
 | supplied_ratio | 10000 | 205 889,25 | 196 406,10 | 151 722,82 | 252 970,17 |
 | real_estate_raw | 9863 | 329 074 125 238 595,12 | 28 000 000,00 | 11 000 000,00 | 85 000 000,00 |
-| sale_total | 3 | 73 666 666,67 | 85 000 000,00 | 50 500 000,00 | 102 500 000,00 |
-| sale_per_m2 | 9 | 203 541 226,27 | 352 941,18 | 160 000,00 | 505 952,38 |
-| sale_land_rate | 6 | 305 092 500,00 | 160 000,00 | 152 500,00 | 322 540 000,00 |
+| sale_total | 7087 | 84 780 914,80 | 35 500 000,00 | 15 500 000,00 | 92 000 000,00 |
+| sale_per_m2 | 7128 | 526 058,63 | 214 976,64 | 141 666,67 | 311 703,88 |
+| sale_advertised_rate | 50 | 39 275 570,00 | 82 500,00 | 46 250,00 | 230 000,00 |
+| sale_land_rate | 39 | 50 301 500,00 | 60 000,00 | 42 500,00 | 195 000,00 |
 | rent_monthly | 7 | 285 969 285,71 | 150 000,00 | 105 000,00 | 675 000,00 |
 | rent_per_m2_month | 7 | 2 198 697,73 | 1 117,02 | 748,94 | 1 576,92 |
 
@@ -17,7 +18,7 @@ supplied_ratio = montant DZD / surface m², base initiale inconnue. real_estate_
 
 ## Hypothèses et résultats
 
-Les quatre hypothèses CSV constituent une famille Holm à 5 %. Les quatre tests exacts Lkeria constituent une famille secondaire distincte. Les p-valeurs asymptotiques et intervalles bootstrap sont conditionnels à l'indépendance des lignes, non démontrée. Les p-valeurs affichées 0 correspondent à un sous-flux numérique en double précision, pas à une probabilité exactement nulle. Les valeurs extrêmes ne sont pas retirées automatiquement.
+Les quatre hypothèses CSV constituent une famille Holm à 5 %. Les quatre tests complémentaires constituent une famille distincte, avec permutation exacte lorsque n ≤ 9 et approximation asymptotique autrement. Les p-valeurs asymptotiques et intervalles bootstrap sont conditionnels à l'indépendance des lignes, non démontrée. Les p-valeurs affichées 0 correspondent à un sous-flux numérique en double précision, pas à une probabilité exactement nulle. Les valeurs extrêmes ne sont pas retirées automatiquement.
 
 | Test | n | rho / epsilon² | p | p Holm | IC 95 % rho | Décision |
 |---|---:|---:|---:|---:|---|---|
@@ -25,10 +26,10 @@ Les quatre hypothèses CSV constituent une famille Holm à 5 %. Les quatre tests
 | H2-CSV | 10000 | 0,7864 | 0,0000 | 0,0000 | [0.7781054550157387, 0.7951691682030932] | H0 rejetée |
 | H3-CSV | 10000 | 0,7539 | 0,0000 | 0,0000 | [0.7449923953883774, 0.7650614529805821] | H0 rejetée |
 | H4-CSV | 10000 | 0,1571 | 2,626e-56 | 2,626e-56 | [0.14074655871435815, 0.17649699706878966] | H0 rejetée |
-| H1-alt | 6 | -0,4638 | 0,3944 | 0,7889 | — | H0 non rejetée |
-| H2-vente | 3 | 1,0000 | 0,1667 | 0,5000 | — | H0 non rejetée |
-| H2-location | 7 | 0,5556 | 0,1016 | 0,4063 | — | H0 non rejetée |
-| H3-alt | 7 | 0,1481 | 0,7579 | 0,7889 | — | H0 non rejetée |
+| H1-alt | 37 | -0,2734 | 0,1016 | 0,3048 | — | H0 non rejetée |
+| H2-vente | 7078 | 0,7968 | 0,0000 | 0,0000 | — | H0 rejetée |
+| H2-location | 7 | 0,5556 | 0,1016 | 0,3048 | — | H0 non rejetée |
+| H3-alt | 7 | 0,1481 | 0,7579 | 0,7579 | — | H0 non rejetée |
 
 ### H1-CSV — Différences de montants DZD selon la wilaya (codes provisoires)
 
@@ -58,32 +59,32 @@ Spearman, p asymptotique bilatérale. Bootstrap percentile (300 rééchantillonn
 
 H0 : Les appariements sont échangeables : toutes les permutations du prix conditionnellement aux valeurs observées de la variable explicative (la superficie) sont équiprobables dans ce groupe. H1 : Association monotone positive ou négative entre la superficie et le tarif affiché au m² des terrains.
 
-Spearman, permutation exacte des observations, rangs moyens en cas d'ex aequo. Échangeabilité et représentativité non établies, effectif très faible ; aucun intervalle inférentiel fiable n'est présenté.
+Spearman, p asymptotique. Indépendance, échangeabilité et représentativité non établies ; aucun intervalle inférentiel fiable n'est présenté.
 
 ### H2-vente — Association positive entre superficie et prix total affiché à la vente
 
 H0 : Les appariements sont échangeables : toutes les permutations du prix conditionnellement aux valeurs observées de la variable explicative (la superficie) sont équiprobables dans ce groupe. H1 : Association monotone positive entre la superficie et le prix total affiché.
 
-Spearman, permutation exacte des observations, rangs moyens en cas d'ex aequo. Échangeabilité et représentativité non établies, effectif très faible ; aucun intervalle inférentiel fiable n'est présenté.
+Spearman, p asymptotique. Indépendance, échangeabilité et représentativité non établies ; aucun intervalle inférentiel fiable n'est présenté.
 
 ### H2-location — Association positive entre superficie et loyer mensuel affiché
 
 H0 : Les appariements sont échangeables : toutes les permutations du prix conditionnellement aux valeurs observées de la variable explicative (la superficie) sont équiprobables dans ce groupe. H1 : Association monotone positive entre la superficie et le loyer mensuel affiché.
 
-Spearman, permutation exacte des observations, rangs moyens en cas d'ex aequo. Échangeabilité et représentativité non établies, effectif très faible ; aucun intervalle inférentiel fiable n'est présenté.
+Spearman, permutation exacte des observations, rangs moyens en cas d'ex aequo. Indépendance, échangeabilité et représentativité non établies ; aucun intervalle inférentiel fiable n'est présenté.
 
 ### H3-alt — Association entre nombre de pièces et loyer mensuel affiché
 
 H0 : Les appariements sont échangeables : toutes les permutations du prix conditionnellement aux valeurs observées de la variable explicative (le nombre de pièces) sont équiprobables dans ce groupe. H1 : Association monotone positive ou négative entre le nombre de pièces et le loyer mensuel affiché.
 
-Spearman, permutation exacte des observations, rangs moyens en cas d'ex aequo. Échangeabilité et représentativité non établies, effectif très faible ; aucun intervalle inférentiel fiable n'est présenté.
+Spearman, permutation exacte des observations, rangs moyens en cas d'ex aequo. Indépendance, échangeabilité et représentativité non établies ; aucun intervalle inférentiel fiable n'est présenté.
 
 ## Régressions
 
 | Population | n | Pente log-log | R² |
 |---|---:|---:|---:|
 | supplied_unknown_basis | 10000 | 1,1242 | 0,6991 |
-| sale_total | 3 | 0,9160 | 0,9785 |
+| sale_total | 7078 | 0,8884 | 0,5560 |
 | rent_monthly | 7 | 0,2763 | 0,0026 |
 
 Régression ajustée sur le CSV : n=10000, R²=0,9952. OLS log-prix, erreurs robustes HC3, IC conditionnels 95 %.
@@ -136,4 +137,4 @@ Elle contrôle la superficie, les caractéristiques, les codes de type et la wil
 
 ## Limites
 
-Les relations internes au fichier fourni peuvent refléter un processus de génération inconnu. Elles ne démontrent pas des prix de vente réels ni des effets de marché. Les montants bruts du second CSV, notamment les valeurs extrêmes, ne sont comparés qu'entre observations de ce fichier. Les annonces Lkeria restent un complément contextualisé. La densité de population n'est pas disponible dans le référentiel. L'audit indépendant vérifie les calculs et les fichiers.
+Les relations internes au fichier fourni peuvent refléter un processus de génération inconnu. Elles ne démontrent pas des prix de vente réels ni des effets de marché. Les valeurs brutes non documentées restent séparées. Les ventes normalisées de différentes sources sont réunies, avec limites de provenance et représentativité. Les annonces Lkeria restent un complément contextualisé. La population 2008 des anciennes wilayas est disponible comme contexte historique ; la densité et les dates individuelles restent indisponibles. L'audit indépendant vérifie les calculs et les fichiers.

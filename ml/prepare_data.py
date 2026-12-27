@@ -25,7 +25,7 @@ def retrieve():
         return pd.DataFrame(cursor.fetchall(), columns=columns)
 
 
-def related_groups(frame):
+def related_groups(frame, scope='original'):
     """Conservative transitive grouping by location/type and surface within 5%.
 
     No price-based matching. A group can contain distinct properties, intentionally
@@ -44,6 +44,8 @@ def related_groups(frame):
     identity = ["wilaya_id", "commune_id", "type_code", "rooms", "bathrooms", "floor",
                 "building_age_years", "condition_score", "location_tier", "has_elevator",
                 "has_parking", "has_garden_or_terrace", "has_legal_deed"]
+    if scope == "sale":
+        identity = ["wilaya_id","commune_id","type_code"]
     for _, group in frame.groupby(identity, dropna=False):
         ordered = group.sort_values("surface_m2")
         previous = None
@@ -54,7 +56,7 @@ def related_groups(frame):
     return pd.Series([root(i) for i in range(len(frame))], index=frame.index, name="group")
 
 
-def prepare(raw):
+def prepare(raw, scope='original'):
     frame = raw.copy()
     for name in [TARGET, *NUMERIC]:
         frame[name] = pd.to_numeric(frame[name], errors="coerce").replace([np.inf, -np.inf], np.nan)
@@ -71,6 +73,11 @@ def prepare(raw):
         ("caracteristiques_invalides", frame.invalid_characteristics.eq(0)),
         ("doublon_inter_source_signale", frame.cross_source_duplicate_candidate.eq(0)),
     ]
+    if scope == "sale":
+        checks[:2] = [
+            ("transaction_ou_base_incompatible",frame.transaction_type.eq("sale") & frame.price_basis.eq("total_sale")),
+            ("type_non_residentiel",frame.type_code.isin(RESIDENTIAL)),
+        ]
     keep = pd.Series(True, index=frame.index)
     for label, valid in checks:
         exclusions[label] = int((keep & ~valid).sum())
@@ -82,7 +89,7 @@ def prepare(raw):
     duplicate = identified & eligible.duplicated(["source_code", "listing_id"])
     exclusions["identifiant_repeté"] = int(duplicate.sum())
     eligible = eligible.loc[~duplicate].reset_index(drop=True)
-    eligible["group"] = related_groups(eligible)
+    eligible["group"] = related_groups(eligible, scope)
     verified_sales = (
         frame.transaction_type.eq("sale") & frame.price_basis.eq("total_sale") &
         frame.type_code.isin(RESIDENTIAL) & frame[TARGET].gt(0) & frame.surface_m2.gt(0) &
@@ -93,7 +100,7 @@ def prepare(raw):
         "transactions": raw.transaction_type.value_counts().to_dict(),
         "eligible_by_source": eligible.source_code.value_counts().to_dict(),
         "separate_verified_sale_candidates": int(verified_sales.sum()),
-        "target_scope": "house_prices: price_dzd, transaction and basis unverified",
+        "target_scope": "residential total listed sale price DZD (user-confirmed export and Lkeria)" if scope=="sale" else "house_prices: price_dzd, transaction and basis unverified",
         "excluded_sequentially": exclusions,
         "eligible_rows": len(eligible),
         "independent_groups": int(eligible.group.nunique()),

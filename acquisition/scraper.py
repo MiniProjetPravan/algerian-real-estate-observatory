@@ -1,6 +1,8 @@
 """Collect public Lkeria property fields, after checking the current robots policy."""
 
 import argparse
+import csv
+import json
 import logging
 import re
 import time
@@ -121,6 +123,18 @@ class Crawler:
         self.last_request = 0.0
 
     def get(self, url, check_robots=True):
+        for attempt in range(3):
+            try:
+                return self._get_once(url, check_robots)
+            except (requests.Timeout, requests.ConnectionError, requests.HTTPError) as exc:
+                transient = not isinstance(exc, requests.HTTPError) or (
+                    exc.response is not None and exc.response.status_code in {500,502,503,504})
+                if not transient or attempt == 2:
+                    raise
+                logging.warning("Transient request error; retry %d with delay", attempt+1)
+                time.sleep(self.delay*(attempt+1))
+
+    def _get_once(self, url, check_robots=True):
         parsed = urlparse(url)
         if parsed.scheme != "https" or parsed.netloc != "www.lkeria.com":
             raise CollectionStopped(f"Unexpected host or scheme: {url}")
@@ -163,17 +177,34 @@ def next_page(soup, page_number):
     return None
 
 
-def collect(limit, max_pages, delay, output_dir):
-    folder = output_dir / f"lkeria_{run_id()}"
+def collect(limit, max_pages, delay, output_dir, cards_only=False, sale_only=False, resume=None, start_url=START):
+    parsed_start=urlparse(start_url)
+    if parsed_start.scheme!="https" or parsed_start.netloc!="www.lkeria.com" or not parsed_start.path.startswith("/annonces/immobilier/"):
+        raise ValueError("Start URL must be a public Lkeria real estate listing page")
+    folder = Path(resume) if resume else output_dir / f"lkeria_{run_id()}"
     crawler = Crawler(delay)
     rows, seen, pages = [], set(), []
     status, error, duplicates = "complete", None, 0
+    if resume:
+        checkpoint = json.loads((folder / "checkpoint.json").read_text(encoding="utf-8"))
+        if checkpoint["cards_only"] != cards_only or checkpoint["sale_only"] != sale_only:
+            raise ValueError("Resume with the same collection mode")
+        with (folder / "listings.csv").open(encoding="utf-8-sig", newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        seen = {row["listing_id"] for row in rows}
+        pages = checkpoint["pages"]
+        duplicates = checkpoint["duplicates"]
+    def save_checkpoint(url):
+        write_csv(folder / "listings.csv", rows, FIELDS)
+        write_json(folder / "checkpoint.json", {"next_url": url, "pages": pages, "duplicates": duplicates,
+                   "cards_only": cards_only, "sale_only": sale_only})
+    current_url = checkpoint["next_url"] if resume else start_url
     try:
         policy = crawler.check_policy()
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "robots.txt").write_text(policy, encoding="utf-8")
-        url = START
-        for page_number in range(1, max_pages + 1):
+        url = current_url
+        for page_number in range(len(pages) + 1, max_pages + 1):
             if not url or len(rows) >= limit:
                 break
             soup = BeautifulSoup(crawler.get(url).content, "html.parser")
@@ -181,13 +212,19 @@ def collect(limit, max_pages, delay, output_dir):
             if not cards:
                 raise CollectionStopped(f"No expected listing cards at {url}")
             logging.info("Page %s: %s cards", page_number, len(cards))
-            pages.append(url)
+            current_url = url
+            if url in pages:
+                raise CollectionStopped('Pagination repeated a completed page')
+            page_complete = True
             for card in cards:
                 if len(rows) >= limit:
+                    page_complete = False
                     break
                 row = parse_card(card)
                 if row is None:
                     logging.warning("Skipped an unrecognized listing card")
+                    continue
+                if sale_only and row['transaction_type'] != 'sale':
                     continue
                 if row["listing_id"] in seen:
                     duplicates += 1
@@ -195,6 +232,8 @@ def collect(limit, max_pages, delay, output_dir):
                 # Preserve the card if a later detail request fails.
                 seen.add(row["listing_id"])
                 rows.append(row)
+                if cards_only:
+                    continue
                 try:
                     detail = BeautifulSoup(crawler.get(row["source_url"]).content, "html.parser")
                     if not detail.select_one(".lk-ref-date, .property-feature-content"):
@@ -205,15 +244,21 @@ def collect(limit, max_pages, delay, output_dir):
                         logging.warning("Listing detail removed: %s", row["listing_id"])
                     else:
                         raise
-            url = next_page(soup, page_number)
+            if page_complete:
+                pages.append(url)
+                url = next_page(soup, page_number)
+            current_url = url
+            save_checkpoint(url)
+            if not page_complete:
+                break
     except (requests.RequestException, CollectionStopped) as exc:
         status, error = "stopped", str(exc)
         logging.error("Collection stopped: %s", exc)
     finally:
         crawler.close()
-    write_csv(folder / "listings.csv", rows, FIELDS)
+    save_checkpoint(current_url)
     write_json(folder / "manifest.json", {
-        "source": START, "terms": BASE + "/Mentions-Legales.html", "robots": ROBOTS,
+        "source": start_url, "terms": BASE + "/Mentions-Legales.html", "robots": ROBOTS,
         "collection_finished_utc": timestamp(), "status": status, "error": error,
         "requested_limit": limit, "max_pages": max_pages, "delay_seconds": crawler.delay,
         "pages_visited": pages, "records": len(rows), "duplicate_ids_skipped": duplicates,
@@ -229,11 +274,15 @@ def main(argv=None):
     parser.add_argument("--max-pages", type=int, default=2)
     parser.add_argument("--delay", type=float, default=3.0)
     parser.add_argument("--output-dir", type=Path, default=ROOT / "data" / "raw")
+    parser.add_argument("--cards-only", action="store_true", help="Read only listing pages, avoiding detail requests")
+    parser.add_argument("--sale-only", action="store_true")
+    parser.add_argument("--start-url",default=START,help="Observed public listing/category URL")
+    parser.add_argument("--resume", type=Path, help="Resume a previous checkpoint directory")
     args = parser.parse_args(argv)
     if args.limit < 1 or args.max_pages < 1 or args.delay < 3:
         parser.error("Require limit >= 1, max-pages >= 1 and delay >= 3 seconds")
     configure_logging("scraper")
-    return 0 if collect(args.limit, args.max_pages, args.delay, args.output_dir) else 1
+    return 0 if collect(args.limit, args.max_pages, args.delay, args.output_dir, args.cards_only, args.sale_only, args.resume, args.start_url) else 1
 
 
 if __name__ == "__main__":

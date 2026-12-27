@@ -24,8 +24,8 @@ def validate(payload, metadata):
     for name in BASE:
         if name not in payload or payload[name] is None:
             raise PredictionError("invalid_input", f"Champ obligatoire : {name}.")
-    if not isinstance(payload["type_code"], str) or payload["type_code"] not in {"house_code_0", "house_code_1", "house_code_2"}:
-        raise PredictionError("unsupported_category", "Choisissez un code de type du CSV house_prices (signification inconnue).")
+    if not isinstance(payload["type_code"], str) or payload["type_code"] not in metadata["domain"]["categories"].get("type_code",[]):
+        raise PredictionError("unsupported_category", "Choisissez un type de bien pris en charge par le modèle sélectionné.")
     row = {}
     domain = metadata["domain"]
     for name in features:
@@ -46,7 +46,7 @@ def validate(payload, metadata):
             if bounds and not bounds["min"] <= value <= bounds["max"]:
                 raise PredictionError("outside_distribution", f"{name} hors de la plage observée.")
         row[name] = value
-    if not any(all(row[name] == location[name] for name in ("wilaya_id", "type_code"))
+    if not any(all(row[name] == location[name] for name in ("wilaya_id", "type_code", *(["commune_id"] if pd.notna(row.get("commune_id")) else [])))
                for location in domain["locations"]):
         raise PredictionError("outside_distribution", "Cette combinaison de commune et de type de bien est inconnue.")
     return pd.DataFrame([row], columns=features)

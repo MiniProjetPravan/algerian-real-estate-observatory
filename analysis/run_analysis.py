@@ -45,13 +45,13 @@ LABELS = {"sale_total": "Vente, prix total (DA)", "sale_per_m2": "Vente, DA/m²"
 
 def report(stats, tests, path):
     lines = ["# Analyse statistique — intégration des sources originales", "",
-             "Les 19 885 observations MySQL incluent les deux CSV originaux et les annonces Lkeria. Les populations sont séparées selon les unités et la base du prix. Le montant price_dzd du fichier house_prices constitue la cible exploratoire principale, de provenance et de transaction non vérifiées. Les codes de types restent des codes, et les wilayas sont des correspondances provisoires. Le fichier real_estate fournit des types, lieux et montants/surfaces bruts aux unités inconnues.", "",
+             f"Les {stats['total_records']:,} observations MySQL incluent les deux CSV originaux, les annonces Lkeria et annonces_final. Les populations sont séparées selon les unités et la base du prix. Le montant price_dzd du fichier house_prices constitue la cible exploratoire principale, de provenance et de transaction non vérifiées. Les codes de types restent des codes, et les wilayas sont des correspondances provisoires. Les montants originaux non rapprochés restent bruts ; les lignes rapprochées de annonces_final sont des ventes en DZD et m² selon confirmation du fournisseur.", "",
              "| Population | n prix | Moyenne | Médiane | Q1 | Q3 |", "|---|---:|---:|---:|---:|---:|"]
     for name, entry in stats["populations"].items():
         price = entry["price"]
         lines.append(f"| {name} | {price['n']} | " + " | ".join(money(price.get(k)) for k in ["mean","median","q1","q3"]) + " |")
     lines += ["", "supplied_ratio = montant DZD / surface m², base initiale inconnue. real_estate_raw = prix brut en unité inconnue. Aucune conversion non documentée.", "",
-              "## Hypothèses et résultats", "", "Les quatre hypothèses CSV constituent une famille Holm à 5 %. Les quatre tests exacts Lkeria constituent une famille secondaire distincte. Les p-valeurs asymptotiques et intervalles bootstrap sont conditionnels à l'indépendance des lignes, non démontrée. Les p-valeurs affichées 0 correspondent à un sous-flux numérique en double précision, pas à une probabilité exactement nulle. Les valeurs extrêmes ne sont pas retirées automatiquement.", "",
+              "## Hypothèses et résultats", "", "Les quatre hypothèses CSV constituent une famille Holm à 5 %. Les quatre tests complémentaires constituent une famille distincte, avec permutation exacte lorsque n ≤ 9 et approximation asymptotique autrement. Les p-valeurs asymptotiques et intervalles bootstrap sont conditionnels à l'indépendance des lignes, non démontrée. Les p-valeurs affichées 0 correspondent à un sous-flux numérique en double précision, pas à une probabilité exactement nulle. Les valeurs extrêmes ne sont pas retirées automatiquement.", "",
               "| Test | n | rho / epsilon² | p | p Holm | IC 95 % rho | Décision |", "|---|---:|---:|---:|---:|---|---|"]
     for row in tests:
         ci = row.get("confidence_interval_95")
@@ -71,7 +71,7 @@ def report(stats, tests, path):
     lines += ["", "## Visualisations", ""]
     for name in ["histogrammes","comparaisons","couverture","regressions","correlations"]:
         lines += [f"![{name}](../results/figures/{name}.png)", ""]
-    lines += ["## Limites", "", "Les relations internes au fichier fourni peuvent refléter un processus de génération inconnu. Elles ne démontrent pas des prix de vente réels ni des effets de marché. Les montants bruts du second CSV, notamment les valeurs extrêmes, ne sont comparés qu'entre observations de ce fichier. Les annonces Lkeria restent un complément contextualisé. La densité de population n'est pas disponible dans le référentiel. L'audit indépendant vérifie les calculs et les fichiers.", ""]
+    lines += ["## Limites", "", "Les relations internes au fichier fourni peuvent refléter un processus de génération inconnu. Elles ne démontrent pas des prix de vente réels ni des effets de marché. Les valeurs brutes non documentées restent séparées. Les ventes normalisées de différentes sources sont réunies, avec limites de provenance et représentativité. Les annonces Lkeria restent un complément contextualisé. La population 2008 des anciennes wilayas est disponible comme contexte historique ; la densité et les dates individuelles restent indisponibles. L'audit indépendant vérifie les calculs et les fichiers.", ""]
     path.write_text("\n".join(lines), encoding="utf-8")
 
 def main():

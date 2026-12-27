@@ -1,5 +1,7 @@
 # Phase 1 — Acquisition report
 
+Historical Phase 1 acquisition baseline. The current expanded inventory and capture audit are in [dataset expansion report](dataset_expansion.md).
+
 **Project** — Algerian real estate observatory  
 **Collection date** — 26 December 2026 (UTC)  
 **Problématique** — Quels sont les facteurs qui déterminent les prix de l'immobilier en Algérie, et comment varient-ils selon la localisation géographique, la superficie et les caractéristiques des biens immobiliers sur le marché immobilier algérien ?

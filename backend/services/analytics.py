@@ -26,7 +26,8 @@ CHARACTERISTICS = {"rooms": "rooms", "bathrooms": "bathrooms", "condition": "pro
                    "floor": "floor", "building_age_years": "building_age_years", "has_elevator": "has_elevator",
                    "has_parking": "has_parking", "has_garden_or_terrace": "has_garden_or_terrace", "has_legal_deed": "has_legal_deed",
                    "distance_to_center_km": "distance_to_center_km", "location_tier": "location_tier",
-                   "price_type": "price_type", "proximity_to_public_facilities": "proximity_to_public_facilities"}
+                   "price_type": "price_type", "proximity_to_public_facilities": "proximity_to_public_facilities",
+                   "population_2008": "population_2008", "schools": "schools", "stops": "stops", "commune_distance_km": "commune_distance_km"}
 COUNT_COLUMNS = {
     "observations": "COUNT(*)", "sales": "COUNT(CASE WHEN transaction_type='sale' THEN 1 END)",
     "rentals": "COUNT(CASE WHEN transaction_type='rental' THEN 1 END)", "unknown_transactions": "COUNT(CASE WHEN transaction_type='unknown' THEN 1 END)",
@@ -119,6 +120,7 @@ def surface_analysis(filters, limit, population=None):
         "real_estate_raw": ("p.source_code='real_estate'", "p.raw_area", "p.raw_price"),
         "sale_total": ("p.transaction_type='sale' AND p.price_basis='total_sale'", "p.surface_m2", "p.price_dzd"),
         "sale_per_m2": ("p.transaction_type='sale'", "p.surface_m2", "p.price_per_m2_dzd"),
+        "sale_advertised_rate": ("p.transaction_type='sale' AND p.price_basis='per_m2'", "p.surface_m2", "p.price_dzd"),
         "sale_land_rate": ("p.transaction_type='sale' AND p.type_code='land' AND p.price_basis='per_m2'", "p.surface_m2", "p.price_dzd"),
         "rent_monthly": ("p.transaction_type='rental' AND p.price_basis='per_month'", "p.surface_m2", "p.price_dzd"),
         "rent_per_m2_month": ("p.transaction_type='rental'", "p.surface_m2", "p.monthly_rent_per_m2_dzd"),
@@ -170,3 +172,15 @@ def map_locations(filters, level):
         else:
             locations.append({**reference, "counts": group["counts"], "prices": group["prices"]})
     return locations, unmapped
+
+
+def context():
+    with cursor() as db:
+        db.execute("SELECT * FROM wilaya_population ORDER BY wilaya_id")
+        population=list(db.fetchall())
+        db.execute("SELECT * FROM commune_context ORDER BY commune_id")
+        communes=list(db.fetchall())
+        db.execute("SELECT * FROM economic_indicators ORDER BY indicator,year")
+        economy=list(db.fetchall())
+    return {"population":population,"communes":communes,"economy":economy,
+            "scope":"Supplied CSV context; provenance unverified; population is historical 2008, not current."}

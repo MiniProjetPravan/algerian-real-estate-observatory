@@ -193,7 +193,7 @@ def test_statistics_match_audited_phase4(client):
     assert data["counts"]["sales"] == phase4["transactions"]["sale"]
     assert data["counts"]["rentals"] == phase4["transactions"]["rental"]
     assert data["counts"]["supplied_dzd_count"] == 10000 and data["counts"]["raw_source_count"] == 9863
-    matching = {("sale", "total_sale", "advertised_dzd"): "sale_total", ("sale", "per_m2", "advertised_dzd"): "sale_land_rate",
+    matching = {("sale", "total_sale", "advertised_dzd"): "sale_total", ("sale", "per_m2", "advertised_dzd"): "sale_advertised_rate",
                 ("rental", "per_month", "advertised_dzd"): "rent_monthly", ("sale", "per_m2", "sale_dzd_per_m2"): "sale_per_m2",
                 ("rental", "per_m2_month", "rent_dzd_per_m2_month"): "rent_per_m2_month",
                 ("unknown","unknown","supplied_dzd"): "supplied_unknown_basis", ("unknown","unknown","supplied_ratio"): "supplied_ratio",
@@ -249,7 +249,7 @@ def test_precomputed_and_dynamic_analysis(client):
     constrained = get(client, "/api/analysis/correlations", {"transaction_type": "sale", "population": "rent_monthly"})
     assert constrained["data"]["population_counts"]["rent_monthly"]["rows"] == 0
     assert constrained["data"]["correlations"]["rent_monthly"] == {"spearman": {}, "pair_counts": {}}
-    singleton = get(client, "/api/analysis/correlations", {"transaction_type": "sale", "property_type": "villa", "population": "sale_total"})
+    singleton = get(client, "/api/analysis/correlations", {"transaction_type":"sale","source":"lkeria","commune":"Ain Benian","property_type":"villa","population":"sale_total"})
     assert singleton["data"]["population_counts"]["sale_total"]["rows"] == 1
     assert singleton["data"]["correlations"]["sale_total"] == {"spearman": {}, "pair_counts": {}}
 
@@ -274,8 +274,8 @@ def test_dynamic_correlation_limit(flask_app, client, monkeypatch):
     monkeypatch.setitem(flask_app.config, "API_CORRELATION_LIMIT", 2)
     error(client, "/api/analysis/correlations", 400, "correlation_limit", {"source": "house_prices"})
     monkeypatch.setitem(flask_app.config, "API_CORRELATION_LIMIT", 3)
-    selected = get(client, "/api/analysis/correlations", {"source": "lkeria", "population": "sale_total"})
-    assert selected["data"]["population_counts"]["sale_total"]["rows"] == 3
+    selected = get(client, "/api/analysis/correlations", {"source":"lkeria","commune":"Ain Benian","population":"sale_total"})
+    assert selected["data"]["population_counts"]["sale_total"]["rows"] == 1
 
 
 def test_missing_snapshot(flask_app, client, monkeypatch, tmp_path):
@@ -310,3 +310,14 @@ def test_dashboard_search_and_csv_export(client):
     assert len(list(csv.DictReader(io.StringIO(full.data.decode("utf-8-sig"))))) == sql("SELECT COUNT(*) AS n FROM properties WHERE source_code='lkeria' AND transaction_type='sale'")[0]["n"]
     no_match = client.get("/api/properties/export.csv", query_string={"q":"' OR 1=1 --"})
     assert no_match.status_code == 200 and list(csv.DictReader(io.StringIO(no_match.data.decode("utf-8-sig")))) == []
+
+
+def test_expansion_context_and_lineage(client):
+    context=get(client,"/api/context")["data"]
+    assert len(context["population"])==48 and len(context["communes"])==115 and len(context["economy"])==48
+    linked=get(client,"/api/properties",{"source":"annonces_kaggle"})
+    assert linked["meta"]["pagination"]["total"]==6683
+    row=linked["data"][0]
+    assert row["transaction_type"]=="sale" and row["price_dzd"]>0
+    detail=get(client,row["detail_url"])["data"]
+    assert any(link["source_code"]=="annonces_kaggle" for link in detail["source_links"])

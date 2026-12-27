@@ -8,7 +8,7 @@ import {boxplot, countBar, heatmap, histogram, priceBar, scatter, typesDonut} fr
 import {bands, characteristicLabel, characteristics, dateLabel, element, externalLink, findMetric, finite,
   fmt, metricSpec, money, pLabel, setText, sources, typeLabel} from './utils.js';
 
-let filters = {}, active = 'vue-ensemble', mode = 'supplied', revision = 0;
+let filters = {}, active = 'vue-ensemble', mode = 'sale', revision = 0;
 const modeSelect = document.getElementById('analysis-mode');
 const geoLevel = document.getElementById('geo-level');
 const mapMetric = document.getElementById('map-metric');
@@ -184,18 +184,20 @@ async function hypotheses(current){
   const grid=document.getElementById('hypothesis-grid');grid.replaceChildren(...tests.map(test=>hypothesisCard(test,hyp.data.alpha,summary.data.figures)));
 }
 
-const sourceDescriptions={house_prices:'CSV fourni — montants DZD et surfaces renseignées, base de prix et type de transaction inconnus.',real_estate:'CSV fourni — provenance et unités de prix/surface non vérifiées.',lkeria:'Annonces immobilières publiques collectées avec pagination et limitation des requêtes.',open_admin_data:'Référentiel des unités administratives et coordonnées géographiques.'};
+const sourceDescriptions={annonces_kaggle:'CSV fourni, ventes DZD/m² rapprochées avec les lignes d’origine.',annonces_lkeria:'CSV fourni, annonces rapprochées par identifiant Lkeria.',annonces_darrna:'CSV fourni, ventes DZD/m² avec attribution Darrna.',house_prices:'CSV fourni — montants DZD et surfaces renseignées, base de prix et type de transaction inconnus.',real_estate:'CSV fourni — unités confirmées pour les ventes rapprochées à annonces_final, autres unités inconnues.',lkeria:'Annonces immobilières publiques collectées avec pagination et limitation des requêtes.',open_admin_data:'Référentiel des unités administratives et coordonnées géographiques.'};
 async function methodology(current){
-  const [sourceData,statistics]=await Promise.all([getJSON('/api/sources',{}, {ttl:60000}),getJSON('/api/statistics')]);
+  const [sourceData,statistics,context]=await Promise.all([getJSON('/api/sources',{}, {ttl:60000}),getJSON('/api/statistics'),getJSON('/api/context')]);
   if(!current())return;
   const container=document.getElementById('source-cards');container.replaceChildren();
   for(const source of sourceData.data){
     const card=element('article','source-card');card.append(element('h3','',sources[source.source_code]||source.source_code),element('p','',sourceDescriptions[source.source_code]||source.label));
-    card.append(element('strong','source-count',source.properties?fmt(source.properties):fmt(source.wilayas+source.communes)),element('p','',source.properties?'Observations immobilières stockées':`${fmt(source.wilayas)} wilayas · ${fmt(source.communes)} communes`));
+    card.append(element('strong','source-count',source.properties?fmt(source.properties):source.linked_properties?fmt(source.linked_properties):fmt(source.wilayas+source.communes)),element('p','',source.properties?'Observations immobilières stockées':source.linked_properties?'Observations rapprochées (sans double comptage)':`${fmt(source.wilayas)} wilayas · ${fmt(source.communes)} communes`));
+    if(source.linked_properties && source.properties)card.append(element('p','',fmt(source.linked_properties)+' observations rapprochées et reliées'));
     const from=source.property_collection_from||source.wilaya_collection_from||source.commune_collection_from,to=source.property_collection_to||source.wilaya_collection_to||source.commune_collection_to;
     card.append(element('p','',from?`Collecte : ${dateLabel(from)} — ${dateLabel(to)}`:'Date de collecte originale non renseignée.'));
     const link=externalLink(source.homepage,'Consulter la source');if(link)card.append(link);container.append(card);
   }
+  qualityList('context-counts',[['Wilayas · population 2008',context.data.population.length],['Communes · contexte fourni',context.data.communes.length],['Indicateurs nationaux annuels',context.data.economy.length]]);
   const counts=statistics.data.counts;
   qualityList('method-counts',[['Observations intégrées',counts.observations],['Transactions inconnues',counts.unknown_transactions],['Surfaces vérifiées',counts.known_surfaces],['Codes géographiques provisoires',counts.candidate_geography],['Sans commune appariée',counts.without_commune]]);
 }
@@ -228,14 +230,14 @@ async function refresh(){
 function filterError(err){const node=document.getElementById('filter-error');node.dataset.catalog='true';setText('filter-error-message',err.message);document.getElementById('retry-filters').hidden=false;node.hidden=false;}
 const filterController=initFilters(newFilters=>{
   filters=newFilters;table.resetPage();
-  const forced=filters.source==='house_prices'?'supplied':filters.source==='real_estate'?'raw':['sale','rental'].includes(filters.transaction_type)?filters.transaction_type:null;
+  const forced=['sale','rental'].includes(filters.transaction_type)?filters.transaction_type:filters.source==='house_prices'?'supplied':filters.source==='real_estate'?'raw':filters.source?.startsWith('annonces_')?'sale':null;
   if(forced){mode=forced;modeSelect.value=mode;modeSelect.disabled=true;}
-  else {modeSelect.disabled=false;if(filters.source==='lkeria'&&['supplied','raw'].includes(mode)){mode='sale';modeSelect.value=mode;} if(!Object.keys(filters).length){mode='supplied';modeSelect.value=mode;}else if(mode==='supplied'&&(filters.commune||(filters.property_type&&!filters.property_type.startsWith('house_code_')&&filters.property_type!=='unknown'))){mode='raw';modeSelect.value=mode;}}
+  else {modeSelect.disabled=false;if(filters.source==='lkeria'&&['supplied','raw'].includes(mode)){mode='sale';modeSelect.value=mode;} if(!Object.keys(filters).length){mode='sale';modeSelect.value=mode;}else if(mode==='supplied'&&(filters.commune||(filters.property_type&&!filters.property_type.startsWith('house_code_')&&filters.property_type!=='unknown'))){mode='raw';modeSelect.value=mode;}}
   if(!['hypotheses','sources','estimation'].includes(active))refresh();
 },filterError);
 const map=initMap((wid,cid)=>filterController.setLocation(wid,cid));
 const table=initTable(()=>{if(active==='explorateur')refresh();},()=>filters);
-const prediction=initPrediction();
+const prediction=initPrediction(()=>{if(active==='estimation')refresh();});
 const navigation=initNavigation(name=>{active=name;refresh();});
 modeSelect.addEventListener('change',()=>{mode=modeSelect.value;refresh();});
 for(const input of [geoLevel,mapMetric,surfaceKind,otherCharacteristic])input.addEventListener('change',refresh);

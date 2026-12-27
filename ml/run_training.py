@@ -19,15 +19,23 @@ LIMITATIONS = [
 ]
 
 
-def run(raw, results=ROOT / "results", models=ROOT / "models"):
-    eligible, audit = prepare(raw)
+def run(raw, results=ROOT / "results", models=ROOT / "models", scope="original"):
+    eligible, audit = prepare(raw, scope)
+    suffix = "_sale" if scope=="sale" else ""
+    limitations = LIMITATIONS.copy() if scope=="original" else [
+        "Prix total demandé des ventes résidentielles, unités confirmées par le fournisseur du CSV et annonces Lkeria.",
+        "Origine et représentativité du CSV non établies, fort déséquilibre géographique. Les montants sont indicatifs.",
+        "Les enregistrements rapprochés sont groupés par localisation, type et surface avant le partitionnement.",
+        "Les informations facultatives manquantes sont imputées dans la chaîne; aucune variable issue du prix n'est utilisée.",
+        "Aucune expertise officielle ni causalité ne peut être déduite.",
+    ]
     digest = hashlib.sha256(eligible.to_csv(index=False).encode("utf-8")).hexdigest()
     metadata = {"status": "insufficient_data", "training_id": digest, "training_date": None,
                 "evaluated_at": timestamp(), "sklearn_version": sklearn.__version__, "seed": SEED,
                 "target": TARGET, "audit": audit, "training_rows": 0, "testing_rows": 0,
                 "features": select_features(eligible) if len(eligible) else BASE,
                 "selected_model": None, "models": {name: None for name in MODELS},
-                "subgroups": {}, "limitations": LIMITATIONS.copy()}
+                "subgroups": {}, "scope":scope, "limitations": limitations}
     metadata["domain"] = domain(eligible, metadata["features"])
     partitions = split(eligible)
     importance = {"status": "insufficient_data", "method": None, "features": []}
@@ -45,21 +53,23 @@ def run(raw, results=ROOT / "results", models=ROOT / "models"):
                         domain=domain(training, features))
         importance = {"status": "ready", "method": "permutation_mae_on_test", "features": values}
         models.mkdir(parents=True, exist_ok=True)
-        temporary = models / "price_model.joblib.tmp"
+        temporary = models / f"price_model{suffix}.joblib.tmp"
         joblib.dump({"training_id": digest, "model": estimators[selected]}, temporary, compress=3)
-        temporary.replace(models / "price_model.joblib")
-        figures(results / "figures", scores, values, actual, predicted)
+        temporary.replace(models / f"price_model{suffix}.joblib")
+        figures(results / "figures", scores, values, actual, predicted, suffix=suffix)
         logging.info("Selected %s using training-only CV; test size %d", selected, len(testing))
-    eligibility_figure(results / "figures", audit)
-    write_json(results / "ml_metrics.json", metadata)
-    write_json(results / "feature_importance.json", importance)
+    eligibility_figure(results / "figures", audit, suffix=suffix)
+    write_json(results / f"ml_metrics{suffix}.json", metadata)
+    write_json(results / f"feature_importance{suffix}.json", importance)
     return metadata
 
 
 def main():
     configure_logging("ml")
-    result = run(retrieve())
-    logging.info("Phase 7 status: %s", result["status"])
+    raw = retrieve()
+    for scope in ("original","sale"):
+        result=run(raw,scope=scope)
+        logging.info("%s model status: %s",scope,result["status"])
 
 
 if __name__ == "__main__":

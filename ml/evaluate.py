@@ -40,11 +40,11 @@ def evaluate(training, testing, features, models, scores, selected):
     return scores, groups, importance, actual, predicted
 
 
-def figures(folder, scores, importance, actual, predicted):
+def figures(folder, scores, importance, actual, predicted, suffix=""):
     folder.mkdir(parents=True, exist_ok=True)
     def save(fig, name):
         fig.tight_layout()
-        fig.savefig(folder / name, dpi=130)
+        fig.savefig(folder / name.replace(".png",suffix+".png"), dpi=130)
         plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(6, 4))
@@ -69,9 +69,9 @@ def figures(folder, scores, importance, actual, predicted):
     save(fig, "ml_importance.png")
 
 
-def eligibility_figure(folder, audit):
+def eligibility_figure(folder, audit, suffix=""):
     folder.mkdir(parents=True, exist_ok=True)
-    labels = ["MySQL", "CSV house_prices admissible", "Ventes résidentielles séparées"]
+    labels = ["MySQL", "Éligibles à la cible", "Ventes résidentielles base connue"]
     counts = [audit["mysql_rows"], audit["eligible_rows"], audit["separate_verified_sale_candidates"]]
     fig, ax = plt.subplots(figsize=(7, 3.6))
     bars = ax.barh(labels, counts, color=["#8ea5a3", "#14877e", "#8ea5a3"])
@@ -81,5 +81,5 @@ def eligibility_figure(folder, audit):
     ax.invert_yaxis()
     ax.set(xlabel="Nombre de lignes (échelle logarithmique)", title="Éligibilité pour la prédiction du CSV")
     fig.tight_layout()
-    fig.savefig(folder / "ml_eligibility.png", dpi=130)
+    fig.savefig(folder / f"ml_eligibility{suffix}.png", dpi=130)
     plt.close(fig)

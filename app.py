@@ -24,7 +24,7 @@ def create_app(config=None):
     configure_logging("backend")
     app = Flask(__name__, template_folder=str(ROOT / "templates"), static_folder=str(ROOT / "static"))
     app.config.update(API_MAX_LIMIT=positive_setting("API_MAX_LIMIT", 100, 100),
-                      API_CORRELATION_LIMIT=positive_setting("API_CORRELATION_LIMIT", 20000, 50000),
+                      API_CORRELATION_LIMIT=positive_setting("API_CORRELATION_LIMIT", 40000, 50000),
                       RESULTS_DIR=ROOT / "results", MODELS_DIR=ROOT / "models")
     if config:
         app.config.update(config)

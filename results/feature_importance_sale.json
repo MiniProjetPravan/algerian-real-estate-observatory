@@ -1,0 +1,26 @@
+{
+  "status": "ready",
+  "method": "permutation_mae_on_test",
+  "features": [
+    {
+      "feature": "wilaya_id",
+      "mean_mae_increase": 794206.7929411739,
+      "std": 168998.64450364868
+    },
+    {
+      "feature": "type_code",
+      "mean_mae_increase": 3003585.898527979,
+      "std": 190811.0801400349
+    },
+    {
+      "feature": "surface_m2",
+      "mean_mae_increase": 28712801.602761216,
+      "std": 871313.5717163768
+    },
+    {
+      "feature": "commune_id",
+      "mean_mae_increase": 8151145.693042521,
+      "std": 432284.96299215435
+    }
+  ]
+}

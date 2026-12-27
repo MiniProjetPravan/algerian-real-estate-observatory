@@ -20,7 +20,7 @@ DETAIL_COLUMNS = LIST_COLUMNS + """, p.raw_currency,
     p.proximity_to_public_facilities, p.last_updated_date, p.bathrooms, p.floor, p.building_age_years,
     p.condition_score, p.location_tier, p.has_elevator, p.has_parking, p.has_garden_or_terrace,
     p.has_legal_deed, p.distance_to_center_km, p.inconsistent_land_rooms, p.invalid_characteristics,
-    p.area_outlier, p.cross_source_duplicate_candidate"""
+    p.area_outlier, p.cross_source_duplicate_candidate, p.population_2008, p.commune_distance_km, p.schools, p.stops"""
 BOOLEAN_FIELDS = ("price_placeholder", "extreme_price_screen", "price_outlier", "has_elevator", "has_parking",
                   "has_garden_or_terrace", "has_legal_deed", "inconsistent_land_rooms", "invalid_characteristics",
                   "area_outlier", "cross_source_duplicate_candidate")
@@ -90,7 +90,11 @@ def export_csv(filters, sort, order):
 def detail(record_id):
     with cursor() as db:
         db.execute(f"SELECT {DETAIL_COLUMNS} FROM property_details p WHERE p.record_id=%s", (record_id,))
-        return property_row(db.fetchone())
+        row=property_row(db.fetchone())
+        if row is not None:
+            db.execute("SELECT source_code,relation FROM property_source_links WHERE record_id=%s ORDER BY source_code",(record_id,))
+            row["source_links"]=list(db.fetchall())
+        return row
 
 
 def wilayas():
@@ -129,7 +133,7 @@ def property_types():
 def sources():
     with cursor() as db:
         db.execute("""SELECT s.source_code, s.label, s.homepage, COALESCE(p.observations,0) AS properties,
-                       COALESCE(w.observations,0) AS wilayas, COALESCE(c.observations,0) AS communes,
+                       COALESCE(w.observations,0) AS wilayas, COALESCE(c.observations,0) AS communes, COALESCE(l.observations,0) AS linked_properties,
                        p.first_collection AS property_collection_from, p.last_collection AS property_collection_to,
                        w.first_collection AS wilaya_collection_from, w.last_collection AS wilaya_collection_to,
                        c.first_collection AS commune_collection_from, c.last_collection AS commune_collection_to
@@ -140,5 +144,6 @@ def sources():
                            MAX(collection_date) AS last_collection FROM wilayas GROUP BY source_code) w USING(source_code)
                 LEFT JOIN (SELECT source_code, COUNT(*) AS observations, MIN(collection_date) AS first_collection,
                            MAX(collection_date) AS last_collection FROM communes GROUP BY source_code) c USING(source_code)
+                LEFT JOIN (SELECT source_code,COUNT(*) AS observations FROM property_source_links GROUP BY source_code) l USING(source_code)
                 ORDER BY s.source_code""")
         return list(db.fetchall())

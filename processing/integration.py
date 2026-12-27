@@ -29,8 +29,14 @@ def enrich(frame, wilayas, communes):
         else:
             name = normalize(row.wilaya_raw)
             candidates = by_name.get(name, [])
+            code_fallback = False
             if len(candidates) == 1:
                 wid = candidates[0]
+            elif pd.notna(row.wilaya_code_raw):
+                candidates = by_code.get(row.wilaya_code_raw, [])
+                if len(candidates) == 1:
+                    wid = candidates[0]
+                    code_fallback = True
             key = normalize(row.commune_raw)
             if wid == "DZ016":
                 key = aliases.get(key, key)
@@ -40,7 +46,7 @@ def enrich(frame, wilayas, communes):
             if len(candidates) == 1 and (wid or not name):
                 commune = candidates.iloc[0]
                 wid = commune.wilaya_id
-                status = "commune_with_wilaya" if name else "unique_commune_name"
+                status = "candidate_code" if code_fallback else "commune_with_wilaya" if name else "unique_commune_name"
             elif wid:
                 status = "wilaya_only_commune_unmatched"
             elif len(candidates) > 1:

@@ -1,25 +1,25 @@
 {
   "status": "ready",
   "training_id": "f60e211054292d140de5047702ab6e18aa2741328876a215aae79237edf07cec",
-  "training_date": "2026-12-26T20:00:59+00:00",
-  "evaluated_at": "2026-12-26T20:00:20+00:00",
+  "training_date": "2026-12-27T09:46:49+00:00",
+  "evaluated_at": "2026-12-27T09:46:07+00:00",
   "sklearn_version": "1.9.0",
   "seed": 42,
   "target": "price_dzd",
   "audit": {
-    "mysql_rows": 19885,
+    "mysql_rows": 20393,
     "transactions": {
-      "unknown": 19863,
-      "sale": 15,
+      "unknown": 13180,
+      "sale": 7206,
       "rental": 7
     },
     "eligible_by_source": {
       "house_prices": 10000
     },
-    "separate_verified_sale_candidates": 2,
+    "separate_verified_sale_candidates": 5437,
     "target_scope": "house_prices: price_dzd, transaction and basis unverified",
     "excluded_sequentially": {
-      "source_cible_incompatible": 9885,
+      "source_cible_incompatible": 10393,
       "type_code_inconnu": 0,
       "prix_ou_surface_invalide": 0,
       "wilaya_absente": 0,
@@ -76,7 +76,7 @@
   "models": {
     "Dummy Regressor": {
       "cv_mae": 14045131.192933083,
-      "training_seconds": 0.2224073999095708,
+      "training_seconds": 0.18478110013529658,
       "parameters": {},
       "test": {
         "mae": 14147851.074462768,
@@ -87,7 +87,7 @@
     },
     "Linear Regression": {
       "cv_mae": 2531551.7103798306,
-      "training_seconds": 0.5285581001080573,
+      "training_seconds": 0.4660094999708235,
       "parameters": {
         "func": "log1p",
         "inverse_func": "expm1"
@@ -101,7 +101,7 @@
     },
     "Random Forest Regressor": {
       "cv_mae": 2950061.5825035125,
-      "training_seconds": 22.295004999963567,
+      "training_seconds": 21.890288500115275,
       "parameters": {
         "func": "log1p",
         "inverse_func": "expm1",
@@ -117,7 +117,7 @@
     },
     "Gradient Boosting Regressor": {
       "cv_mae": 2102054.63755555,
-      "training_seconds": 14.191023200051859,
+      "training_seconds": 16.084810599917546,
       "parameters": {
         "func": "log1p",
         "inverse_func": "expm1",
@@ -370,6 +370,7 @@
       }
     ]
   },
+  "scope": "original",
   "limitations": [
     "Montant price_dzd du CSV fourni : nature du prix, provenance et transaction non vérifiées. Aucune valeur d’expertise officielle.",
     "Le modèle reproduit les relations internes du fichier, potentiellement synthétique ; sa validité sur le marché réel reste inconnue.",

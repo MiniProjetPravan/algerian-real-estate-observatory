@@ -1,5 +1,5 @@
 import { getJSON } from './api.js';
-import { element, sources } from './utils.js';
+import { element, sources, typeLabel } from './utils.js';
 
 const fieldLabels = {wilaya:'Wilaya', commune:'Commune', property_type:'Type', transaction_type:'Transaction', min_price:'Prix min.', max_price:'Prix max.', min_surface:'Surface min.', max_surface:'Surface max.', rooms:'Pièces', condition:'État', publication_from:'Publication depuis', publication_to:'Publication jusqu’au', price_basis:'Base du prix', source:'Source', geo_match_status:'Géographie'};
 
@@ -45,8 +45,8 @@ export function initFilters(onChange, onError) {
         getJSON('/api/wilayas', {}, {ttl: 3600000}), getJSON('/api/property-types', {}, {ttl: 3600000}), getJSON('/api/sources', {}, {ttl: 3600000})
       ]);
       options(wilaya, wilayas.data.map(row => [row.wilaya_id, `${String(row.code_candidate).padStart(2,'0')} · ${row.name_en}`]), 'Toutes les wilayas');
-      options(form.elements.property_type, [...types.data.map(row => [row.type_code, row.label_fr]), ['unknown','Non renseigné']], 'Tous les types');
-      options(form.elements.source, dataSources.data.filter(row => row.properties > 0).map(row => [row.source_code, sources[row.source_code] || row.source_code]), 'Toutes les sources');
+      options(form.elements.property_type, [...types.data.map(row => [row.type_code, typeLabel(row.type_code)]), ['unknown','Non renseigné']], 'Tous les types');
+      options(form.elements.source, dataSources.data.filter(row => row.properties > 0 || row.linked_properties > 0).map(row => [row.source_code, sources[row.source_code] || row.source_code]), 'Toutes les sources');
       if (wilaya.value && !await loadCommunes(commune.value)) return false;
       delete error.dataset.catalog; error.hidden = true; retryFilters.hidden = true;
       return true;

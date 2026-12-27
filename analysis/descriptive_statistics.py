@@ -18,15 +18,15 @@ def retrieve():
 
 
 def populations(frame):
-    live = frame[frame.source_code.eq("lkeria")]
-    sales = live[live.transaction_type.eq("sale")]
-    rentals = live[live.transaction_type.eq("rental")]
+    sales = frame[frame.transaction_type.eq("sale")]
+    rentals = frame[frame.transaction_type.eq("rental")]
     return {
         "supplied_unknown_basis": (frame[frame.source_code.eq("house_prices")], "price_dzd"),
         "supplied_ratio": (frame[frame.source_code.eq("house_prices")], "supplied_ratio"),
         "real_estate_raw": (frame[frame.source_code.eq("real_estate")], "raw_price"),
         "sale_total": (sales[sales.price_basis.eq("total_sale")], "price_dzd"),
         "sale_per_m2": (sales, "price_per_m2_dzd"),
+        "sale_advertised_rate": (sales[sales.price_basis.eq("per_m2")], "price_dzd"),
         "sale_land_rate": (sales[sales.type_code.eq("land") & sales.price_basis.eq("per_m2")], "price_dzd"),
         "rent_monthly": (rentals[rentals.price_basis.eq("per_month")], "price_dzd"),
         "rent_per_m2_month": (rentals, "monthly_rent_per_m2_dzd"),

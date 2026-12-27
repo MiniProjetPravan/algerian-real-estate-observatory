@@ -13,7 +13,8 @@ TYPE_LABELS = {"apartment": "Appartement", "villa": "Villa", "land": "Terrain", 
                "unfinished_building": "Carcasse", "building": "Immeuble", "duplex": "Duplex", "studio": "Studio",
                "warehouse": "Hangar", "bungalow": "Bungalow", "factory": "Usine", "villa_floor": "Niveau de villa",
                "office": "Bureau", "house": "Maison",
-               **{f"house_code_{i}": f"Code logement {i} (CSV)" for i in range(3)}}
+               "house_code_0": "Appartement (estimé, 0)", "house_code_1": "Duplex (estimé, 1)",
+               "house_code_2": "Villa (estimé, 2)"}
 TYPE_ALIASES = {**TYPES, **{normalize(label): code for code, label in TYPE_LABELS.items()}}
 FILTER_NAMES = {"wilaya", "commune", "property_type", "transaction_type", "price_basis", "source", "geo_match_status", "q",
                 "min_price", "max_price", "min_surface", "max_surface", "rooms", "condition", "publication_from", "publication_to"}
@@ -156,6 +157,9 @@ def where(filters):
             # Match both the provider ID and documented names, including Arabic names.
             conditions.append(f"p.{id_column} IN (SELECT g.{id_column} FROM {table} g WHERE g.{id_column}=%s OR g.name_en=%s OR g.name_local=%s)")
             params.extend([value, value, value])
+        elif key == "source":
+            conditions.append("(p.source_code=%s OR EXISTS (SELECT 1 FROM property_source_links pl WHERE pl.record_id=p.record_id AND pl.source_code=%s))")
+            params.extend([value,value])
         elif key in simple:
             column = simple[key]
             if value == "unknown" and key in {"property_type", "condition", "price_basis"}:

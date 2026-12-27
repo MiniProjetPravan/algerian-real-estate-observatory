@@ -10,7 +10,9 @@ def deduplicate(frame):
     kept = []
     for source, group in frame.groupby("source", sort=False):
         if source == "lkeria":
-            group = group.sort_values("collection_date", ascending=False, na_position="last", kind="stable")
+            legacy = group.source_file.str.contains("lkeria_20261226T133", regex=False)
+            group = pd.concat([group[legacy].sort_values("collection_date",ascending=False,na_position="last",kind="stable"),
+                               group[~legacy].sort_values(["source_file","collection_date"],ascending=True,na_position="last",kind="stable")])
             identity = group.listing_id.fillna(group.source_url).fillna(group.record_id)
             duplicate = identity.duplicated()
             reason = "repeated_listing_identity"
@@ -59,5 +61,5 @@ def flag_outliers(frame):
                 continue
             spread = 1.5 * (q3 - q1)
             frame.loc[values.index, flag] = (logs.lt(q1 - spread) | logs.gt(q3 + spread)).astype("boolean")
-    frame["extreme_price_screen"] = frame.raw_price.gt(1_000_000_000) & ~frame.price_placeholder
+    frame["extreme_price_screen"] = (frame.raw_price.gt(1_000_000_000) & ~frame.price_placeholder).fillna(False)
     return frame

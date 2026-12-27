@@ -1,0 +1,1953 @@
+{
+  "status": "ready",
+  "training_id": "4c190b710dc00a94d61c79df1c5efa330db820d052340fccef43ee735a8a5f3a",
+  "training_date": "2026-12-27T09:47:16+00:00",
+  "evaluated_at": "2026-12-27T09:46:50+00:00",
+  "sklearn_version": "1.9.0",
+  "seed": 42,
+  "target": "price_dzd",
+  "audit": {
+    "mysql_rows": 20393,
+    "transactions": {
+      "unknown": 13180,
+      "sale": 7206,
+      "rental": 7
+    },
+    "eligible_by_source": {
+      "real_estate": 5101,
+      "lkeria": 177,
+      "annonces_darrna": 125
+    },
+    "separate_verified_sale_candidates": 5437,
+    "target_scope": "residential total listed sale price DZD (user-confirmed export and Lkeria)",
+    "excluded_sequentially": {
+      "transaction_ou_base_incompatible": 13243,
+      "type_non_residentiel": 1650,
+      "prix_ou_surface_invalide": 63,
+      "wilaya_absente": 30,
+      "caracteristiques_invalides": 0,
+      "doublon_inter_source_signale": 4,
+      "identifiant_repeté": 0
+    },
+    "eligible_rows": 5403,
+    "independent_groups": 1503,
+    "missing_features": {
+      "wilaya_id": 0,
+      "type_code": 0,
+      "surface_m2": 0,
+      "commune_id": 824,
+      "location_tier": 5403,
+      "condition_score": 5403,
+      "has_legal_deed": 5403,
+      "rooms": 5153,
+      "property_condition": 5403,
+      "floor": 5403,
+      "bathrooms": 5403,
+      "building_age_years": 5403,
+      "has_elevator": 5403,
+      "has_parking": 5403,
+      "has_garden_or_terrace": 5403,
+      "distance_to_center_km": 5403
+    },
+    "price_min": 125000.0,
+    "price_max": 900000000.0,
+    "price_skew": 3.546858765852028,
+    "extreme_flags_retained": 0,
+    "minimum_rows": 50,
+    "minimum_groups": 25
+  },
+  "training_rows": 4542,
+  "testing_rows": 861,
+  "features": [
+    "wilaya_id",
+    "type_code",
+    "surface_m2",
+    "commune_id"
+  ],
+  "selected_model": "Gradient Boosting Regressor",
+  "models": {
+    "Dummy Regressor": {
+      "cv_mae": 41262164.15288282,
+      "training_seconds": 0.14495590003207326,
+      "parameters": {},
+      "test": {
+        "mae": 45192989.89779326,
+        "rmse": 79198942.8538205,
+        "r2": -0.22563893533469392,
+        "median_absolute_error": 20000000.0
+      }
+    },
+    "Linear Regression": {
+      "cv_mae": 24320342.942038212,
+      "training_seconds": 0.8510770001448691,
+      "parameters": {
+        "func": null,
+        "inverse_func": null
+      },
+      "test": {
+        "mae": 24976751.169076174,
+        "rmse": 41338014.745780446,
+        "r2": 0.6660949316697626,
+        "median_absolute_error": 14666008.846357629
+      }
+    },
+    "Random Forest Regressor": {
+      "cv_mae": 20567215.129996616,
+      "training_seconds": 10.62182500003837,
+      "parameters": {
+        "func": "log1p",
+        "inverse_func": "expm1",
+        "regressor__model__max_depth": null,
+        "regressor__model__min_samples_leaf": 3
+      },
+      "test": {
+        "mae": 21437579.04608236,
+        "rmse": 37102918.45695918,
+        "r2": 0.7310076535679811,
+        "median_absolute_error": 10861634.933316708
+      }
+    },
+    "Gradient Boosting Regressor": {
+      "cv_mae": 18925215.67488656,
+      "training_seconds": 13.69667680002749,
+      "parameters": {
+        "func": "log1p",
+        "inverse_func": "expm1",
+        "regressor__model__learning_rate": 0.1,
+        "regressor__model__max_depth": 3
+      },
+      "test": {
+        "mae": 19925777.508536935,
+        "rmse": 35762265.125549,
+        "r2": 0.7500956495409686,
+        "median_absolute_error": 9424289.60756819
+      }
+    }
+  },
+  "subgroups": {
+    "wilaya_id": [
+      {
+        "group": "DZ006",
+        "n": 16,
+        "metrics": {
+          "mae": 16459333.765779164,
+          "rmse": 23930310.923425168,
+          "r2": -1.6640694676963075,
+          "median_absolute_error": 6500000.0
+        }
+      },
+      {
+        "group": "DZ013",
+        "n": 2,
+        "metrics": null
+      },
+      {
+        "group": "DZ015",
+        "n": 3,
+        "metrics": null
+      },
+      {
+        "group": "DZ016",
+        "n": 822,
+        "metrics": {
+          "mae": 20372648.329782546,
+          "rmse": 36409004.831301935,
+          "r2": 0.747852319314828,
+          "median_absolute_error": 9870354.754489407
+        }
+      },
+      {
+        "group": "DZ018",
+        "n": 1,
+        "metrics": null
+      },
+      {
+        "group": "DZ021",
+        "n": 2,
+        "metrics": null
+      },
+      {
+        "group": "DZ025",
+        "n": 3,
+        "metrics": null
+      },
+      {
+        "group": "DZ027",
+        "n": 2,
+        "metrics": null
+      },
+      {
+        "group": "DZ031",
+        "n": 5,
+        "metrics": null
+      },
+      {
+        "group": "DZ034",
+        "n": 1,
+        "metrics": null
+      },
+      {
+        "group": "DZ042",
+        "n": 4,
+        "metrics": null
+      }
+    ],
+    "type_code": [
+      {
+        "group": "apartment",
+        "n": 336,
+        "metrics": {
+          "mae": 6691412.612664905,
+          "rmse": 10121215.750328528,
+          "r2": 0.6343985816830222,
+          "median_absolute_error": 4280899.030340013
+        }
+      },
+      {
+        "group": "duplex",
+        "n": 67,
+        "metrics": {
+          "mae": 11461435.5209051,
+          "rmse": 15719763.080038432,
+          "r2": 0.467624707887904,
+          "median_absolute_error": 8026254.38691368
+        }
+      },
+      {
+        "group": "studio",
+        "n": 20,
+        "metrics": {
+          "mae": 2598721.626428242,
+          "rmse": 3387658.608060092,
+          "r2": 0.25332959150522427,
+          "median_absolute_error": 1792561.9377183458
+        }
+      },
+      {
+        "group": "villa",
+        "n": 438,
+        "metrics": {
+          "mae": 32164130.55836914,
+          "rmse": 48960927.86679919,
+          "r2": 0.6605547432577082,
+          "median_absolute_error": 21656132.098133627
+        }
+      }
+    ],
+    "price_range": [
+      {
+        "group": "(-inf, 14525000.0]",
+        "n": 156,
+        "metrics": {
+          "mae": 7563348.253970272,
+          "rmse": 15116535.217451997,
+          "r2": -30.06039210850759,
+          "median_absolute_error": 2565898.6771269348
+        }
+      },
+      {
+        "group": "(14525000.0, 30000000.0]",
+        "n": 225,
+        "metrics": {
+          "mae": 9763031.519359542,
+          "rmse": 15391751.711974205,
+          "r2": -9.741678546148757,
+          "median_absolute_error": 5534532.303787738
+        }
+      },
+      {
+        "group": "(30000000.0, 73000000.0]",
+        "n": 233,
+        "metrics": {
+          "mae": 14833446.578174174,
+          "rmse": 19418656.663555272,
+          "r2": -1.563806780090717,
+          "median_absolute_error": 11249898.525743395
+        }
+      },
+      {
+        "group": "(73000000.0, inf]",
+        "n": 247,
+        "metrics": {
+          "mae": 41794886.488503866,
+          "rmse": 61174569.9695561,
+          "r2": 0.4235088780913294,
+          "median_absolute_error": 29704626.55990824
+        }
+      }
+    ]
+  },
+  "scope": "sale",
+  "limitations": [
+    "Prix total demandé des ventes résidentielles, unités confirmées par le fournisseur du CSV et annonces Lkeria.",
+    "Origine et représentativité du CSV non établies, fort déséquilibre géographique. Les montants sont indicatifs.",
+    "Les enregistrements rapprochés sont groupés par localisation, type et surface avant le partitionnement.",
+    "Les informations facultatives manquantes sont imputées dans la chaîne; aucune variable issue du prix n'est utilisée.",
+    "Aucune expertise officielle ni causalité ne peut être déduite."
+  ],
+  "domain": {
+    "locations": [
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_cheraga_ain-benian",
+        "commune_name": "Ain Benian",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_cheraga_dely-ibrahim",
+        "commune_name": "Dely Ibrahim",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ006",
+        "wilaya_name": "Béjaïa",
+        "commune_id": "DZ006_bejaia_bejaia",
+        "commune_name": "Bejaia",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ006",
+        "wilaya_name": "Béjaïa",
+        "commune_id": "DZ006_el-kseur_toudja",
+        "commune_name": "Toudja",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ029",
+        "wilaya_name": "Mascara",
+        "commune_id": "DZ029_bouhanifia_bouhanifia",
+        "commune_name": "Bouhanifia",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ006",
+        "wilaya_name": "Béjaïa",
+        "commune_id": "DZ006_el-kseur_el-kseur",
+        "commune_name": "El Kseur",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ006",
+        "wilaya_name": "Béjaïa",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_cheraga_ouled-fayet",
+        "commune_name": "Ouled Fayet",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ006",
+        "wilaya_name": "Béjaïa",
+        "commune_id": "DZ006_bejaia_oued-ghir",
+        "commune_name": "Oued Ghir",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_cheraga_cheraga",
+        "commune_name": "Cheraga",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_sidi-mhamed_el-mouradia",
+        "commune_name": "El Mouradia",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ035",
+        "wilaya_name": "Boumerdès",
+        "commune_id": "DZ035_boudouaou_ouled-hedadj",
+        "commune_name": "Ouled Hedadj",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ021",
+        "wilaya_name": "Skikda",
+        "commune_id": "DZ021_skikda_filfila",
+        "commune_name": "Filfila",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ021",
+        "wilaya_name": "Skikda",
+        "commune_id": "DZ021_ramdane-djamel_ramdane-djamel",
+        "commune_name": "Ramdane Djamel",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ021",
+        "wilaya_name": "Skikda",
+        "commune_id": "DZ021_azzaba_azzaba",
+        "commune_name": "Azzaba",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ021",
+        "wilaya_name": "Skikda",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ021",
+        "wilaya_name": "Skikda",
+        "commune_id": "DZ021_ramdane-djamel_ramdane-djamel",
+        "commune_name": "Ramdane Djamel",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ006",
+        "wilaya_name": "Béjaïa",
+        "commune_id": "DZ006_akbou_akbou",
+        "commune_name": "Akbou",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_cheraga_cheraga",
+        "commune_name": "Cheraga",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ006",
+        "wilaya_name": "Béjaïa",
+        "commune_id": "DZ006_seddouk_amalou",
+        "commune_name": "Amalou",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ006",
+        "wilaya_name": "Béjaïa",
+        "commune_id": "DZ006_bejaia_bejaia",
+        "commune_name": "Bejaia",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bir-mourad-rais_hydra",
+        "commune_name": "Hydra",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_draria_draria",
+        "commune_name": "Draria",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ042",
+        "wilaya_name": "Tipaza",
+        "commune_id": "DZ042_fouka_douaouda",
+        "commune_name": "Douaouda",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ042",
+        "wilaya_name": "Tipaza",
+        "commune_id": "DZ042_bou-ismail_bou-ismail",
+        "commune_name": "Bou Ismail",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ042",
+        "wilaya_name": "Tipaza",
+        "commune_id": "DZ042_kolea_chaiba",
+        "commune_name": "Chaiba",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ042",
+        "wilaya_name": "Tipaza",
+        "commune_id": "DZ042_kolea_kolea",
+        "commune_name": "Kolea",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ006",
+        "wilaya_name": "Béjaïa",
+        "commune_id": "DZ006_aokas_aokas",
+        "commune_name": "Aokas",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ006",
+        "wilaya_name": "Béjaïa",
+        "commune_id": "DZ006_souk-el-tenine_melbou",
+        "commune_name": "Melbou",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ006",
+        "wilaya_name": "Béjaïa",
+        "commune_id": "DZ006_bejaia_bejaia",
+        "commune_name": "Bejaia",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bab-el-oued_casbah",
+        "commune_name": "Casbah",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bir-mourad-rais_bir-mourad-rais",
+        "commune_name": "Bir Mourad Rais",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_bordj-el-bahri",
+        "commune_name": "Bordj El Bahri",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_birtouta_bir-touta",
+        "commune_name": "Bir Touta",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_cheraga_cheraga",
+        "commune_name": "Cheraga",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bouzareah_bouzareah",
+        "commune_name": "Bouzareah",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_bordj-el-kiffan",
+        "commune_name": "Bordj El Kiffan",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_draria_el-achour",
+        "commune_name": "El Achour",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bouzareah_el-biar",
+        "commune_name": "El Biar",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_el-harrach_el-harrach",
+        "commune_name": "El Harrach",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_el-marsa",
+        "commune_name": "El Marsa",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_hussein-dey_hussein-dey",
+        "commune_name": "Hussein Dey",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bir-mourad-rais_hydra",
+        "commune_name": "Hydra",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bab-el-oued_oued-koriche",
+        "commune_name": "Oued Koriche",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_rouiba_rouiba",
+        "commune_name": "Rouiba",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_sidi-mhamed_sidi-mhamed",
+        "commune_name": "Sidi M'hamed",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_rouiba_reghaia",
+        "commune_name": "Reghaia",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_zeralda_staoueli",
+        "commune_name": "Staoueli",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_zeralda_zeralda",
+        "commune_name": "Zeralda",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_cheraga_ouled-fayet",
+        "commune_name": "Ouled Fayet",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_birtouta_ouled-chebel",
+        "commune_name": "Ouled Chebel",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_hussein-dey_el-magharia",
+        "commune_name": "El Magharia",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bab-el-oued_oued-koriche",
+        "commune_name": "Oued Koriche",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_cheraga_ain-benian",
+        "commune_name": "Ain Benian",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_rouiba_reghaia",
+        "commune_name": "Reghaia",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bab-el-oued_bab-el-oued",
+        "commune_name": "Bab El Oued",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_draria_khraissia",
+        "commune_name": "Khraissia",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_rouiba_rouiba",
+        "commune_name": "Rouiba",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_bordj-el-bahri",
+        "commune_name": "Bordj El Bahri",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bir-mourad-rais_birkhadem",
+        "commune_name": "Birkhadem",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_zeralda_souidania",
+        "commune_name": "Souidania",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_draria_baba-hassen",
+        "commune_name": "Baba Hassen",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_baraki_baraki",
+        "commune_name": "Baraki",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_hussein-dey_kouba",
+        "commune_name": "Kouba",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_draria_douira",
+        "commune_name": "Douira",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_sidi-mhamed_el-madania",
+        "commune_name": "El Madania",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_ain-taya",
+        "commune_name": "Ain Taya",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bab-el-oued_casbah",
+        "commune_name": "Casbah",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bir-mourad-rais_bir-mourad-rais",
+        "commune_name": "Bir Mourad Rais",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_bordj-el-kiffan",
+        "commune_name": "Bordj El Kiffan",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_birtouta_bir-touta",
+        "commune_name": "Bir Touta",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bouzareah_bouzareah",
+        "commune_name": "Bouzareah",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_draria_el-achour",
+        "commune_name": "El Achour",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bouzareah_el-biar",
+        "commune_name": "El Biar",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_dar-el-beida",
+        "commune_name": "Dar El Beida",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_bab-ezzouar",
+        "commune_name": "Bab Ezzouar",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_sidi-mhamed_el-mouradia",
+        "commune_name": "El Mouradia",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_zeralda_rahmania",
+        "commune_name": "Rahmania",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_zeralda_zeralda",
+        "commune_name": "Zeralda",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_birtouta_tessala-el-merdja",
+        "commune_name": "Tessala El Merdja",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_sidi-mhamed_alger-centre",
+        "commune_name": "Alger Centre",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_sidi-mhamed_sidi-mhamed",
+        "commune_name": "Sidi M'hamed",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_cheraga_hammamet",
+        "commune_name": "Hammamet",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_mohammadia",
+        "commune_name": "Mohammadia",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_zeralda_staoueli",
+        "commune_name": "Staoueli",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_hussein-dey_hussein-dey",
+        "commune_name": "Hussein Dey",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bab-el-oued_rais-hamidou",
+        "commune_name": "Rais Hamidou",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bouzareah_ben-aknoun",
+        "commune_name": "Ben Aknoun",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_el-marsa",
+        "commune_name": "El Marsa",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_el-harrach_oued-smar",
+        "commune_name": "Oued Smar",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_baraki_les-eucalyptus",
+        "commune_name": "Les Eucalyptus",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_draria_draria",
+        "commune_name": "Draria",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bouzareah_beni-messous",
+        "commune_name": "Beni Messous",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_el-harrach_bourouba",
+        "commune_name": "Bourouba",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_baraki_sidi-moussa",
+        "commune_name": "Sidi Moussa",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_el-harrach_el-harrach",
+        "commune_name": "El Harrach",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_sidi-mhamed_el-mouradia",
+        "commune_name": "El Mouradia",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bab-el-oued_bab-el-oued",
+        "commune_name": "Bab El Oued",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_sidi-mhamed_alger-centre",
+        "commune_name": "Alger Centre",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bouzareah_beni-messous",
+        "commune_name": "Beni Messous",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_ain-taya",
+        "commune_name": "Ain Taya",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bouzareah_ben-aknoun",
+        "commune_name": "Ben Aknoun",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_bab-ezzouar",
+        "commune_name": "Bab Ezzouar",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bouzareah_bouzareah",
+        "commune_name": "Bouzareah",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bir-mourad-rais_bir-mourad-rais",
+        "commune_name": "Bir Mourad Rais",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_draria_baba-hassen",
+        "commune_name": "Baba Hassen",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bir-mourad-rais_birkhadem",
+        "commune_name": "Birkhadem",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_baraki_baraki",
+        "commune_name": "Baraki",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_el-harrach_bourouba",
+        "commune_name": "Bourouba",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_bordj-el-kiffan",
+        "commune_name": "Bordj El Kiffan",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_birtouta_bir-touta",
+        "commune_name": "Bir Touta",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_draria_douira",
+        "commune_name": "Douira",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_cheraga_hammamet",
+        "commune_name": "Hammamet",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_dar-el-beida",
+        "commune_name": "Dar El Beida",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_bordj-el-bahri",
+        "commune_name": "Bordj El Bahri",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_hussein-dey_el-magharia",
+        "commune_name": "El Magharia",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_el-harrach_el-harrach",
+        "commune_name": "El Harrach",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_hussein-dey_hussein-dey",
+        "commune_name": "Hussein Dey",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bouzareah_el-biar",
+        "commune_name": "El Biar",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_sidi-mhamed_el-madania",
+        "commune_name": "El Madania",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_el-marsa",
+        "commune_name": "El Marsa",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_hussein-dey_kouba",
+        "commune_name": "Kouba",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_draria_el-achour",
+        "commune_name": "El Achour",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bab-el-oued_oued-koriche",
+        "commune_name": "Oued Koriche",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_cheraga_ouled-fayet",
+        "commune_name": "Ouled Fayet",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_draria_khraissia",
+        "commune_name": "Khraissia",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bir-mourad-rais_hydra",
+        "commune_name": "Hydra",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_el-harrach_oued-smar",
+        "commune_name": "Oued Smar",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_rouiba_reghaia",
+        "commune_name": "Reghaia",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_baraki_les-eucalyptus",
+        "commune_name": "Les Eucalyptus",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_birtouta_ouled-chebel",
+        "commune_name": "Ouled Chebel",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_mohammadia",
+        "commune_name": "Mohammadia",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_rouiba_rouiba",
+        "commune_name": "Rouiba",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bab-el-oued_rais-hamidou",
+        "commune_name": "Rais Hamidou",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_zeralda_rahmania",
+        "commune_name": "Rahmania",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_zeralda_staoueli",
+        "commune_name": "Staoueli",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_baraki_sidi-moussa",
+        "commune_name": "Sidi Moussa",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_zeralda_souidania",
+        "commune_name": "Souidania",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_sidi-mhamed_sidi-mhamed",
+        "commune_name": "Sidi M'hamed",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_zeralda_zeralda",
+        "commune_name": "Zeralda",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_birtouta_tessala-el-merdja",
+        "commune_name": "Tessala El Merdja",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_ain-taya",
+        "commune_name": "Ain Taya",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_sidi-mhamed_alger-centre",
+        "commune_name": "Alger Centre",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_bab-ezzouar",
+        "commune_name": "Bab Ezzouar",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_draria_baba-hassen",
+        "commune_name": "Baba Hassen",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bir-mourad-rais_birkhadem",
+        "commune_name": "Birkhadem",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_cheraga_ain-benian",
+        "commune_name": "Ain Benian",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bir-mourad-rais_bir-mourad-rais",
+        "commune_name": "Bir Mourad Rais",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_bordj-el-bahri",
+        "commune_name": "Bordj El Bahri",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bouzareah_bouzareah",
+        "commune_name": "Bouzareah",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_bordj-el-kiffan",
+        "commune_name": "Bordj El Kiffan",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_dar-el-beida",
+        "commune_name": "Dar El Beida",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_draria_draria",
+        "commune_name": "Draria",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bouzareah_el-biar",
+        "commune_name": "El Biar",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_cheraga_cheraga",
+        "commune_name": "Cheraga",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_draria_el-achour",
+        "commune_name": "El Achour",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_el-marsa",
+        "commune_name": "El Marsa",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_sidi-mhamed_el-mouradia",
+        "commune_name": "El Mouradia",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_hussein-dey_kouba",
+        "commune_name": "Kouba",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_draria_khraissia",
+        "commune_name": "Khraissia",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_mohammadia",
+        "commune_name": "Mohammadia",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_baraki_les-eucalyptus",
+        "commune_name": "Les Eucalyptus",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_cheraga_ouled-fayet",
+        "commune_name": "Ouled Fayet",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bir-mourad-rais_hydra",
+        "commune_name": "Hydra",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bab-el-oued_rais-hamidou",
+        "commune_name": "Rais Hamidou",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_rouiba_reghaia",
+        "commune_name": "Reghaia",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_rouiba_rouiba",
+        "commune_name": "Rouiba",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_zeralda_souidania",
+        "commune_name": "Souidania",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_zeralda_zeralda",
+        "commune_name": "Zeralda",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_zeralda_staoueli",
+        "commune_name": "Staoueli",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_cheraga_ain-benian",
+        "commune_name": "Ain Benian",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_ain-taya",
+        "commune_name": "Ain Taya",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_sidi-mhamed_alger-centre",
+        "commune_name": "Alger Centre",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bab-el-oued_bab-el-oued",
+        "commune_name": "Bab El Oued",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_dar-el-beida_bab-ezzouar",
+        "commune_name": "Bab Ezzouar",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ031",
+        "wilaya_name": "Oran",
+        "commune_id": "DZ031_bir-el-djir_bir-el-djir",
+        "commune_name": "Bir El Djir",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ023",
+        "wilaya_name": "Annaba",
+        "commune_id": "DZ023_el-bouni_el-bouni",
+        "commune_name": "El Bouni",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ031",
+        "wilaya_name": "Oran",
+        "commune_id": "DZ031_arzew_arzew",
+        "commune_name": "Arzew",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ023",
+        "wilaya_name": "Annaba",
+        "commune_id": "DZ023_chetaibi_chetaibi",
+        "commune_name": "Chetaibi",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ031",
+        "wilaya_name": "Oran",
+        "commune_id": "DZ031_oran_oran",
+        "commune_name": "Oran",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ035",
+        "wilaya_name": "Boumerdès",
+        "commune_id": "DZ035_dellys_dellys",
+        "commune_name": "Dellys",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_bir-mourad-rais_djasr-kasentina",
+        "commune_name": "Djasr Kasentina",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ031",
+        "wilaya_name": "Oran",
+        "commune_id": "DZ031_oran_oran",
+        "commune_name": "Oran",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ009",
+        "wilaya_name": "Blida",
+        "commune_id": "DZ009_bougara_bougara",
+        "commune_name": "Bougara",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ009",
+        "wilaya_name": "Blida",
+        "commune_id": "DZ009_boufarik_boufarik",
+        "commune_name": "Boufarik",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ031",
+        "wilaya_name": "Oran",
+        "commune_id": "DZ031_bir-el-djir_bir-el-djir",
+        "commune_name": "Bir El Djir",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ023",
+        "wilaya_name": "Annaba",
+        "commune_id": "DZ023_annaba_annaba",
+        "commune_name": "Annaba",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ006",
+        "wilaya_name": "Béjaïa",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ013",
+        "wilaya_name": "Tlemcen",
+        "commune_id": "DZ013_maghnia_maghnia",
+        "commune_name": "Maghnia",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ042",
+        "wilaya_name": "Tipaza",
+        "commune_id": "DZ042_fouka_fouka",
+        "commune_name": "Fouka",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ006",
+        "wilaya_name": "Béjaïa",
+        "commune_id": "DZ006_tichy_tichy",
+        "commune_name": "Tichy",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ042",
+        "wilaya_name": "Tipaza",
+        "commune_id": "DZ042_kolea_kolea",
+        "commune_name": "Kolea",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ015",
+        "wilaya_name": "Tizi Ouzou",
+        "commune_id": "DZ015_boghni_boghni",
+        "commune_name": "Boghni",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ004",
+        "wilaya_name": "Oum El Bouaghi",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ002",
+        "wilaya_name": "Chlef",
+        "commune_id": "DZ002_chlef_chlef",
+        "commune_name": "Chlef",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ030",
+        "wilaya_name": "Ouargla",
+        "commune_id": "DZ030_ouargla_ouargla",
+        "commune_name": "Ouargla",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ031",
+        "wilaya_name": "Oran",
+        "commune_id": "DZ031_bir-el-djir_bir-el-djir",
+        "commune_name": "Bir El Djir",
+        "type_code": "duplex"
+      },
+      {
+        "wilaya_id": "DZ018",
+        "wilaya_name": "Jijel",
+        "commune_id": "DZ018_jijel_jijel",
+        "commune_name": "Jijel",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ027",
+        "wilaya_name": "Mostaganem",
+        "commune_id": "DZ027_achaacha_khadra",
+        "commune_name": "Khadra",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ035",
+        "wilaya_name": "Boumerdès",
+        "commune_id": "DZ035_boudouaou_boudouaou",
+        "commune_name": "Boudouaou",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ005",
+        "wilaya_name": "Batna",
+        "commune_id": "DZ005_ain-touta_ain-touta",
+        "commune_name": "Ain Touta",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ015",
+        "wilaya_name": "Tizi Ouzou",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ046",
+        "wilaya_name": "Aïn Témouchent",
+        "commune_id": "DZ046_ain-temouchent_sidi-ben-adda",
+        "commune_name": "Sidi Ben Adda",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ031",
+        "wilaya_name": "Oran",
+        "commune_id": "DZ031_ain-turk_bousfer",
+        "commune_name": "Bousfer",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ035",
+        "wilaya_name": "Boumerdès",
+        "commune_id": "DZ035_boumerdes_corso",
+        "commune_name": "Corso",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_cheraga_dely-ibrahim",
+        "commune_name": "Dely Ibrahim",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ042",
+        "wilaya_name": "Tipaza",
+        "commune_id": "DZ042_bou-ismail_bou-ismail",
+        "commune_name": "Bou Ismail",
+        "type_code": "studio"
+      },
+      {
+        "wilaya_id": "DZ015",
+        "wilaya_name": "Tizi Ouzou",
+        "commune_id": "DZ015_draa-ben-khedda_draa-ben-khedda",
+        "commune_name": "Draa-Ben-Khedda",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ036",
+        "wilaya_name": "El Tarf",
+        "commune_id": "DZ036_el-kala_el-kala",
+        "commune_name": "El Kala",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ016",
+        "wilaya_name": "Alger",
+        "commune_id": "DZ016_cheraga_dely-ibrahim",
+        "commune_name": "Dely Ibrahim",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ034",
+        "wilaya_name": "Bordj Bou Arreridj",
+        "commune_id": null,
+        "commune_name": null,
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ006",
+        "wilaya_name": "Béjaïa",
+        "commune_id": "DZ006_souk-el-tenine_souk-el-tenine",
+        "commune_name": "Souk El Tenine",
+        "type_code": "apartment"
+      },
+      {
+        "wilaya_id": "DZ027",
+        "wilaya_name": "Mostaganem",
+        "commune_id": "DZ027_sidi-lakhdar_hadjadj",
+        "commune_name": "Hadjadj",
+        "type_code": "villa"
+      },
+      {
+        "wilaya_id": "DZ015",
+        "wilaya_name": "Tizi Ouzou",
+        "commune_id": "DZ015_boghni_assi-youcef",
+        "commune_name": "Assi-Youcef",
+        "type_code": "villa"
+      }
+    ],
+    "ranges": {
+      "surface_m2": {
+        "min": 15.0,
+        "max": 3000.0
+      }
+    },
+    "categories": {
+      "wilaya_id": [
+        "DZ002",
+        "DZ004",
+        "DZ005",
+        "DZ006",
+        "DZ009",
+        "DZ013",
+        "DZ015",
+        "DZ016",
+        "DZ018",
+        "DZ021",
+        "DZ023",
+        "DZ027",
+        "DZ029",
+        "DZ030",
+        "DZ031",
+        "DZ034",
+        "DZ035",
+        "DZ036",
+        "DZ042",
+        "DZ046"
+      ],
+      "type_code": [
+        "apartment",
+        "duplex",
+        "studio",
+        "villa"
+      ],
+      "commune_id": [
+        "DZ002_chlef_chlef",
+        "DZ005_ain-touta_ain-touta",
+        "DZ006_akbou_akbou",
+        "DZ006_aokas_aokas",
+        "DZ006_bejaia_bejaia",
+        "DZ006_bejaia_oued-ghir",
+        "DZ006_el-kseur_el-kseur",
+        "DZ006_el-kseur_toudja",
+        "DZ006_seddouk_amalou",
+        "DZ006_souk-el-tenine_melbou",
+        "DZ006_souk-el-tenine_souk-el-tenine",
+        "DZ006_tichy_tichy",
+        "DZ009_boufarik_boufarik",
+        "DZ009_bougara_bougara",
+        "DZ013_maghnia_maghnia",
+        "DZ015_boghni_assi-youcef",
+        "DZ015_boghni_boghni",
+        "DZ015_draa-ben-khedda_draa-ben-khedda",
+        "DZ016_bab-el-oued_bab-el-oued",
+        "DZ016_bab-el-oued_casbah",
+        "DZ016_bab-el-oued_oued-koriche",
+        "DZ016_bab-el-oued_rais-hamidou",
+        "DZ016_baraki_baraki",
+        "DZ016_baraki_les-eucalyptus",
+        "DZ016_baraki_sidi-moussa",
+        "DZ016_bir-mourad-rais_bir-mourad-rais",
+        "DZ016_bir-mourad-rais_birkhadem",
+        "DZ016_bir-mourad-rais_djasr-kasentina",
+        "DZ016_bir-mourad-rais_hydra",
+        "DZ016_birtouta_bir-touta",
+        "DZ016_birtouta_ouled-chebel",
+        "DZ016_birtouta_tessala-el-merdja",
+        "DZ016_bouzareah_ben-aknoun",
+        "DZ016_bouzareah_beni-messous",
+        "DZ016_bouzareah_bouzareah",
+        "DZ016_bouzareah_el-biar",
+        "DZ016_cheraga_ain-benian",
+        "DZ016_cheraga_cheraga",
+        "DZ016_cheraga_dely-ibrahim",
+        "DZ016_cheraga_hammamet",
+        "DZ016_cheraga_ouled-fayet",
+        "DZ016_dar-el-beida_ain-taya",
+        "DZ016_dar-el-beida_bab-ezzouar",
+        "DZ016_dar-el-beida_bordj-el-bahri",
+        "DZ016_dar-el-beida_bordj-el-kiffan",
+        "DZ016_dar-el-beida_dar-el-beida",
+        "DZ016_dar-el-beida_el-marsa",
+        "DZ016_dar-el-beida_mohammadia",
+        "DZ016_draria_baba-hassen",
+        "DZ016_draria_douira",
+        "DZ016_draria_draria",
+        "DZ016_draria_el-achour",
+        "DZ016_draria_khraissia",
+        "DZ016_el-harrach_bourouba",
+        "DZ016_el-harrach_el-harrach",
+        "DZ016_el-harrach_oued-smar",
+        "DZ016_hussein-dey_el-magharia",
+        "DZ016_hussein-dey_hussein-dey",
+        "DZ016_hussein-dey_kouba",
+        "DZ016_rouiba_reghaia",
+        "DZ016_rouiba_rouiba",
+        "DZ016_sidi-mhamed_alger-centre",
+        "DZ016_sidi-mhamed_el-madania",
+        "DZ016_sidi-mhamed_el-mouradia",
+        "DZ016_sidi-mhamed_sidi-mhamed",
+        "DZ016_zeralda_rahmania",
+        "DZ016_zeralda_souidania",
+        "DZ016_zeralda_staoueli",
+        "DZ016_zeralda_zeralda",
+        "DZ018_jijel_jijel",
+        "DZ021_azzaba_azzaba",
+        "DZ021_ramdane-djamel_ramdane-djamel",
+        "DZ021_skikda_filfila",
+        "DZ023_annaba_annaba",
+        "DZ023_chetaibi_chetaibi",
+        "DZ023_el-bouni_el-bouni",
+        "DZ027_achaacha_khadra",
+        "DZ027_sidi-lakhdar_hadjadj",
+        "DZ029_bouhanifia_bouhanifia",
+        "DZ030_ouargla_ouargla",
+        "DZ031_ain-turk_bousfer",
+        "DZ031_arzew_arzew",
+        "DZ031_bir-el-djir_bir-el-djir",
+        "DZ031_oran_oran",
+        "DZ035_boudouaou_boudouaou",
+        "DZ035_boudouaou_ouled-hedadj",
+        "DZ035_boumerdes_corso",
+        "DZ035_dellys_dellys",
+        "DZ036_el-kala_el-kala",
+        "DZ042_bou-ismail_bou-ismail",
+        "DZ042_fouka_douaouda",
+        "DZ042_fouka_fouka",
+        "DZ042_kolea_chaiba",
+        "DZ042_kolea_kolea",
+        "DZ046_ain-temouchent_sidi-ben-adda"
+      ]
+    }
+  },
+  "training_groups": 1202,
+  "testing_groups": 301
+}

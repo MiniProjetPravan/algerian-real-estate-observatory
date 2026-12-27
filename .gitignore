@@ -34,3 +34,9 @@ secrets.json
 # Locally trained ML models
 /models/*
 !/models/.gitkeep
+
+# User-supplied expansion data (provenance and redistribution rights unresolved)
+/annonces_final.csv
+/communes.csv
+/population.csv
+/economie.csv

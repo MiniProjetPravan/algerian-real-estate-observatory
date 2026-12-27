@@ -1,7 +1,9 @@
 import {getJSON, postJSON} from './api.js';
 import {element, fmt, money, setText, typeLabel, characteristics, conditions} from './utils.js';
 
-export function initPrediction() {
+export function initPrediction(onChange) {
+  const scope=document.getElementById('prediction-scope');
+  scope.addEventListener('change',()=>{resetResult();onChange();});
   const form = document.getElementById('prediction-form');
   const fields = document.getElementById('prediction-fields');
   const error = document.getElementById('prediction-error');
@@ -26,8 +28,8 @@ export function initPrediction() {
   }
 
   function updateTypes() {
-    const rows = metadata.domain.locations.filter(row => row.wilaya_id === select('wilaya_id').value &&
-      (!metadata.features.includes('commune_id') || row.commune_id === select('commune_id').value));
+    const rows = metadata.domain.locations.filter(row => (!select('wilaya_id').value || row.wilaya_id === select('wilaya_id').value) &&
+      (!metadata.features.includes('commune_id') || !select('commune_id').value || row.commune_id === select('commune_id').value));
     fill(select('type_code'), unique(rows, 'type_code', row => typeLabel(row.type_code)), 'Choisir un type');
   }
 
@@ -50,8 +52,8 @@ export function initPrediction() {
     metadata = features;
     const commune = select('commune_id');
     commune.closest('label').hidden = !features.features.includes('commune_id');
-    commune.required = features.features.includes('commune_id');
-    commune.disabled = !commune.required;
+    commune.required = false;
+    commune.disabled = !features.features.includes('commune_id');
     fill(select('wilaya_id'), unique(features.domain.locations, 'wilaya_id', row => row.wilaya_name), 'Choisir une wilaya');
     updateCommunes();
     limits(select('surface_m2'), 'surface_m2');
@@ -74,15 +76,17 @@ export function initPrediction() {
       optional.append(label);
     }
     fields.disabled = !features.domain.locations.length;
+    setText('prediction-target-label',features.scope==='sale'?'Ventes résidentielles intégrées · DZD':'CSV logements · montant DZD à base inconnue');
+    setText('prediction-disclaimer',features.scope==='sale'?'Estimation du prix total demandé. Aucune valeur d’expertise officielle.':'Montant exploratoire du CSV, base et transaction non vérifiées. Aucune valeur d’expertise officielle.');
     setText('prediction-feature-note', features.status === 'ready'
-      ? 'Les codes de type du CSV n’ont pas de définition connue. Les champs facultatifs peuvent être laissés vides ; la saisie est limitée au domaine d’entraînement.'
+      ? (features.scope==='sale'?'Les champs facultatifs peuvent être laissés vides. Le modèle exploite les ventes résidentielles intégrées.':'Types présumés à partir des caractéristiques du CSV : 0 = appartement, 1 = duplex, 2 = villa. Correspondance non vérifiée. Les champs facultatifs peuvent être laissés vides ; la saisie est limitée au domaine d’entraînement.')
       : 'Les valeurs proposées proviennent du CSV admissible. Aucun modèle entraîné.');
   }
 
   function renderMetrics(data, importance) {
     const ready = data.status === 'ready';
     setText('prediction-status-title', ready ? `Modèle disponible · ${data.selected_model}` : 'Entraînement impossible avec les données actuelles');
-    setText('prediction-status-text', ready ? 'Modèle du montant DZD fourni, sélectionné par validation croisée sur des groupes distincts. Transaction et base inconnues.'
+    setText('prediction-status-text', ready ? (data.scope==='sale'?'Modèle de ventes résidentielles, sélectionné par validation croisée sur des groupes distincts.':'Modèle du montant DZD fourni, transaction et base inconnues.')
       : `${fmt(data.audit.eligible_rows)} annonces admissibles sur ${fmt(data.audit.mysql_rows)} observations. Au moins ${fmt(data.audit.minimum_rows)} annonces et ${fmt(data.audit.minimum_groups)} groupes sont requis.`);
     setText('prediction-sample', `Entraînement : ${fmt(data.training_rows)} · Test : ${fmt(data.testing_rows)}`);
     const rows = document.getElementById('prediction-metrics');
@@ -99,11 +103,11 @@ export function initPrediction() {
     document.getElementById('prediction-importance-wrap').hidden = !hasImportance;
     document.getElementById('prediction-importance-empty').hidden = hasImportance;
     const ranked = [...importance.features].sort((a,b)=>b.mean_mae_increase-a.mean_mae_increase);
-    const labels = {wilaya_id:'Wilaya (code)',type_code:'Type (code)',surface_m2:'Superficie'};
+    const labels = {wilaya_id:'Wilaya',commune_id:'Commune',type_code:'Type de bien',surface_m2:'Superficie'};
     if (hasImportance) chart = new Chart(document.getElementById('prediction-importance'), {
       type:'bar', data:{labels:ranked.map(row => labels[row.feature] || characteristics[row.feature] || row.feature),
         datasets:[{label:'Variation de MAE (DZD)', data:ranked.map(row => row.mean_mae_increase), backgroundColor:'#14877e'}]},
-      options:{indexAxis:'y', responsive:true, maintainAspectRatio:false, locale:'fr-FR', scales:{y:{ticks:{autoSkip:false,font:{size:10}}}}, plugins:{legend:{display:false}}}
+      options:{indexAxis:'y', responsive:true, maintainAspectRatio:false, animation:false, locale:'fr-FR', scales:{y:{ticks:{autoSkip:false,font:{size:10}}}}, plugins:{legend:{display:false}}}
     });
   }
 
@@ -122,7 +126,7 @@ export function initPrediction() {
     submitting = true;
     fields.disabled = true;
     try {
-      const result = (await postJSON('/api/predict', data)).data;
+      const result = (await postJSON('/api/predict?scope='+scope.value, data)).data;
       setText('prediction-total', money(result.estimated_price_dzd));
       setText('prediction-rate', money(result.estimated_price_per_m2_dzd, 'DZD/m² (ratio)'));
     } catch (err) { error.textContent = err.message; error.hidden = false; }
@@ -131,7 +135,7 @@ export function initPrediction() {
 
   return {async refresh(current) {
     const [features, metrics, importance] = await Promise.all([
-      getJSON('/api/model/features'), getJSON('/api/model/metrics'), getJSON('/api/model/importance')]);
+      getJSON('/api/model/features',{scope:scope.value}), getJSON('/api/model/metrics',{scope:scope.value}), getJSON('/api/model/importance',{scope:scope.value})]);
     if (!current()) return;
     renderFeatures(features.data);
     renderMetrics(metrics.data, importance.data);

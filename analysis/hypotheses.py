@@ -3,7 +3,7 @@
 from itertools import permutations
 
 import numpy as np
-from scipy.stats import rankdata
+from scipy.stats import rankdata, spearmanr
 
 
 def exact_test(frame, x, y, alternative):
@@ -11,8 +11,12 @@ def exact_test(frame, x, y, alternative):
         raise ValueError(f"Unsupported alternative: {alternative}")
     pairs = frame[[x, y]].dropna()
     n = len(pairs)
-    if n < 3 or n > 9 or pairs[x].nunique() < 2 or pairs[y].nunique() < 2:
+    if n < 3 or pairs[x].nunique() < 2 or pairs[y].nunique() < 2:
         return {"n": n, "status": "non testable"}
+    if n>9:
+        result=spearmanr(pairs[x],pairs[y],alternative=alternative)
+        return {"n":n,"status":"testé","rho":float(result.statistic),"p_value":float(result.pvalue),
+                "ties_x":n-pairs[x].nunique(),"ties_y":n-pairs[y].nunique(),"method_kind":"asymptotic"}
     xr, yr = rankdata(pairs[x]), rankdata(pairs[y])
     xr -= xr.mean()
     yr -= yr.mean()
@@ -43,10 +47,10 @@ def run(groups):
         results.append({"id": key, "population": population, "question": question, "x": x, "y": y,
                         "h0": f"Les appariements sont échangeables : toutes les permutations du prix conditionnellement aux valeurs observées de la variable explicative ({x_label}) sont équiprobables dans ce groupe.",
                         "h1": f"Association monotone {'positive' if direction == 'greater' else 'positive ou négative'} entre {x_label} et {y_label}.",
-                        "method": "Spearman, permutation exacte des observations, rangs moyens en cas d'ex aequo", "alternative": direction, **primary,
+                        "method": "Spearman, p asymptotique" if primary.get("method_kind")=="asymptotic" else "Spearman, permutation exacte des observations, rangs moyens en cas d'ex aequo", "alternative": direction, **primary,
                         "population_rows": len(frame), "missing_x_or_y": int(frame[[x, y]].isna().any(axis=1).sum()),
                         "confidence_interval_95": None,
-                        "confidence_interval_reason": "Échangeabilité et représentativité non établies, effectif très faible ; aucun intervalle inférentiel fiable n'est présenté.",
+                        "confidence_interval_reason": "Indépendance, échangeabilité et représentativité non établies ; aucun intervalle inférentiel fiable n'est présenté.",
                         "sensitivity_without_phase2_extreme_flag": sensitivity})
     tested = sorted([r for r in results if r["status"] == "testé"], key=lambda r: r["p_value"])
     previous = 0.0

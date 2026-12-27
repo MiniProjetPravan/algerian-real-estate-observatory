@@ -117,11 +117,52 @@ CREATE TABLE IF NOT EXISTS properties (
     CHECK (price_placeholder IN (0,1) AND inconsistent_land_rooms IN (0,1) AND invalid_characteristics IN (0,1) AND price_outlier IN (0,1) AND area_outlier IN (0,1) AND extreme_price_screen IN (0,1) AND cross_source_duplicate_candidate IN (0,1))
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS property_source_links (
+    link_id VARCHAR(255) PRIMARY KEY,
+    record_id VARCHAR(255) NOT NULL,
+    source_code VARCHAR(40) NOT NULL,
+    source_file VARCHAR(255) NOT NULL,
+    source_row INT UNSIGNED NOT NULL,
+    listing_id VARCHAR(100),
+    relation VARCHAR(50) NOT NULL,
+    FOREIGN KEY (record_id) REFERENCES properties(record_id),
+    FOREIGN KEY (source_code) REFERENCES data_sources(source_code)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS wilaya_population (
+    wilaya_id VARCHAR(100) PRIMARY KEY,
+    population_2008 INT UNSIGNED NOT NULL,
+    original_name VARCHAR(150) NOT NULL,
+    FOREIGN KEY (wilaya_id) REFERENCES wilayas(wilaya_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS commune_context (
+    commune_id VARCHAR(180) PRIMARY KEY,
+    original_name VARCHAR(150) NOT NULL,
+    latitude DECIMAL(10,7),
+    longitude DECIMAL(10,7),
+    distance_centre_km DECIMAL(12,6),
+    schools INT UNSIGNED,
+    stops INT UNSIGNED,
+    FOREIGN KEY (commune_id) REFERENCES communes(commune_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS economic_indicators (
+    indicator_id VARCHAR(100) PRIMARY KEY,
+    indicator VARCHAR(80) NOT NULL,
+    year INT UNSIGNED NOT NULL,
+    value DECIMAL(18,6) NOT NULL,
+    UNIQUE KEY uq_indicator_year (indicator, year)
+) ENGINE=InnoDB;
+
 CREATE OR REPLACE VIEW property_details AS
 SELECT p.*, w.name_en AS wilaya_name, c.name_en AS commune_name,
        COALESCE(c.latitude, w.latitude) AS latitude,
        COALESCE(c.longitude, w.longitude) AS longitude,
-       CASE WHEN c.commune_id IS NOT NULL THEN 'commune' WHEN w.wilaya_id IS NOT NULL THEN 'wilaya' END AS coordinate_level
+       CASE WHEN c.commune_id IS NOT NULL THEN 'commune' WHEN w.wilaya_id IS NOT NULL THEN 'wilaya' END AS coordinate_level,
+       pop.population_2008, cc.distance_centre_km AS commune_distance_km, cc.schools, cc.stops
 FROM properties p
 LEFT JOIN wilayas w ON p.wilaya_id = w.wilaya_id
-LEFT JOIN communes c ON p.commune_id = c.commune_id;
+LEFT JOIN communes c ON p.commune_id = c.commune_id
+LEFT JOIN wilaya_population pop ON p.wilaya_id=pop.wilaya_id
+LEFT JOIN commune_context cc ON p.commune_id=cc.commune_id;

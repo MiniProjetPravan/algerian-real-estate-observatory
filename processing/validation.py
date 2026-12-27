@@ -3,7 +3,7 @@
 import pandas as pd
 
 
-def validate(before, final, removed, wilayas, communes):
+def validate(before, final, removed, wilayas, communes, links=None):
     def require(condition, message):
         if not condition:
             raise ValueError(message)
@@ -19,7 +19,8 @@ def validate(before, final, removed, wilayas, communes):
     joined = final.dropna(subset=["commune_id"])
     require(joined.commune_id.map(communes.set_index("id").wilaya_id).eq(joined.wilaya_id).all(), "Commune/wilaya mismatch")
     require(final.loc[final.price_placeholder, "price_dzd"].isna().all(), "Placeholder used as valid price")
-    require(final.loc[final.source.eq("real_estate"), ["price_dzd", "surface_m2"]].isna().all().all(), "Unverified units converted")
+    matched = set(links.record_id) if links is not None else set()
+    require(final.loc[final.source.eq("real_estate") & ~final.record_id.isin(matched), ["price_dzd", "surface_m2"]].isna().all().all(), "Unverified units converted")
     require(final.latitude.dropna().between(-90, 90).all() and final.longitude.dropna().between(-180, 180).all(), "Invalid coordinates")
     require(final.transaction_type.isin(["sale", "rental", "unknown"]).all(), "Invalid transaction type")
 
@@ -67,11 +68,11 @@ def report(before, final, removed, natives, reference, path):
     lines += [f"- Sale price per square metre available for {final.price_per_m2_dzd.notna().sum():,} records.",
               f"- Monthly rent per square metre available for {final.monthly_rent_per_m2_dzd.notna().sum():,} records.", "",
               "## Decisions and remaining limitations", "",
-              "- Exact repeated source attributes are treated as duplicate candidates and collapsed, with excluded rows retained in the audit CSV. Lkeria observations share a stable listing ID across snapshots and the newest observation is retained. Cross-source matching screens exact commune/type/raw price/raw area candidates, but there are no common reliable listing identifiers between the supplied files and Lkeria. Candidate matches are flagged rather than deleted. The supplied files may represent different or synthetic populations.",
-              "- House prices use the documented column units (DZD and m²), but the price basis, transaction type, coded property types, score definitions and geographic code semantics are undocumented. Their provider code joins are marked `candidate_code`; use those only provisionally. The second CSV has unknown price and area units, so normalized values remain empty. Original numeric amounts are available for review. No centime conversion was needed for the observed inputs; explicitly labeled centimes would be divided by 100.",
+              "- Exact repeated source attributes are treated as duplicate candidates and collapsed, with excluded rows retained in the audit CSV. Lkeria observations share a stable listing ID across snapshots; the original canonical records and earliest expansion captures are preserved. Matching supplied Kaggle signatures and stable Lkeria IDs are linked without double counting. Ambiguous signatures are audited; other candidates are flagged rather than deleted. The supplied files may represent different or synthetic populations.",
+              "- House prices use the documented column units (DZD and m²), but the price basis, transaction type, coded property types, score definitions and geographic code semantics are undocumented. Their provider code joins are marked `candidate_code`; use those only provisionally. The second CSV retains unknown raw units. Rows matched to annonces_final have standardized sale prices and surfaces based on the user-confirmed export and recorded provenance links. Other original amounts remain raw. No centime conversion was needed for the observed inputs; explicitly labeled centimes would be divided by 100.",
               "- Lkeria sale cards without a suffix are interpreted as total asking prices, per-m² amounts are preserved as rates, and monthly rental amounts retain their month basis. A literal 1 DZD asking value is flagged as a potential placeholder and excluded from derived prices. Land room counts are flagged and nulled where inconsistent. No expensive record was removed for price magnitude alone.",
               "- Log-scale 1.5×IQR flags are calculated within source, raw property type, transaction type, basis and units, with at least ten positive values and nonzero IQR. Sparse groups are unassessed. An additional numerical screen above one billion identifies possible extreme values, including amounts in unknown units.",
-              "- Geographic joins use normalized exact names, verified parent relationships, unique global commune matches when no wilaya is given, and two explicit Lkeria Alger spelling variants (Haraoua/Herraoua and Douera/Douira). Unmatched or ambiguous locations are retained. Coordinates describe administrative reference entities. The reference vintage is 58 wilayas. There is no population, density or construction-date data; observed building age is preserved.",
+              "- Geographic joins use normalized exact names, verified parent relationships, unique global commune matches when no wilaya is given, and two explicit Lkeria Alger spelling variants (Haraoua/Herraoua and Douera/Douira). Unmatched or ambiguous locations are retained. Coordinates describe administrative reference entities. The reference vintage is 58 wilayas. The API snapshot has no population or density data. The separate supplied historical population and commune/economic context are matched and audited; construction dates remain unavailable and observed building age is preserved.",
               "- Sale, rental and unknown transactions have separate local exports. The unknown group and records with unresolved price/area units need provenance verification before quantitative price comparisons.",
               f"- Geographic source snapshot: `{reference}` (Open Admin Data, see the Phase 1 acquisition report for attribution).", "",
               "## Phase 3 readiness", "", "The structured, validated dataset and traceable source/audit records are available. Analyses must select verified units, comparable price bases and suitable geographic match confidence. Confirm the supplied files' provenance before relying on them for market inference.", ""]

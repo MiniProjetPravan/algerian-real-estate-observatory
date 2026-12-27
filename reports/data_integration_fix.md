@@ -1,5 +1,7 @@
 # Original data integration — correction report
 
+Historical integration baseline before the 27 December dataset expansion. The counts and results in this report describe that baseline; current results are in [dataset expansion report](dataset_expansion.md).
+
 ## Root cause and reconciliation
 
 The original CSV files were correctly acquired, cleaned and loaded during Phases 1–3. Both raw root files equal their preserved copies under data/raw/open_data. The house prices file has 10,000 rows and 15 columns (DZD amount, m² surface, provisional wilaya code, three type codes, characteristics); the real estate file has 10,305 rows and seven columns (raw price and area, property type, location and two categorical fields).
@@ -49,3 +51,7 @@ See [analysis report](analysis_report.md), [ML results](../results/ml_metrics.js
 - Phase 4 independent verification passed eight cohorts, eight exploratory tests (four exact with sensitivity and four original-source tests), 332 correlation cells, three regression populations, 30 adjusted regression coefficients and five figures. The eight report/result artifacts reproduced byte-for-byte.
 - All **55 tests passed in 83.53 seconds**: 44 REST integration checks, four ML tests and seven real Chrome tests. Chrome exercised the primary DZD and raw modes, dynamic full-population surface fit, maps, filtering, empty results, hypotheses, explorer/export, source counts, mobile layout, and a successful AJAX prediction. The stored selected model's held-out predictions and metrics were independently compared against the API and actual test data.
 - The local trained model is 47,458 bytes and ignored by Git. The original files, local database and logs remain ignored. The repository contains reproducible code and aggregate result files.
+
+## Provisional interface labels
+
+At the user’s request, code 0 is displayed as presumed apartment (92.1 m², 3 rooms, median floor 5), code 1 as presumed duplex (154.6 m², 5 rooms, median floor 2), and code 2 as presumed villa (275.9 m², 10 rooms, median floor 0). Garden/terrace prevalence is 19.6%, 65.5% and 87.2%, respectively. These are interpretations, not verified definitions. Original IDs remain distinct from named scraped categories.

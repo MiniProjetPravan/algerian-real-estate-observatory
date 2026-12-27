@@ -45,6 +45,17 @@ def transform(frame, source, filename):
         output["raw_area_unit"] = "m2"
     elif source == "real_estate":
         mapping = {"price": "raw_price", "area": "raw_area", "location": "commune_raw", "asset_type": "property_type_raw", "price_type": "price_type", "proximity_to_public_facilities": "proximity_to_public_facilities"}
+    elif source == "annonces":
+        mapping = {"prix_total":"raw_price","surface":"raw_area","wilaya":"wilaya_code_raw",
+                   "nom_wilaya":"wilaya_raw","commune":"commune_raw","type":"property_type_raw",
+                   "id":"listing_id","url":"source_url","pieces":"rooms",
+                   "proximite":"proximity_to_public_facilities"}
+        output["source"] = frame.source.map({"kaggle":"annonces_kaggle","lkeria":"annonces_lkeria","darrna":"annonces_darrna"})
+        if output.source.isna().any():
+            raise ValueError("Unrecognized supplied sale provenance")
+        output["raw_currency"] = "DZD"
+        output["raw_area_unit"] = "m2"
+        output["transaction_type"] = "sale"
     else:
         mapping = {"price": "raw_price", "currency": "raw_currency", "price_unit": "raw_price_unit", "surface_m2": "raw_area", "wilaya": "wilaya_raw", "commune": "commune_raw", "property_type": "property_type_raw", "condition": "condition_raw"}
         mapping.update({col: col for col in ["listing_id", "source_url", "price_text", "transaction_type", "publication_date", "last_updated_date", "collection_date"]})
@@ -52,6 +63,10 @@ def transform(frame, source, filename):
     mapping.update({field: field for field in FEATURES if field in frame})
     for original, target in mapping.items():
         output[target] = frame[original]
+    if source == "annonces":
+        ids = frame.url.str.extract(r"-(\d+)-\d+\.html$")[0]
+        mask = output.source.eq("annonces_lkeria") & ids.notna()
+        output.loc[mask,"listing_id"] = ids[mask]
     for column in ["raw_price", "raw_area", "wilaya_code_raw", *FEATURES]:
         output[column] = pd.to_numeric(output[column], errors="coerce").replace([np.inf, -np.inf], np.nan)
     currency = output.raw_currency.astype("string").str.upper().str.strip()

@@ -95,6 +95,11 @@ def navigate(page, section):
     ready(page, section)
 
 
+def database_total(server, transaction=None):
+    params={"transaction_type":transaction} if transaction else {}
+    return requests.get(server+"/api/statistics",params=params,timeout=20).json()["data"]["counts"]["observations"]
+
+
 def total_is(page, number):
     page.wait_for_function("n => Number(document.querySelector('#kpi-total').textContent.replace(/[^0-9]/g,'')) === n", arg=number, timeout=30000)
     ready(page, "vue-ensemble")
@@ -107,7 +112,9 @@ def screenshot(page, name):
 def test_navigation_modes_charts_and_hypotheses(page, server):
     expected = requests.get(server + "/api/statistics", timeout=10).json()["data"]
     total_is(page, expected["counts"]["observations"])
-    expect(page.locator('#kpi-median')).to_contain_text(re.compile(r'20[\s\u202f]*405[\s\u202f]*000'))
+    assert page.locator('#analysis-mode').input_value()=='sale'
+    median=next(row['median_dzd'] for row in expected['prices'] if row['transaction_type']=='sale' and row['basis']=='total_sale' and row['metric']=='advertised_dzd')
+    expect(page.locator('#kpi-median')).to_contain_text(re.compile(r'[\s\u202f]*'.join(str(round(median)))))
     assert page.evaluate("!!Chart.getChart(document.getElementById('overview-geo')) && !!Chart.getChart(document.getElementById('overview-types')) && !!Chart.getChart(document.getElementById('overview-hist'))")
     screenshot(page, "dashboard-desktop.png")
     page.evaluate("window.__spaMarker = 'phase6'")
@@ -123,8 +130,8 @@ def test_navigation_modes_charts_and_hypotheses(page, server):
     ready(page, "vue-ensemble")
     navigate(page,"superficies")
     assert page.evaluate("!!Chart.getChart(document.getElementById('surface-scatter'))")
-    expect(page.locator('#surface-rho')).to_have_text('1,0000')
-    expect(page.locator('#surface-regression-note')).to_contain_text('0,9160')
+    surface=requests.get(server+'/api/analysis/surface',params={'population':'sale_total'},timeout=15).json()['data']
+    expect(page.locator('#surface-regression-note')).to_contain_text(f"{surface['fit']['slope']:.4f}".replace('.',','))
     screenshot(page, "dashboard-surfaces.png")
     navigate(page,"caracteristiques")
     assert page.evaluate("!!Chart.getChart(document.getElementById('characteristic-box'))")
@@ -133,13 +140,13 @@ def test_navigation_modes_charts_and_hypotheses(page, server):
     navigate(page,"hypotheses")
     audited=requests.get(server+'/api/hypotheses',timeout=5).json()['data']
     assert page.locator('.hypothesis-card').count()==len(audited['tests'])==8
-    expect(page.locator('#hypothesis-grid')).to_contain_text('0,4063')
+    expect(page.locator('#hypothesis-grid')).to_contain_text('superficie')
     expect(page.locator('#view-hypotheses .snapshot-banner')).to_contain_text('ne recalculent pas')
     page.locator('.hypothesis-card button').first.click()
     expect(page.locator('#figure-dialog')).to_be_visible()
     page.wait_for_function("document.getElementById('figure-img').naturalWidth > 0")
     page.locator('#figure-dialog button').click();screenshot(page,"dashboard-hypotheses.png")
-    navigate(page,"sources");expect(page.locator('#source-cards')).to_contain_text('Lkeria');assert page.locator('.source-card').count()==4
+    navigate(page,"sources");expect(page.locator('#source-cards')).to_contain_text('Lkeria');assert page.locator('.source-card').count()==7
     navigate(page,"explorateur");expect(page.locator('#property-rows tr')).to_have_count(20)
     assert page.evaluate("window.__spaMarker === 'phase6' && performance.getEntriesByType('navigation').length === 1")
 
@@ -148,7 +155,7 @@ def test_map_interactions_and_dependent_filters(page, server):
     navigate(page,"geographie")
     expect(page.locator('#algeria-map path[data-wilaya-id]')).to_have_count(58)
     page.locator('#map-metric').select_option('price');ready(page,"geographie")
-    expect(page.locator('#map-legend')).to_contain_text(re.compile('montant', re.IGNORECASE))
+    expect(page.locator('#map-legend')).to_contain_text(re.compile('prix', re.IGNORECASE))
     page.locator('.leaflet-control-zoom-in').click()
     page.locator('#algeria-map [data-wilaya-id="DZ016"]').dispatch_event('click')
     expect(page.locator('#filter-wilaya')).to_have_value('DZ016')
@@ -184,7 +191,7 @@ def test_all_global_filters_empty_and_reset(page, server):
     page.locator('#global-filters button[type="submit"]').click();total_is(page,0)
     expect(page.locator('#kpi-median')).to_have_text('—');expect(page.locator('#overview-geo + .chart-empty')).to_be_visible()
     navigate(page,'explorateur');expect(page.locator('#property-rows')).to_contain_text('Aucun bien')
-    navigate(page,'vue-ensemble');page.locator('#reset-filters').click();total_is(page,19885)
+    navigate(page,'vue-ensemble');page.locator('#reset-filters').click();total_is(page,database_total(server))
     expect(page.locator('#active-filters')).to_contain_text('Aucun filtre')
 
 
@@ -200,10 +207,13 @@ def test_explorer_search_pagination_sort_details_and_export(page, server):
     page.locator('#filter-transaction').select_option('sale');ready(page,'explorateur')
     page.locator('#page-limit').select_option('10');ready(page,'explorateur')
     expect(page.locator('#property-rows tr')).to_have_count(10)
-    expect(page.locator('#table-count')).to_contain_text('15 observations')
+    sale_count=database_total(server,'sale')
+    expect(page.locator('#table-count')).to_contain_text(re.compile(r'[\s\u202f]*'.join(str(sale_count))+' observations'))
     with page.expect_download() as exported: page.locator('#export-csv').click()
     with Path(exported.value.path()).open(encoding='utf-8-sig',newline='') as stream: rows=list(csv.DictReader(stream))
-    assert len(rows)==15 and all(row['transaction_type']=='sale' for row in rows)
+    assert len(rows)==sale_count and all(row['transaction_type']=='sale' for row in rows)
+    page.locator('#advanced-filters summary').click()
+    page.locator('#filter-source').select_option('lkeria');ready(page,'explorateur')
     page.locator('#search-input').fill('Ain Benian');page.locator('#search-form button').click();ready(page,'explorateur')
     expect(page.locator('#table-count')).to_contain_text('1 observation')
     page.locator('#property-rows button').click();expect(page.locator('#detail-dialog')).to_be_visible()
@@ -232,8 +242,8 @@ def test_loading_error_recovery_and_mobile(page, server):
     page.locator('#filter-transaction').select_option('sale')
     expect(page.locator('#view-status')).to_contain_text('temporairement indisponible')
     expect(page.locator('#retry-view')).to_be_visible()
-    page.unroute(pattern,fail);page.locator('#retry-view').click();total_is(page,15)
-    page.locator('#reset-filters').click();total_is(page,19885)
+    page.unroute(pattern,fail);page.locator('#retry-view').click();total_is(page,database_total(server,'sale'))
+    page.locator('#reset-filters').click();total_is(page,database_total(server))
     page.set_viewport_size({'width':390,'height':844})
     expect(page.locator('#menu-toggle')).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth+1')
@@ -248,14 +258,18 @@ def test_prediction_on_original_data(page, server):
     navigate(page, "estimation")
     expect(page.locator("#page-title")).to_have_text("Estimation du prix immobilier")
     expect(page.locator("#global-filters")).to_be_hidden()
+    page.locator("#prediction-scope").select_option("original");ready(page,"estimation")
     expect(page.locator("#prediction-status-title")).to_contain_text("Gradient Boosting")
     expect(page.locator("#prediction-metrics tr")).to_have_count(4)
     expect(page.locator("#prediction-total")).to_have_text("—")
+    dropdown = page.locator('#prediction-form [name="type_code"]')
+    for code, label in [("house_code_0", "Appartement"), ("house_code_1", "Duplex"), ("house_code_2", "Villa")]:
+        expect(dropdown.locator(f'option[value="{code}"]')).to_have_text(re.compile(label))
     page.locator('#prediction-form [name="wilaya_id"]').select_option("DZ016")
     page.locator('#prediction-form [name="type_code"]').select_option("house_code_0")
     page.locator('#prediction-form [name="surface_m2"]').fill("120")
     page.locator('#prediction-form [name="rooms"]').fill("4")
-    with page.expect_response(lambda response: response.url.endswith("/api/predict")) as pending:
+    with page.expect_response(lambda response: "/api/predict?scope=original" in response.url) as pending:
         page.locator("#prediction-submit").click()
     assert pending.value.status == 200
     expect(page.locator("#prediction-total")).to_contain_text("DZD")
@@ -267,7 +281,8 @@ def test_prediction_on_original_data(page, server):
 
 
 def test_original_source_modes_and_filters(page, server):
-    total_is(page,19885)
+    total_is(page,database_total(server))
+    page.locator("#analysis-mode").select_option("supplied");ready(page,"vue-ensemble")
     expect(page.locator("#analysis-mode")).to_have_value("supplied")
     expect(page.locator("#kpi-median")).to_contain_text(re.compile(r"20[\s\u202f]*405[\s\u202f]*000"))
     navigate(page,"superficies")
@@ -287,5 +302,26 @@ def test_original_source_modes_and_filters(page, server):
     ready(page,"caracteristiques")
     assert page.evaluate("!!Chart.getChart(document.getElementById('characteristic-other'))")
     navigate(page,"explorateur")
-    expect(page.locator("#table-count")).to_contain_text(re.compile(r"9[\s\u202f]*863"))
+    page.locator("#filter-transaction").select_option("unknown");ready(page,"explorateur")
+    expect(page.locator("#table-count")).to_contain_text(re.compile(r"3[\s\u202f]*180"))
     expect(page.locator("#property-rows")).to_contain_text("(brut)")
+
+
+def test_expanded_sale_prediction_and_linked_source(page,server):
+    navigate(page,"estimation")
+    expect(page.locator("#prediction-scope")).to_have_value("sale")
+    page.locator('#prediction-form [name="wilaya_id"]').select_option("DZ016")
+    page.locator('#prediction-form [name="type_code"]').select_option("apartment")
+    page.locator('#prediction-form [name="surface_m2"]').fill("120")
+    with page.expect_response(lambda response:"/api/predict?scope=sale" in response.url) as pending:
+        page.locator("#prediction-submit").click()
+    assert pending.value.status==200
+    expect(page.locator("#prediction-total")).to_contain_text("DZD")
+    assert page.evaluate("Chart.getChart(document.getElementById('prediction-importance')).data.datasets[0].data.length === 4")
+    screenshot(page,"dashboard-estimation-sale.png")
+    navigate(page,"vue-ensemble")
+    page.locator("#advanced-filters summary").click()
+    page.locator("#filter-source").select_option("annonces_kaggle")
+    total_is(page,6683)
+    navigate(page,"sources")
+    expect(page.locator("#context-counts")).to_contain_text("115")

@@ -92,3 +92,9 @@ def map_data():
     locations, unmapped = service.map_locations(filters, level)
     return dynamic({"level": level, "locations": locations, "unmapped_observations": unmapped}, filters,
                    coordinate_scope="Administrative reference points, not individual property coordinates.")
+
+
+@bp.get("/context")
+def context():
+    check_parameters(request.args,set())
+    return response(service.context())

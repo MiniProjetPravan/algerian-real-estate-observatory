@@ -13,6 +13,7 @@ from .cleaning import clean, deduplicate, flag_outliers
 from .integration import enrich, engineer
 from .transformation import transform
 from .validation import report, validate
+from .expansion import merge_supplied_sales, context_snapshot
 
 
 def main():
@@ -25,6 +26,9 @@ def main():
     inputs += [(path, "lkeria") for path in sorted(raw.glob("lkeria_*/listings.csv"))]
     if len(inputs) == 2:
         raise FileNotFoundError("No Lkeria acquisition snapshots")
+    extra = raw/"open_data"/"annonces_final.csv"
+    if extra.is_file():
+        inputs.append((extra,"annonces"))
     complete = [path.parent for path in sorted((ROOT / "data" / "external").glob("open_admin_data_*/manifest.json"))
                 if json.loads(path.read_text(encoding="utf-8")).get("status") == "complete"]
     reference = args.reference or (complete[-1] if complete else None)
@@ -44,12 +48,17 @@ def main():
         raise ValueError("Invalid administrative hierarchy")
     deduped, duplicate_rows = deduplicate(before)
     cleaned, rejected = clean(deduped)
+    links = pd.DataFrame(columns=["link_id","record_id","source_code","source_file","source_row","listing_id","relation"])
+    additional = cleaned.source.str.startswith("annonces_")
+    cleaned, overlaps, links = merge_supplied_sales(cleaned.loc[~additional], cleaned.loc[additional])
     final = engineer(enrich(flag_outliers(cleaned), wilayas, communes))
-    removed = pd.concat([duplicate_rows, rejected], ignore_index=True)
-    validate(before, final, removed, wilayas, communes)
+    removed = pd.concat([duplicate_rows, rejected, overlaps], ignore_index=True)
+    validate(before, final, removed, wilayas, communes, links)
     assert all(hashlib.sha256(path.read_bytes()).hexdigest() == digest for path, digest in hashes.items()), "Raw input changed"
     out = ROOT / "data" / "processed"
     out.mkdir(exist_ok=True)
+    links.to_csv(out/"property_source_links.csv",index=False,encoding="utf-8-sig")
+    context_snapshot(ROOT/"data/external/supplied_context",wilayas,communes,out)
     final.to_csv(out / "properties_cleaned.csv", index=False, encoding="utf-8-sig")
     removed.to_csv(out / "removed_records.csv", index=False, encoding="utf-8-sig")
     for transaction in ["sale", "rental", "unknown"]:

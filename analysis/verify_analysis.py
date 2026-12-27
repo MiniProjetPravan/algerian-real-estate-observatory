@@ -21,11 +21,12 @@ from database.connection import connection
 
 # Independent SQL cohort definitions. No Phase 4 retrieval, test or regression helpers are imported.
 COHORTS = {
-    "sale_total": ("price_dzd", "source_code='lkeria' AND transaction_type='sale' AND price_basis='total_sale'"),
-    "sale_per_m2": ("price_per_m2_dzd", "source_code='lkeria' AND transaction_type='sale'"),
-    "sale_land_rate": ("price_dzd", "source_code='lkeria' AND transaction_type='sale' AND type_code='land' AND price_basis='per_m2'"),
-    "rent_monthly": ("price_dzd", "source_code='lkeria' AND transaction_type='rental' AND price_basis='per_month'"),
-    "rent_per_m2_month": ("monthly_rent_per_m2_dzd", "source_code='lkeria' AND transaction_type='rental'"),
+    "sale_total": ("price_dzd", "transaction_type='sale' AND price_basis='total_sale'"),
+    "sale_per_m2": ("price_per_m2_dzd", "transaction_type='sale'"),
+    "sale_advertised_rate": ("price_dzd", "transaction_type='sale' AND price_basis='per_m2'"),
+    "sale_land_rate": ("price_dzd", "transaction_type='sale' AND type_code='land' AND price_basis='per_m2'"),
+    "rent_monthly": ("price_dzd", "transaction_type='rental' AND price_basis='per_month'"),
+    "rent_per_m2_month": ("monthly_rent_per_m2_dzd", "transaction_type='rental'"),
     "supplied_unknown_basis": ("price_dzd", "source_code='house_prices'"),
     "supplied_ratio": ("supplied_ratio", "source_code='house_prices'"),
     "real_estate_raw": ("raw_price", "source_code='real_estate'"),
@@ -141,11 +142,16 @@ def verify_permutation(frame, test, primary):
     pairs = frame[[test["x"], test["y"]]].dropna()
     fail_unless(primary["n"] == len(pairs), f"{test['id']}: n mismatch")
     if primary["status"] != "testé":
-        fail_unless(len(pairs) < 3 or len(pairs) > 9 or pairs.nunique().min() < 2, "Unexpected untestable population")
+        fail_unless(len(pairs) < 3 or pairs.nunique().min() < 2, "Unexpected untestable population")
         return None
     x = pairs.iloc[:, 0].astype(float).to_numpy()
     y = pairs.iloc[:, 1].astype(float).to_numpy()
     effect = float(spearmanr(x, y).statistic)
+    if len(pairs)>9:
+        result=spearmanr(x,y,alternative=test["alternative"])
+        close(primary["rho"],result.statistic,test["id"]+".rho")
+        close(primary["p_value"],result.pvalue,test["id"]+".p")
+        return {"n":len(pairs),"rho":float(result.statistic),"p_exact_scipy":float(result.pvalue),"method":"asymptotic"}
     # SciPy's exact pairings engine permutes one sample. Use absolute rank covariance for two-sided tests,
     # because the production method uses the absolute statistic rather than double the smaller tail.
     x_ranks, y_ranks = rankdata(x), rankdata(y)
@@ -226,7 +232,7 @@ def main():
             fail_unless(stats[key] == {r["label"]: r["n"] for r in cursor.fetchall()}, f"Database {key} discrepancy")
         cursor.execute("SELECT COUNT(*) AS n FROM properties WHERE source_code='lkeria' AND price_placeholder=1 AND (price_dzd IS NOT NULL OR price_per_m2_dzd IS NOT NULL OR monthly_rent_per_m2_dzd IS NOT NULL)")
         fail_unless(cursor.fetchone()["n"] == 0, "A flagged placeholder has a usable price")
-        cursor.execute("SELECT COUNT(*) AS n FROM properties WHERE source_code='lkeria' AND ((transaction_type='sale' AND price_basis='per_m2' AND NOT (price_dzd <=> price_per_m2_dzd)) OR (transaction_type='sale' AND price_basis='total_sale' AND price_dzd IS NOT NULL AND (surface_m2 IS NULL OR price_per_m2_dzd IS NULL OR ABS(price_per_m2_dzd-price_dzd/surface_m2)>0.000001)) OR (transaction_type='rental' AND price_basis='per_month' AND price_dzd IS NOT NULL AND (surface_m2 IS NULL OR monthly_rent_per_m2_dzd IS NULL OR ABS(monthly_rent_per_m2_dzd-price_dzd/surface_m2)>0.000001)))")
+        cursor.execute("SELECT COUNT(*) AS n FROM properties WHERE source_code='lkeria' AND ((transaction_type='sale' AND price_basis='per_m2' AND NOT (price_dzd <=> price_per_m2_dzd)) OR (transaction_type='sale' AND price_basis='total_sale' AND price_dzd IS NOT NULL AND ((surface_m2 IS NULL AND price_per_m2_dzd IS NOT NULL) OR (surface_m2 IS NOT NULL AND (price_per_m2_dzd IS NULL OR ABS(price_per_m2_dzd-price_dzd/surface_m2)>0.000001)))) OR (transaction_type='rental' AND price_basis='per_month' AND price_dzd IS NOT NULL AND ((surface_m2 IS NULL AND monthly_rent_per_m2_dzd IS NOT NULL) OR (surface_m2 IS NOT NULL AND (monthly_rent_per_m2_dzd IS NULL OR ABS(monthly_rent_per_m2_dzd-price_dzd/surface_m2)>0.000001)))))")
         fail_unless(cursor.fetchone()["n"] == 0, "Inconsistent original or derived asking price units")
         checked["price_basis_and_placeholder_checks"] = "passed"
         cursor.execute("SELECT COUNT(*) AS n, COUNT(DISTINCT listing_id) AS ids FROM properties WHERE source_code='lkeria'")
@@ -304,7 +310,7 @@ def main():
         fail_unless(f"../results/figures/{name}" in report, f"Missing report figure: {name}")
         checked["figures"][name] = {"height_px": figure.shape[0], "width_px": figure.shape[1]}
     (ROOT / "results" / "verification.json").write_text(json.dumps(checked, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-    print(f"Audit passed: {checked['database_rows']} MySQL rows, {len(frames)} cohorts, {len(tested)} exact tests with sensitivity, {sum(c['correlation_cells_checked'] for c in checked['cohorts'].values())} correlation cells, {len(FIGURES)} images.")
+    print(f"Audit passed: {checked['database_rows']} MySQL rows, {len(frames)} cohorts, {len(tested)} secondary tests with sensitivity, {sum(c['correlation_cells_checked'] for c in checked['cohorts'].values())} correlation cells, {len(FIGURES)} images.")
 
 
 if __name__ == "__main__":

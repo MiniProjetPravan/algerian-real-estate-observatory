@@ -159,3 +159,11 @@ Do not start Phase 8 until this issue is fully resolved and verified.
 ## Subsequent user clarification
 
 No documentation available; use the original price_dzd as an explicitly unverified price target
+
+## Follow-up prompt
+
+can you assume what those codes might 0,1,2 and change the interface accordingly
+
+## Follow-up prompt
+
+add them to type de bien drop list

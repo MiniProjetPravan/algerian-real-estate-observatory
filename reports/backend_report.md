@@ -1,6 +1,8 @@
 # Phase 5 — Flask backend and REST API report
 
-Current correction: source-specific original DZD and raw numeric metrics are included in the live analytical REST endpoints alongside the previous known-price groups. See [data integration correction](data_integration_fix.md) and the current API documentation.
+Current expansion: 20,393 properties, source links, contextual indicators and two scopes (sale and original) for the REST model. See [dataset expansion report](dataset_expansion.md) and API documentation.
+
+Previous integration baseline: source-specific original DZD and raw metrics were added before the expansion. See [data integration correction](data_integration_fix.md) and the current API documentation.
 
 ## Implementation
 
@@ -29,7 +31,7 @@ All 15 requested endpoints are implemented. The two additional analysis endpoint
 
 ## Security and error handling
 
-All query values are parameterized, and interpolated SQL expressions and identifiers are selected from fixed constants. Pagination is restricted to at most 100 rows per page; dynamic correlation defaults to a 20,000-row cap. Numeric ranges, dates, categories, supported parameters and duplicate query keys are validated. Missing database credentials/connectivity return HTTP 503. Invalid requests return 400; missing records return 404; unexpected failures return 500 with generic messages. Error bodies never expose underlying connection or SQL messages. Logs record endpoint names/status and controlled error classes, and are ignored by Git. API responses use no-store caching headers, and images are served through a fixed filename allowlist. The local development server defaults to loopback, with debug disabled. No authentication or user-management subsystem was introduced.
+All query values are parameterized, and interpolated SQL expressions and identifiers are selected from fixed constants. Pagination is restricted to at most 100 rows per page; dynamic correlation now defaults to a 40,000-row cap. Numeric ranges, dates, categories, supported parameters and duplicate query keys are validated. Missing database credentials/connectivity return HTTP 503. Invalid requests return 400; missing records return 404; unexpected failures return 500 with generic messages. Error bodies never expose underlying connection or SQL messages. Logs record endpoint names/status and controlled error classes, and are ignored by Git. API responses use no-store caching headers, and images are served through a fixed filename allowlist. The local development server defaults to loopback, with debug disabled. No authentication or user-management subsystem was introduced.
 
 ## Actual execution and validation
 
@@ -53,28 +55,28 @@ The statistical parity test compared each live price group against the independe
 
 In addition to Flask's in-process test client, a temporary development server was launched on a free loopback port. Real HTTP requests to `/api/health`, `/`, a filtered property collection and the returned `detail_url` all returned **200**. The filtered request `wilaya=Alger&property_type=Villa&transaction_type=sale&min_surface=80` returned one actual record: a 340 m² villa in Ain Benian with an advertised total price of 120,000,000 DZD. The temporary smoke-test server was stopped after verification. The MySQL server and the existing data remain available locally.
 
-## Actual API KPIs
+## Current expanded API KPIs
 
 The unfiltered `/api/statistics` call returned the following counts from MySQL:
 
 | Metric | Value |
 |---|---:|
-| Total cleaned property observations | 19,885 |
-| Sale observations | 15 |
+| Total cleaned property observations | 20,393 |
+| Sale observations | 7,206 |
 | Rental observations | 7 |
-| Undocumented transaction type | 19,863 |
-| Known standardized prices (including unknown basis) | 10,016 |
-| Comparable known-transaction advertised prices | 16 |
-| Sale per-m² rates | 9 |
+| Undocumented transaction type | 13,180 |
+| Known standardized prices (including unknown basis) | 17,144 |
+| Comparable known-transaction advertised prices | 7,144 |
+| Sale per-m² rates | 7,128 |
 | Monthly rental per-m² rates | 7 |
-| Price placeholders excluded from price calculations | 6 |
-| Observations without a resolved wilaya ID | 2,403 |
-| Observations without a resolved commune ID | 12,403 |
+| Price placeholders excluded from price calculations | 7 |
+| Observations without a resolved wilaya ID | 824 |
+| Observations without a resolved commune ID | 11,899 |
 
-For example, the live price summary returned 3 total sale prices with median 85,000,000 DZD and 7 monthly rental prices with median 150,000 DZD/month. These are advertised amounts from the small available Lkeria sample. Property prices and rates are not pooled between different bases or transactions.
+The current price summary returns 7,087 usable total sale prices with median 35,500,000 DZD and seven monthly rental prices with median 150,000 DZD/month. Asking/source amounts are grouped by transaction and price basis. Property prices and rates are not pooled between different bases or transactions.
 
 ## Limitations and Phase 6 readiness
 
-The filtered API counts all matched observations, including records of uncertain provenance, units or geography; price summaries include only known basis/transaction prices and retain existing flags. Market hypothesis results remain limited by the small Lkeria sample and lack of population indicators; dynamic filters do not imply new hypothesis significance. Publication dates and standardized conditions are frequently unavailable. Reference coordinates are administrative points, so the map API provides point aggregates rather than property locations or polygons. The precomputed snapshots describe the audited Phase 4 instant, and should be regenerated if the underlying database is reimported with a different dataset.
+The filtered API counts all matched observations, including records of uncertain provenance, units or geography; price summaries include only known basis/transaction prices and retain existing flags. The expanded sales sample is geographically concentrated, rental counts remain small and the supplied historical population and contextual indicators have unverified provenance. Dynamic filters do not imply new hypothesis significance. Publication dates and standardized conditions are frequently unavailable. Reference coordinates are administrative points, so the map API provides point aggregates rather than property locations or polygons. The precomputed snapshots describe the audited Phase 4 instant, and should be regenerated if the underlying database is reimported with a different dataset.
 
 The API, endpoint contract, verified JSON data and minimal SPA entry point are available for Phase 6. The interactive frontend and dashboard have not been implemented in this phase. Use `python app.py` to start the backend and `python -m pytest -q tests/test_api.py` to rerun its integration checks.

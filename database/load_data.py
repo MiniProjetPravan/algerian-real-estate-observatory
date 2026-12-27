@@ -15,6 +15,9 @@ SOURCES = [
     ("house_prices", "Supplied house prices CSV (provenance unverified)", None),
     ("real_estate", "Supplied real estate CSV (provenance unverified)", None),
     ("lkeria", "Lkeria public asking-price listings", "https://www.lkeria.com/"),
+    ("annonces_kaggle", "CSV annonces_final - Kaggle label, provenance unverified", None),
+    ("annonces_lkeria", "CSV annonces_final - Lkeria label", "https://www.lkeria.com/"),
+    ("annonces_darrna", "CSV annonces_final - Darrna label", "https://www.darrna.com/"),
     ("open_admin_data", "Open Admin Data administrative reference", "https://openadmindata.org/api/dz/"),
 ]
 
@@ -38,8 +41,8 @@ PROPERTY_FIELDS = {
     "price_per_m2_dzd": "price_per_m2_dzd", "monthly_rent_per_m2_dzd": "monthly_rent_per_m2_dzd",
     "cross_source_duplicate_candidate": "cross_source_duplicate_candidate",
 }
-INTEGERS = {"source_row", "wilaya_code_raw", "rooms", "bathrooms", "floor", "building_age_years", "condition_score", "location_tier", "has_elevator", "has_parking", "has_garden_or_terrace", "has_legal_deed", "code_candidate"}
-DECIMALS = {"raw_price", "price_dzd", "raw_area", "surface_m2", "distance_to_center_km", "price_per_m2_dzd", "monthly_rent_per_m2_dzd", "latitude", "longitude"}
+INTEGERS = {"source_row", "wilaya_code_raw", "rooms", "bathrooms", "floor", "building_age_years", "condition_score", "location_tier", "has_elevator", "has_parking", "has_garden_or_terrace", "has_legal_deed", "code_candidate", "population_2008", "schools", "stops", "year"}
+DECIMALS = {"raw_price", "price_dzd", "raw_area", "surface_m2", "distance_to_center_km", "price_per_m2_dzd", "monthly_rent_per_m2_dzd", "latitude", "longitude", "distance_centre_km", "value"}
 FLAGS = {"price_placeholder", "inconsistent_land_rooms", "invalid_characteristics", "price_outlier", "area_outlier", "extreme_price_screen", "cross_source_duplicate_candidate"}
 DATES = {"publication_date", "last_updated_date", "collection_date"}
 
@@ -119,6 +122,17 @@ def snapshot(properties, reference):
         "communes": (tuple(commune_fields), mapped_rows(communes, commune_fields)),
         "properties": (tuple(PROPERTY_FIELDS), mapped_rows(records, PROPERTY_FIELDS)),
     }
+    supplements = {
+        "property_source_links": ("property_source_links.csv", {name:name for name in
+             ("link_id","record_id","source_code","source_file","source_row","listing_id","relation")}),
+        "wilaya_population": ("wilaya_population.csv", {"wilaya_id":"wilaya_id","population_2008":"population_2008","original_name":"nom"}),
+        "commune_context": ("commune_context.csv", {"commune_id":"commune_id","original_name":"commune",
+               "latitude":"latitude","longitude":"longitude","distance_centre_km":"distance_centre_km","schools":"ecoles","stops":"arrets"}),
+        "economic_indicators": ("economic_indicators.csv", {"indicator_id":"indicator_id","indicator":"indicateur","year":"annee","value":"valeur"}),
+    }
+    for table,(filename,mapping) in supplements.items():
+        file = properties.parent / filename
+        tables[table] = (tuple(mapping), mapped_rows(read_csv(file),mapping) if file.is_file() else [])
     for name, (_, rows) in tables.items():
         keys = [row[0] for row in rows]
         if len(keys) != len(set(keys)) or None in keys:
