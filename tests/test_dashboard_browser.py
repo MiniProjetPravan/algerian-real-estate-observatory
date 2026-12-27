@@ -341,3 +341,40 @@ def test_centime_prices_and_land(page, server):
     page.locator('#global-filters button[type="submit"]').click()
     expected = requests.get(server+"/api/statistics",params={"property_type":"land","min_price":10000000},timeout=15).json()["data"]["counts"]["observations"]
     total_is(page, expected)
+
+
+def test_visual_motion_and_accents(page, server):
+    total_is(page, database_total(server))
+    accents = page.evaluate("""() => [...document.querySelectorAll('.kpi')].map(card =>
+      getComputedStyle(card).borderTopColor)""")
+    assert len(set(accents)) == 4
+    colors = page.evaluate("Chart.getChart('overview-types').data.datasets[0].backgroundColor")
+    assert len(set(colors)) >= 4
+    assert page.evaluate("Chart.getChart('overview-types').config.options.animation.duration") == 480
+    page.wait_for_function("""() => ['overview-types','overview-geo'].every(id => {
+      const chart = Chart.getChart(id);
+      const bar = chart.getDatasetMeta(0).data[0];
+      return Math.abs(bar.x-bar.base)>10 &&
+        Math.abs(bar.x-chart.scales.x.getPixelForValue(chart.data.datasets[0].data[0]))<1;
+    })""")
+    page.screenshot(path=str(ROOT / "logs" / "browser" / "dashboard-visual-polish.png"))
+
+    # Observe an intermediate counter value during a real filtered refresh.
+    page.evaluate("""() => {
+      window.counterValues = [];
+      const node = document.querySelector('#kpi-total');
+      new MutationObserver(() => window.counterValues.push(Number(node.textContent.replace(/[^0-9]/g,''))))
+        .observe(node, {childList:true,subtree:true,characterData:true});
+    }""")
+    page.locator("#filter-type").select_option("land")
+    total_is(page, 2105)
+    assert page.evaluate("window.counterValues.some(v => v > 2105 && v < 20393)")
+    # Reduced motion settles immediately and disables native Chart.js animation.
+    page.emulate_media(reduced_motion="reduce")
+    page.locator("#reset-filters").click()
+    total_is(page, database_total(server))
+    assert page.evaluate("Chart.getChart('overview-types').config.options.animation === false")
+    assert page.evaluate("getComputedStyle(document.querySelector('.view:not([hidden])')).animationName === 'none'")
+    page.set_viewport_size({"width":390,"height":844})
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+    screenshot(page, "dashboard-visual-polish-mobile.png")

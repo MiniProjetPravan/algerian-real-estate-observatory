@@ -1,5 +1,5 @@
 import {getJSON, postJSON} from './api.js';
-import {element, fmt, money, priceTick, setPriceText, setText, typeLabel, characteristics, conditions} from './utils.js';
+import {element, fmt, money, priceTick, chartAnimation, setPriceText, setText, typeLabel, characteristics, conditions} from './utils.js';
 
 export function initPrediction(onChange) {
   const scope=document.getElementById('prediction-scope');
@@ -109,8 +109,8 @@ export function initPrediction(onChange) {
     const labels = {wilaya_id:'Wilaya',commune_id:'Commune',type_code:'Type de bien',surface_m2:'Superficie'};
     if (hasImportance) chart = new Chart(document.getElementById('prediction-importance'), {
       type:'bar', data:{labels:ranked.map(row => labels[row.feature] || characteristics[row.feature] || row.feature),
-        datasets:[{label:'Variation de MAE (DZD)', data:ranked.map(row => row.mean_mae_increase), backgroundColor:'#14877e'}]},
-      options:{indexAxis:'y', responsive:true, maintainAspectRatio:false, animation:false, locale:'fr-FR', scales:{x:{ticks:{callback:value=>priceTick(value)}},y:{ticks:{autoSkip:false,font:{size:10}}}}, plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>money(ctx.raw)}}}}
+        datasets:[{label:'Variation de MAE (DZD)', data:ranked.map(row => row.mean_mae_increase), backgroundColor:'#527f9e',hoverBackgroundColor:'#3c6483',borderRadius:4}]},
+      options:{indexAxis:'y', responsive:true, maintainAspectRatio:false, animation:chartAnimation(), locale:'fr-FR', scales:{x:{ticks:{callback:value=>priceTick(value)}},y:{ticks:{autoSkip:false,font:{size:10}}}}, plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>money(ctx.raw)}}}}
     });
   }
 

@@ -1,8 +1,16 @@
-import { element, finite, fmt, fmtCompact, priceTick, money, typeLabel, characteristicLabel, findMetric } from './utils.js';
+import { element, finite, fmt, fmtCompact, priceTick, money, typeLabel, characteristicLabel, findMetric, chartAnimation } from './utils.js';
 
 const instances = new Map();
-const teal = '#16736e', softTeal = '#48958b', amber = '#b77946', ink = '#314b53', grid = '#e5ebe9';
-const palette = ['#237f78','#70ada6','#a3c9bc','#c9a66c','#597b8e','#829eaa','#d1d9d5','#8f9e9b'];
+const teal = '#21847d', softTeal = '#659d98', amber = '#c28a49', ink = '#314b53', grid = '#e5ebe9';
+const propertyPalette = {
+  apartment:'#25887d', house_code_0:'#25887d', studio:'#6caaa1',
+  villa:'#527caa', house_code_2:'#527caa', villa_floor:'#7e9fbe',
+  duplex:'#648ba6', house_code_1:'#648ba6', land:'#cb9758',
+  commercial:'#a88658', office:'#a88658', building:'#688f83',
+  unfinished_building:'#8a9ba7', warehouse:'#8a9ba7', factory:'#8a9ba7',
+  bungalow:'#85a499', house:'#688f83'
+};
+const propertyColor = group => propertyPalette[group.id] || '#a5b2b0';
 
 function destroy(id) {
   instances.get(id)?.destroy();
@@ -27,7 +35,7 @@ function render(id, config, message = 'Aucune valeur comparable dans ce périmè
 }
 
 function commonOptions() {
-  return {responsive:true, maintainAspectRatio:false, animation:false, locale:'fr-FR',
+  return {responsive:true, maintainAspectRatio:false, animation:chartAnimation(), locale:'fr-FR',
     layout:{padding: {top:5, right:6, bottom:2}},
     plugins:{legend:{display:false, labels:{usePointStyle:true, boxWidth:8, font:{size:12}, color:ink}},
       tooltip:{padding:10, backgroundColor:'#20363c', titleColor:'#fff', bodyColor:'#fff', displayColors:false}}};
@@ -51,19 +59,19 @@ export function priceBar(id, groups, spec, label = group => group.label || 'Non 
   opts.indexAxis = 'y';
   opts.scales = {x:axis(`Médiane (${spec.unit.startsWith('DZD')?'M / Md centimes, base ':''}${spec.unit})`, {callback:value => priceTick(value,spec.unit)}, {beginAtZero:true}), y:categoryAxis()};
   opts.plugins.tooltip.callbacks = {label:context => money(context.raw, spec.unit)};
-  render(id, rows.length ? {type:'bar',data:{labels:rows.map(row=>row.label),datasets:[{label:spec.label,data:rows.map(row=>row.stat.median_dzd),backgroundColor:teal,borderRadius:4,maxBarThickness:27}]},options:opts} : null);
+  render(id, rows.length ? {type:'bar',data:{labels:rows.map(row=>row.label),datasets:[{label:spec.label,data:rows.map(row=>row.stat.median_dzd),backgroundColor:id==='characteristic-types'?rows.map(row=>propertyColor(row.group)):teal,hoverBackgroundColor:'#115f59',borderRadius:5,maxBarThickness:27}]},options:opts} : null);
 }
 
-export function countBar(id, groups, label = group => group.label || 'Non renseigné', max = 14) {
+export function countBar(id, groups, label = group => group.label || 'Non renseigné', max = 14, color = () => softTeal) {
   const rows = groups.filter(group => group.counts.observations > 0).slice(0,max);
   const opts = commonOptions(); opts.indexAxis='y';
   opts.scales = {x:axis('Observations',{precision:0,callback:value=>fmtCompact(value)},{beginAtZero:true}),y:categoryAxis()};
   opts.plugins.tooltip.callbacks = {label:ctx=>`${fmt(ctx.raw)} observations`};
-  render(id, rows.length ? {type:'bar',data:{labels:rows.map(label),datasets:[{data:rows.map(row=>row.counts.observations),backgroundColor:softTeal,borderRadius:4,maxBarThickness:27}]},options:opts} : null,'Aucune observation dans ce périmètre.');
+  render(id, rows.length ? {type:'bar',data:{labels:rows.map(label),datasets:[{data:rows.map(row=>row.counts.observations),backgroundColor:rows.map(color),hoverBackgroundColor:'#3c716e',borderRadius:5,maxBarThickness:27}]},options:opts} : null,'Aucune observation dans ce périmètre.');
 }
 
 export function typesDonut(id, groups) {
-  countBar(id, groups, group=>typeLabel(group.id), groups.length);
+  countBar(id, groups, group=>typeLabel(group.id), groups.length, propertyColor);
 }
 
 export function histogram(id, histogramRows, spec) {
@@ -78,7 +86,7 @@ export function histogram(id, histogramRows, spec) {
   const opts=commonOptions();
   opts.scales={x:{...categoryAxis(`Intervalles logarithmiques (${spec.unit})`),ticks:{color:ink,font:{size:11},maxRotation:50,maxTicksLimit:12,autoSkip:true}},y:axis('Effectif',{precision:0},{beginAtZero:true})};
   opts.plugins.tooltip.callbacks={title:ctx=>{const b=bins[ctx[0].dataIndex];return `${money(b.lower_dzd,spec.unit)} à < ${money(b.upper_dzd,spec.unit)}`;},label:ctx=>`${fmt(ctx.raw)} observations`};
-  render(id,{type:'bar',data:{labels:bins.map(b=>`${priceTick(b.lower_dzd,spec.unit)}–${priceTick(b.upper_dzd,spec.unit)}`),datasets:[{label:'Effectif',data:bins.map(b=>b.observations),backgroundColor:teal,borderColor:'#fff',borderWidth:1,barPercentage:1,categoryPercentage:1}]},options:opts});
+  render(id,{type:'bar',data:{labels:bins.map(b=>`${priceTick(b.lower_dzd,spec.unit)}–${priceTick(b.upper_dzd,spec.unit)}`),datasets:[{label:'Effectif',data:bins.map(b=>b.observations),backgroundColor:'#648da9',hoverBackgroundColor:'#476f90',borderColor:'#fff',borderWidth:1,barPercentage:1,categoryPercentage:1}]},options:opts});
 }
 
 function logFit(points) {
@@ -99,11 +107,11 @@ export function scatter(id, points, spec, truncated, fullFit) {
     .map(point=>({x:point[xField],y:point[spec.field],flag:point.extreme_price_screen}));
   if(!data.length) {render(id,null);return {count:0,fit:null};}
   const fit=fullFit || (truncated ? null : logFit(data));
-  const datasets=[{label:'Montant source',data:data.filter(p=>!p.flag),backgroundColor:teal,pointRadius:5,pointHoverRadius:7}];
+  const datasets=[{label:'Montant source',data:data.filter(p=>!p.flag),backgroundColor:'rgba(33,132,125,.72)',pointRadius:5,pointHoverRadius:7}];
   if(data.some(p=>p.flag)) datasets.push({label:'Prix extrême signalé',data:data.filter(p=>p.flag),backgroundColor:amber,pointRadius:6,pointHoverRadius:8});
   if(fit) {
     const low=Math.min(...data.map(p=>p.x)),high=Math.max(...data.map(p=>p.x));
-    datasets.push({label:'Ajustement log-log descriptif',data:[low,high].map(x=>({x,y:Math.exp(fit.intercept+fit.slope*Math.log(x))})),showLine:true,pointRadius:0,pointHoverRadius:0,borderColor:'#586f7d',borderDash:[5,4],borderWidth:2});
+    datasets.push({label:'Ajustement log-log descriptif',data:[low,high].map(x=>({x,y:Math.exp(fit.intercept+fit.slope*Math.log(x))})),showLine:true,pointRadius:0,pointHoverRadius:0,borderColor:'#54789c',borderDash:[5,4],borderWidth:2});
   }
   const opts=commonOptions();opts.plugins.legend.display=true;opts.plugins.legend.position='bottom';
   opts.scales={x:axis(`Superficie (${xUnit}) · échelle log.`,{callback:value=>fmtCompact(value)},{type:'logarithmic'}),y:axis(`${spec.unit} · échelle log.`,{callback:value=>priceTick(value,spec.unit)},{type:'logarithmic'})};

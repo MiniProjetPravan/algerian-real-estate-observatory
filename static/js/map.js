@@ -1,7 +1,7 @@
 import { getJSON } from './api.js';
 import { element, finite, fmt, money, priceShort, findMetric } from './utils.js';
 
-const palette = ['#c8e5db','#8bc6b6','#4d9f90','#207d73','#11554f'];
+const palette = ['#dcece4','#a9d5c7','#66b2a3','#2d9285','#176961'];
 const missingColor = '#d0dbd5';
 
 function colorScale(values, metric, spec) {

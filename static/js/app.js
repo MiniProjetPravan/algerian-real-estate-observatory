@@ -5,7 +5,7 @@ import {initMap} from './map.js';
 import {initPrediction} from './prediction.js';
 import {boxplot, countBar, heatmap, histogram, priceBar, scatter, typesDonut} from './charts.js';
 import {bands, characteristicLabel, characteristics, element, findMetric, finite,
-  fmt, metricSpec, money, setPriceText, pLabel, setText, typeLabel} from './utils.js';
+  fmt, metricSpec, money, setPriceText, animateKpi, pLabel, setText, typeLabel} from './utils.js';
 
 let filters = {}, active = 'vue-ensemble', mode = 'sale', revision = 0;
 const modeSelect = document.getElementById('analysis-mode');
@@ -41,13 +41,13 @@ function qualityList(id, entries){
 function priceCards(data, segment) {
   const totalSpec=metricSpec(segment,'total'),rateSpec=metricSpec(segment,'rate');
   const total=findMetric(data.prices,totalSpec),rate=findMetric(data.prices,rateSpec),counts=data.counts;
-  setText('kpi-total',fmt(counts.observations));
+  animateKpi('kpi-total',counts.observations,value=>setText('kpi-total',fmt(Math.round(value))));
   const short=segment==='supplied'?'CSV logements (base inconnue)':segment==='raw'?'CSV immobilier (unité inconnue)':segment==='sale'?'vente totale':'loyer mensuel';
   setText('kpi-median-label',`Prix médian · ${short}`);
-  setPriceText('kpi-median',total?.median_dzd,totalSpec.unit);
+  animateKpi('kpi-median',total?.median_dzd,value=>setPriceText('kpi-median',value,totalSpec.unit),totalSpec.unit);
   setText('kpi-rate-label',segment==='raw'?'Montant par surface':`Médiane · ${rateSpec.label}`);
-  setPriceText('kpi-rate',segment==='raw'?null:rate?.median_dzd,rateSpec.unit);
-  setText('kpi-wilayas',fmt(counts.distinct_wilayas));
+  animateKpi('kpi-rate',segment==='raw'?null:rate?.median_dzd,value=>setPriceText('kpi-rate',value,rateSpec.unit),rateSpec.unit);
+  animateKpi('kpi-wilayas',counts.distinct_wilayas,value=>setText('kpi-wilayas',fmt(Math.round(value))));
   qualityList('quality-list', [['Montants CSV logements (DZD)',counts.supplied_dzd_count],['Montants CSV immobilier (bruts)',counts.raw_source_count],['Prix Lkeria comparables',counts.comparable_prices],['Transactions non renseignées',counts.unknown_transactions],['Prix de substitution',counts.price_placeholders],['Sans wilaya appariée',counts.without_wilaya],['Montants extrêmes signalés',counts.extreme_prices]]);
 }
 

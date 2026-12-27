@@ -34,6 +34,51 @@ export function setPriceText(id, value, unit='DZD') {
   node.textContent = priceShort(value,unit);
   if (finite(value) && unit.startsWith('DZD')) node.append(element('span','price-equivalent',` (${currency.format(value)} ${unit})`));
 }
+// Presentation-only motion. Cancel a pending counter when its filter changes.
+const kpiMotion = new Map();
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+export const reducedMotion = () => motionPreference.matches;
+export const chartAnimation = () => reducedMotion() ? false : {duration:480,easing:'easeOutQuart'};
+motionPreference.addEventListener('change', () => {
+  // Stop an in-flight chart transition when the OS/browser preference changes.
+  if (reducedMotion() && window.Chart) {
+    for (const chart of Object.values(window.Chart.instances)) {
+      chart.stop();
+      chart.options.animation = false;
+      chart.update('none');
+    }
+  }
+});
+
+export function animateKpi(id, value, render, unit='') {
+  const prior = kpiMotion.get(id);
+  if (prior?.frame) cancelAnimationFrame(prior.frame);
+  const start = prior?.unit === unit && finite(prior.current) ? prior.current : 0;
+  const state = {current:start, unit, frame:0};
+  kpiMotion.set(id,state);
+  const finish = () => {
+    state.current = value;
+    state.frame = 0;
+    render(value);
+  };
+  if (reducedMotion() || !finite(value) || start === value) {
+    finish();
+    return;
+  }
+  const began = performance.now();
+  const step = now => {
+    const progress = Math.min(1,(now-began)/620);
+    if (progress >= 1 || reducedMotion()) {
+      finish();
+      return;
+    }
+    state.current = start+(value-start)*(1-(1-progress)**3);
+    render(state.current);
+    state.frame = requestAnimationFrame(step);
+  };
+  state.frame = requestAnimationFrame(step);
+}
+
 export const priceInputScale = unit => ({DZD:1,million:10000,milliard:10000000})[unit] || 1;
 export function priceInputToDzd(value, scale) {
   const [whole, fraction=''] = value.split('.');
