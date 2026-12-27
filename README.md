@@ -14,7 +14,13 @@ Mini-projet universitaire USTHB (2026), réalisé en équipe pour construire un 
 
 ## 3. Les noms des étudiants
 
-Équipe MiniProjetPravan. Les noms complets des étudiants restent à fournir par l’équipe.
+Équipe MiniProjetPravan.
+
+- Chaabane Aymen
+- Sahari Celina lydia
+- Berkani Elissa
+- Benamer ines maya
+- Baaziz hiba tou allah
 
 ## 4. Les concepts clés utilisés
 
