@@ -14,7 +14,34 @@ export const characteristics = {population_2008:'Population 2008',schools:'Écol
 export const finite = value => typeof value === 'number' && Number.isFinite(value);
 export const fmt = value => finite(value) ? numeric.format(value) : '—';
 export const fmtCompact = value => finite(value) ? compact.format(value) : '—';
-export const money = (value, unit = 'DZD') => finite(value) ? `${currency.format(value)} ${unit}` : '—';
+// One million centimes equals 10,000 DZD. API values remain in DZD.
+const centimeNumber = new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 4});
+export function priceShort(value, unit = 'DZD') {
+  if (!finite(value)) return '—';
+  if (!unit.startsWith('DZD')) return `${fmt(value)} ${unit}`;
+  const magnitude = Math.abs(value);
+  const scale = magnitude >= 1e7 ? 1e7 : magnitude >= 1e4 ? 1e4 : .01;
+  const amount = value / scale;
+  const label = scale === 1e7 ? 'milliard' : scale === 1e4 ? 'million' : 'centime';
+  return `${centimeNumber.format(amount)} ${label}${Math.abs(amount)>1?'s':''}${scale===.01?'':' de centimes'}${unit.slice(3)}`;
+}
+export const money = (value, unit = 'DZD') => finite(value) ? (unit.startsWith('DZD') ? `${priceShort(value,unit)} (${currency.format(value)} ${unit})` : priceShort(value,unit)) : '—';
+export function priceTick(value, unit = 'DZD') {
+  return priceShort(value, unit).replace(/ milliards? de centimes/g,' Md c').replace(/ millions? de centimes/g,' M c').replace(/ centimes?/g,' c');
+}
+export function setPriceText(id, value, unit='DZD') {
+  const node = document.getElementById(id);
+  node.textContent = priceShort(value,unit);
+  if (finite(value) && unit.startsWith('DZD')) node.append(element('span','price-equivalent',` (${currency.format(value)} ${unit})`));
+}
+export const priceInputScale = unit => ({DZD:1,million:10000,milliard:10000000})[unit] || 1;
+export function priceInputToDzd(value, scale) {
+  const [whole, fraction=''] = value.split('.');
+  const numerator = BigInt(whole+fraction)*BigInt(scale);
+  const divisor = 10n**BigInt(fraction.length);
+  const remainder = (numerator%divisor).toString().padStart(fraction.length,'0').replace(/0+$/,'');
+  return `${numerator/divisor}${remainder?'.'+remainder:''}`;
+}
 export const dateLabel = value => value ? new Intl.DateTimeFormat('fr-FR', {dateStyle:'medium', timeZone:'UTC'}).format(new Date(value)) : '—';
 export const pLabel = value => finite(value) ? (value < .0001 ? '< 0,0001' : value.toFixed(4).replace('.', ',')) : '—';
 export const typeLabel = value => value === null || value === undefined ? 'Non renseigné' : types[value] || value;

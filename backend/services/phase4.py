@@ -11,8 +11,8 @@ from backend.utils.filters import where
 from backend.utils.responses import ApiError
 from .db import cursor
 
-ARTIFACTS = {"statistics.json", "hypotheses.json", "verification.json"}
-FIGURES = ("histogrammes.png", "comparaisons.png", "couverture.png", "regressions.png", "correlations.png")
+ARTIFACTS = {"statistics.json", "hypotheses.json", "verification.json", "active_hypotheses.json"}
+FIGURES = ("histogrammes.png", "comparaisons.png", "couverture.png", "regressions.png", "correlations.png", "hypothesis_H1.png", "hypothesis_H2.png", "hypothesis_H3.png")
 POPULATIONS = {"sale_total", "sale_per_m2", "sale_advertised_rate", "sale_land_rate", "rent_monthly", "rent_per_m2_month", "supplied_unknown_basis", "supplied_ratio", "real_estate_raw"}
 POPULATION_PREDICATES = {
     "sale_total": "p.transaction_type='sale' AND p.price_basis='total_sale'",

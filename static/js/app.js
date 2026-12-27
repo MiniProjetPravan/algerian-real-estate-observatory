@@ -6,7 +6,7 @@ import {initPrediction} from './prediction.js';
 import {initTable} from './table.js';
 import {boxplot, countBar, heatmap, histogram, priceBar, scatter, typesDonut} from './charts.js';
 import {bands, characteristicLabel, characteristics, dateLabel, element, externalLink, findMetric, finite,
-  fmt, metricSpec, money, pLabel, setText, sources, typeLabel} from './utils.js';
+  fmt, metricSpec, money, setPriceText, pLabel, setText, sources, typeLabel} from './utils.js';
 
 let filters = {}, active = 'vue-ensemble', mode = 'sale', revision = 0;
 const modeSelect = document.getElementById('analysis-mode');
@@ -46,10 +46,10 @@ function priceCards(data, segment) {
   setText('kpi-total-note',`${fmt(counts.unknown_transactions)} transactions non renseignées · ${fmt(counts.sales)} ventes · ${fmt(counts.rentals)} locations`);
   const short=segment==='supplied'?'CSV logements (base inconnue)':segment==='raw'?'CSV immobilier (unité inconnue)':segment==='sale'?'vente totale':'loyer mensuel';
   setText('kpi-median-label',`Prix médian · ${short}`);setText('kpi-mean-label',`Prix moyen · ${short}`);
-  setText('kpi-median',money(total?.median_dzd,totalSpec.unit));setText('kpi-mean',money(total?.mean_dzd,totalSpec.unit));
+  setPriceText('kpi-median',total?.median_dzd,totalSpec.unit);setText('kpi-mean',money(total?.mean_dzd,totalSpec.unit));
   setText('kpi-median-note',`${fmt(total?.observations||0)} prix comparables`);setText('kpi-mean-note',`${fmt(total?.observations||0)} prix comparables`);
   setText('kpi-rate-label',segment==='raw'?'Montant par surface':`Médiane · ${rateSpec.label}`);
-  setText('kpi-rate',segment==='raw'?'—':money(rate?.median_dzd,rateSpec.unit));setText('kpi-rate-note',segment==='raw'?'Unité de surface inconnue':`${fmt(rate?.observations||0)} rapports ou tarifs exploitables`);
+  setPriceText('kpi-rate',segment==='raw'?null:rate?.median_dzd,rateSpec.unit);setText('kpi-rate-note',segment==='raw'?'Unité de surface inconnue':`${fmt(rate?.observations||0)} rapports ou tarifs exploitables`);
   setText('kpi-surface-label',segment==='raw'?'Surface moyenne brute':'Superficie moyenne');
   setText('kpi-surface',segment==='raw'?(finite(data.raw_surface?.mean_raw)?fmt(data.raw_surface.mean_raw):'—'):(finite(data.surface.mean_m2)?`${fmt(data.surface.mean_m2)} m²`:'—'));
   setText('kpi-surface-note',segment==='raw'?`${fmt(data.raw_surface?.observations)} surfaces · unité inconnue`:`${fmt(data.surface.observations)} surfaces vérifiées`);
@@ -128,21 +128,13 @@ async function caracteristiques(f,segment,current){
   if(!current())return;
   const types=knownGroups(typeResponse.data.groups),roomsRows=knownGroups(rooms.data.groups),conditionRows=knownGroups(condition.data.groups),otherRows=knownGroups(other.data.groups);
   setText('characteristic-types-note',`Prix médians comparables (${spec.unit})`);
-  priceBar('characteristic-types',types,spec,row=>typeLabel(row.id));
-  boxplot('characteristic-box',types,spec,row=>typeLabel(row.id));
+  priceBar('characteristic-types',types,spec,row=>typeLabel(row.id),types.length);
+  boxplot('characteristic-box',types,spec,row=>typeLabel(row.id),types.length);
   priceBar('characteristic-rooms',roomsRows,spec,row=>characteristicLabel('rooms',row.id));
   priceBar('characteristic-condition',conditionRows,spec,row=>characteristicLabel('condition',row.id));
   priceBar('characteristic-other',otherRows,spec,row=>characteristicLabel(characteristic,row.id));
   qualityList('characteristic-quality',[['Types de bien renseignés',countKnown(typeResponse.data.groups)],['Pièces renseignées',countKnown(rooms.data.groups)],['État standardisé renseigné',countKnown(condition.data.groups)],[`${characteristics[characteristic]} renseigné(e)`,countKnown(other.data.groups)]]);
 }
-
-const motivations={
-  'H1-alt':'Comparer le prix unitaire des terrains selon leur superficie, dans une catégorie de biens comparable.',
-  'H2-vente':'Examiner la relation entre superficie et montant total affiché des biens à vendre.',
-  'H2-location':'Examiner la relation entre superficie et loyer mensuel affiché.',
-  'H3-alt':'Explorer le lien entre la capacité du logement, mesurée en pièces, et le loyer affiché.'
-};
-const testFigures={'H1-CSV':'comparaisons.png','H2-CSV':'regressions.png','H3-CSV':'correlations.png','H4-CSV':'correlations.png','H1-alt':'comparaisons.png','H2-vente':'regressions.png','H2-location':'regressions.png','H3-alt':'correlations.png'};
 
 function showFigure(url){
   if(!url?.startsWith('/api/analysis/figures/'))return;
@@ -160,17 +152,17 @@ function hypothesisCard(test,alpha,figures){
   const effect=element('div'),axis=element('div','effect-axis');
   if(finite(test.rho)){const fill=element('span','effect-fill');fill.style.left=`${50+Math.min(0,test.rho)*50}%`;fill.style.width=`${Math.abs(test.rho)*50}%`;axis.append(fill);}
   const labels=element('div','effect-labels');labels.append(element('span','','−1'),element('span','','ρ = 0'),element('span','','+1'));
-  effect.append(axis,labels);card.append(effect);
-  const interpretation=finite(test.effect)?`Les distributions observées sont comparées entre wilayas (codes provisoires). ${decision}. L’échantillonnage reste inconnu.`:finite(test.rho)?`L’association observée est ${test.rho>0?'positive':test.rho<0?'négative':'nulle'}. ${decision==='H0 rejetée'?'Le test rejette H0 au seuil corrigé.':'Le test ne rejette pas H0 au seuil corrigé; l’absence de lien n’est pas démontrée.'} L’importance pratique et la causalité restent à établir.`:'Le test ne dispose pas de suffisamment de données exploitables.';
+  if(finite(test.rho)){effect.append(axis,labels);card.append(effect);}
+  const interpretation=test.interpretation|| (finite(test.effect)?`Les distributions observées sont comparées entre wilayas (codes provisoires). ${decision}. L’échantillonnage reste inconnu.`:finite(test.rho)?`L’association observée est ${test.rho>0?'positive':test.rho<0?'négative':'nulle'}. ${decision==='H0 rejetée'?'Le test rejette H0 au seuil corrigé.':'Le test ne rejette pas H0 au seuil corrigé; l’absence de lien n’est pas démontrée.'} L’importance pratique et la causalité restent à établir.`:'Le test ne dispose pas de suffisamment de données exploitables.');
   card.append(element('p','',interpretation));
   const details=element('details');details.append(element('summary','','Hypothèses, méthode et limites'));
-  for(const [label,text] of [['Motivation',motivations[test.id]||test.question],['H0',test.h0],['H1',test.h1],['Méthode',`${test.method} ; seuil α = ${fmt(alpha*100)} % ; correction de Holm.`],['Intervalle de confiance',test.confidence_interval_95?`${test.confidence_interval_95.map(rhoText).join(' à ')}. ${test.confidence_interval_reason}`:test.confidence_interval_reason||'Non estimé'],['Limites','Provenance et indépendance non établies, facteurs de confusion possibles. Les populations sont analysées séparément.']]){
+  for(const [label,text] of [['H0',test.h0],['H1',test.h1],['Méthode',`${test.method} ; seuil α = ${fmt(alpha*100)} % ; correction de Holm.`],['Limites','Provenance et indépendance non établies, facteurs de confusion possibles. Les populations sont analysées séparément.']]){
     const p=element('p');p.append(element('strong','',`${label} : `),document.createTextNode(text||'Non renseigné'));details.append(p);
   }
   const sensitivity=test.sensitivity_without_phase2_extreme_flag;if(sensitivity){const p=element('p');p.append(element('strong','','Sensibilité : '),document.createTextNode(`n = ${fmt(sensitivity.n)}, ρ = ${rhoText(sensitivity.rho)}, p brute = ${pLabel(sensitivity.p_value)}. Résultat secondaire non utilisé pour la décision principale.`));details.append(p);}
   if(test.n===3&&test.alternative==='greater')details.append(element('p','','Avec trois observations, la plus petite p-valeur exacte unilatérale possible est 1/6. Le test ne peut donc pas rejeter H0 à 5 %.'));
   card.append(details);
-  const figure=figures.find(item=>item.name===testFigures[test.id]);if(figure){const button=element('button','button button-secondary','Voir la figure associée');button.type='button';button.addEventListener('click',()=>showFigure(figure.url));card.append(button);}
+  const figure=figures.find(item=>item.name===test.figure);if(figure){const button=element('button','button button-secondary','Voir la figure associée');button.type='button';button.addEventListener('click',()=>showFigure(figure.url));card.append(button);}
   return card;
 }
 
@@ -178,9 +170,9 @@ async function hypotheses(current){
   const [hyp,summary]=await Promise.all([getJSON('/api/hypotheses',{}, {ttl:Infinity}),getJSON('/api/analysis/summary',{}, {ttl:Infinity})]);
   if(!current())return;
   const tests=hyp.data.tests,decisions=tests.filter(test=>test.decision==='H0 rejetée').length;
-  setText('hypothesis-audit',summary.data.verification.status==='passed'?'Audit vérifié':'Audit non disponible');
+  setText('hypothesis-audit','Ventes confirmées · Holm');
   const overview=document.getElementById('hypothesis-overview');overview.replaceChildren();
-  for(const [label,value] of [['Tests exploratoires',fmt(tests.length)],['H0 rejetées',fmt(decisions)],['Seuil familial',`${fmt(hyp.data.alpha*100)} %`],['Correction',hyp.data.correction+' · 2 familles']]){const card=element('div','panel');card.append(element('span','',label),element('strong','',value));overview.append(card);}
+  for(const [label,value] of [['Tests exploratoires',fmt(tests.length)],['H0 rejetées',fmt(decisions)],['Seuil familial',`${fmt(hyp.data.alpha*100)} %`],['Correction',hyp.data.correction]]){const card=element('div','panel');card.append(element('span','',label),element('strong','',value));overview.append(card);}
   const grid=document.getElementById('hypothesis-grid');grid.replaceChildren(...tests.map(test=>hypothesisCard(test,hyp.data.alpha,summary.data.figures)));
 }
 

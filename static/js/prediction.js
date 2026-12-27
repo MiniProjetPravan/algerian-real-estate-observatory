@@ -1,5 +1,5 @@
 import {getJSON, postJSON} from './api.js';
-import {element, fmt, money, setText, typeLabel, characteristics, conditions} from './utils.js';
+import {element, fmt, money, priceTick, setPriceText, setText, typeLabel, characteristics, conditions} from './utils.js';
 
 export function initPrediction(onChange) {
   const scope=document.getElementById('prediction-scope');
@@ -86,8 +86,12 @@ export function initPrediction(onChange) {
   function renderMetrics(data, importance) {
     const ready = data.status === 'ready';
     setText('prediction-status-title', ready ? `Modèle disponible · ${data.selected_model}` : 'Entraînement impossible avec les données actuelles');
-    setText('prediction-status-text', ready ? (data.scope==='sale'?'Modèle de ventes résidentielles, sélectionné par validation croisée sur des groupes distincts.':'Modèle du montant DZD fourni, transaction et base inconnues.')
+    setText('prediction-status-text', ready ? (data.scope==='sale'?'Ventes résidentielles uniquement. Estimation Terrain indisponible.':'Modèle du montant DZD fourni, transaction et base inconnues.')
       : `${fmt(data.audit.eligible_rows)} annonces admissibles sur ${fmt(data.audit.mysql_rows)} observations. Au moins ${fmt(data.audit.minimum_rows)} annonces et ${fmt(data.audit.minimum_groups)} groupes sont requis.`);
+    if (ready) {
+      const test = data.models[data.selected_model]?.test;
+      if (test) document.getElementById('prediction-status-text').append(` Erreur absolue moyenne : ${money(test.mae)} · R² : ${fmt(test.r2)}.`);
+    }
     setText('prediction-sample', `Entraînement : ${fmt(data.training_rows)} · Test : ${fmt(data.testing_rows)}`);
     const rows = document.getElementById('prediction-metrics');
     rows.replaceChildren();
@@ -107,7 +111,7 @@ export function initPrediction(onChange) {
     if (hasImportance) chart = new Chart(document.getElementById('prediction-importance'), {
       type:'bar', data:{labels:ranked.map(row => labels[row.feature] || characteristics[row.feature] || row.feature),
         datasets:[{label:'Variation de MAE (DZD)', data:ranked.map(row => row.mean_mae_increase), backgroundColor:'#14877e'}]},
-      options:{indexAxis:'y', responsive:true, maintainAspectRatio:false, animation:false, locale:'fr-FR', scales:{y:{ticks:{autoSkip:false,font:{size:10}}}}, plugins:{legend:{display:false}}}
+      options:{indexAxis:'y', responsive:true, maintainAspectRatio:false, animation:false, locale:'fr-FR', scales:{x:{ticks:{callback:value=>priceTick(value)}},y:{ticks:{autoSkip:false,font:{size:10}}}}, plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>money(ctx.raw)}}}}
     });
   }
 
@@ -127,8 +131,8 @@ export function initPrediction(onChange) {
     fields.disabled = true;
     try {
       const result = (await postJSON('/api/predict?scope='+scope.value, data)).data;
-      setText('prediction-total', money(result.estimated_price_dzd));
-      setText('prediction-rate', money(result.estimated_price_per_m2_dzd, 'DZD/m² (ratio)'));
+      setPriceText('prediction-total', result.estimated_price_dzd);
+      setPriceText('prediction-rate', result.estimated_price_per_m2_dzd, 'DZD/m² (ratio)');
     } catch (err) { error.textContent = err.message; error.hidden = false; }
     finally { submitting = false; fields.disabled = false; }
   });

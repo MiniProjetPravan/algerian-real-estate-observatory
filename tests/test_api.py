@@ -232,12 +232,14 @@ def test_dynamic_aggregates_and_map(client):
 
 def test_precomputed_and_dynamic_analysis(client):
     stats = json.loads((ROOT / "results" / "statistics.json").read_text(encoding="utf-8"))
-    hypotheses = json.loads((ROOT / "results" / "hypotheses.json").read_text(encoding="utf-8"))
+    hypotheses = json.loads((ROOT / "results" / "active_hypotheses.json").read_text(encoding="utf-8"))
     hyp = get(client, "/api/hypotheses")
     assert hyp["data"] == hypotheses and hyp["meta"]["mode"] == "precomputed"
+    assert [test["id"] for test in hypotheses["tests"]] == ["H1", "H2", "H3"]
+    assert all(test["population"] == "sale_total" for test in hypotheses["tests"])
     summary = get(client, "/api/analysis/summary")
     assert summary["data"]["statistics"] == stats and summary["meta"]["mode"] == "precomputed"
-    assert len(summary["data"]["figures"]) == 5
+    assert len(summary["data"]["figures"]) == 8
     png = client.get(summary["data"]["figures"][0]["url"])
     assert png.status_code == 200 and png.mimetype == "image/png" and png.data.startswith(b"\x89PNG")
     correlations = get(client, "/api/analysis/correlations")
@@ -321,3 +323,30 @@ def test_expansion_context_and_lineage(client):
     assert row["transaction_type"]=="sale" and row["price_dzd"]>0
     detail=get(client,row["detail_url"])["data"]
     assert any(link["source_code"]=="annonces_kaggle" for link in detail["source_links"])
+
+def test_active_hypotheses_against_mysql(client):
+    from collections import defaultdict
+    from scipy.stats import kruskal, spearmanr
+
+    rows = sql("""SELECT wilaya_name, type_code, surface_m2, price_dzd
+                  FROM property_details WHERE transaction_type='sale'
+                  AND price_basis='total_sale' AND price_dzd>0""")
+    tests = {test["id"]: test for test in get(client, "/api/hypotheses")["data"]["tests"]}
+    for key, dimension in [("H1", "wilaya_name"), ("H3", "type_code")]:
+        groups = defaultdict(list)
+        for row in rows:
+            if row[dimension]:
+                groups[row[dimension]].append(float(row["price_dzd"]))
+        eligible = {name: values for name, values in groups.items() if len(values) >= 10}
+        statistic, p = kruskal(*eligible.values())
+        assert tests[key]["groups"] == {name: len(values) for name, values in eligible.items()}
+        assert tests[key]["statistic"] == pytest.approx(statistic)
+        assert tests[key]["p_value"] == pytest.approx(p, abs=0)
+        assert tests[key]["effect"] == pytest.approx(max(0, (statistic-len(eligible)+1)/(tests[key]["n"]-len(eligible))))
+    pairs = [(float(row["surface_m2"]),float(row["price_dzd"])) for row in rows if row["surface_m2"] and row["surface_m2"] > 0]
+    rho, p = spearmanr(*zip(*pairs))
+    assert tests["H2"]["n"] == len(pairs)
+    assert tests["H2"]["rho"] == pytest.approx(rho)
+    assert tests["H2"]["p_value"] == pytest.approx(p, abs=0)
+    assert all(test["decision"] == "H0 rejetée" for test in tests.values())
+    assert sql("SELECT COUNT(*) AS n FROM properties WHERE type_code='land'")[0]["n"] == 2105

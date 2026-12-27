@@ -65,7 +65,7 @@ def correlations():
 @bp.get("/hypotheses")
 def hypotheses():
     check_parameters(request.args, set())
-    return response(phase4.artifact("hypotheses.json"), mode="precomputed", scope=SNAPSHOT_SCOPE)
+    return response(phase4.artifact("active_hypotheses.json"), mode="precomputed", scope="Three active tests on confirmed total sale prices; independent of live REST filters.")
 
 
 @bp.get("/analysis/summary")

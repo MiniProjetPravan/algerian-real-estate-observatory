@@ -1,5 +1,5 @@
 import { getJSON } from './api.js';
-import { element, finite, fmt, money, fmtCompact, findMetric } from './utils.js';
+import { element, finite, fmt, money, priceShort, findMetric } from './utils.js';
 
 const palette = ['#c8e5db','#8bc6b6','#4d9f90','#207d73','#11554f'];
 const missingColor = '#d0dbd5';
@@ -18,7 +18,7 @@ function colorScale(values, metric, spec) {
   }
   if(metric==='count') thresholds=[...new Set(thresholds.map(Math.ceil))];
   const colors=thresholds.map((_,i)=>palette[Math.round(i*4/Math.max(1,thresholds.length-1))]);
-  const display=value=>metric==='count'?fmt(value):`${fmtCompact(value)} ${spec.unit}`;
+  const display=value=>metric==='count'?fmt(value):priceShort(value,spec.unit);
   return {color:value=>{if(!finite(value)||value<=0)return missingColor;let i=thresholds.findIndex(t=>value<=t);return colors[i<0?colors.length-1:i];},
     entries:thresholds.map((threshold,i)=>({color:colors[i],label:i===0?`≤ ${display(threshold)}`:`> ${display(thresholds[i-1])} – ${display(threshold)}`})),
     note:log?'Classes logarithmiques':thresholds.length>1?'Classes sur les valeurs observées':''};

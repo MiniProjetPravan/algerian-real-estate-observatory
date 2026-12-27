@@ -91,7 +91,12 @@ def ready(page, section):
 
 
 def navigate(page, section):
-    page.locator(f'[data-nav="{section}"]').click()
+    if section in {"superficies", "caracteristiques"}:
+        page.locator('[data-nav="geographie"]').click()
+        ready(page, "geographie")
+        page.locator(f'[data-market-tab="{section}"]').click()
+    else:
+        page.locator(f'[data-nav="{section}"]').click()
     ready(page, section)
 
 
@@ -135,13 +140,14 @@ def test_navigation_modes_charts_and_hypotheses(page, server):
     screenshot(page, "dashboard-surfaces.png")
     navigate(page,"caracteristiques")
     assert page.evaluate("!!Chart.getChart(document.getElementById('characteristic-box'))")
+    page.locator('#view-caracteristiques .secondary-details summary').click()
     page.locator('#other-characteristic').select_option('has_parking')
     ready(page,"caracteristiques")
     navigate(page,"hypotheses")
     audited=requests.get(server+'/api/hypotheses',timeout=5).json()['data']
-    assert page.locator('.hypothesis-card').count()==len(audited['tests'])==8
+    assert page.locator('.hypothesis-card').count()==len(audited['tests'])==3
     expect(page.locator('#hypothesis-grid')).to_contain_text('superficie')
-    expect(page.locator('#view-hypotheses .snapshot-banner')).to_contain_text('ne recalculent pas')
+    expect(page.locator('#view-hypotheses .snapshot-banner')).to_contain_text('vente confirmés')
     page.locator('.hypothesis-card button').first.click()
     expect(page.locator('#figure-dialog')).to_be_visible()
     page.wait_for_function("document.getElementById('figure-img').naturalWidth > 0")
@@ -298,6 +304,7 @@ def test_original_source_modes_and_filters(page, server):
     page.locator("#filter-source").select_option("real_estate")
     total_is(page,9863)
     navigate(page,"caracteristiques")
+    page.locator("#view-caracteristiques .secondary-details summary").click()
     page.locator("#other-characteristic").select_option("price_type")
     ready(page,"caracteristiques")
     assert page.evaluate("!!Chart.getChart(document.getElementById('characteristic-other'))")
@@ -325,3 +332,30 @@ def test_expanded_sale_prediction_and_linked_source(page,server):
     total_is(page,6683)
     navigate(page,"sources")
     expect(page.locator("#context-counts")).to_contain_text("115")
+
+
+def test_centime_prices_and_land(page, server):
+    formats = page.evaluate('''async () => {
+      const {priceShort} = await import('/static/js/utils.js');
+      return [10000,100000,1000000,10000000,25000000].map(v=>priceShort(v));
+    }''')
+    assert formats == ["1 million de centimes", "10 millions de centimes",
+                       "100 millions de centimes", "1 milliard de centimes",
+                       "2,5 milliards de centimes"]
+    assert page.locator(".kpi-grid .kpi:visible").count() == 4
+    assert page.evaluate("Chart.getChart('overview-types').data.labels.includes('Terrain')")
+    page.locator("#filter-type").select_option("land")
+    expected = requests.get(server+"/api/statistics",params={"property_type":"land"},timeout=15).json()["data"]["counts"]["observations"]
+    total_is(page, expected)
+    assert expected == 2105
+    page.locator("#advanced-filters summary").click()
+    page.locator('[name="min_price"]').fill("10")
+    page.locator('[name="price_input_unit"]').select_option("million")
+    page.locator('#global-filters button[type="submit"]').click()
+    expected = requests.get(server+"/api/statistics",params={"property_type":"land","min_price":100000},timeout=15).json()["data"]["counts"]["observations"]
+    total_is(page, expected)
+    page.locator('[name="price_input_unit"]').select_option("milliard")
+    page.locator('[name="min_price"]').fill("1")
+    page.locator('#global-filters button[type="submit"]').click()
+    expected = requests.get(server+"/api/statistics",params={"property_type":"land","min_price":10000000},timeout=15).json()["data"]["counts"]["observations"]
+    total_is(page, expected)

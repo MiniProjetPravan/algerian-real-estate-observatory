@@ -1,5 +1,5 @@
 import { getJSON } from './api.js';
-import { element, sources, typeLabel } from './utils.js';
+import { element, sources, typeLabel, money, priceInputScale, priceInputToDzd } from './utils.js';
 
 const fieldLabels = {wilaya:'Wilaya', commune:'Commune', property_type:'Type', transaction_type:'Transaction', min_price:'Prix min.', max_price:'Prix max.', min_surface:'Surface min.', max_surface:'Surface max.', rooms:'Pièces', condition:'État', publication_from:'Publication depuis', publication_to:'Publication jusqu’au', price_basis:'Base du prix', source:'Source', geo_match_status:'Géographie'};
 
@@ -55,9 +55,14 @@ export function initFilters(onChange, onError) {
 
   function collect() {
     const values = Object.fromEntries([...new FormData(form)].filter(([,value]) => value !== ''));
+    const priceScale = priceInputScale(values.price_input_unit);
+    delete values.price_input_unit;
     for (const name of ['min_price','max_price','min_surface','max_surface']) {
       if (!(name in values)) continue;
       if (!/^\d+(\.\d{1,6})?$/.test(values[name]) || !Number.isFinite(Number(values[name]))) throw new Error('Saisissez des nombres positifs ou nuls avec au maximum six décimales.');
+    }
+    for (const name of ['min_price','max_price']) {
+      if (name in values) values[name] = priceInputToDzd(values[name],priceScale);
     }
     if ('rooms' in values && (!/^\d+$/.test(values.rooms) || Number(values.rooms) > 32767)) throw new Error('Le nombre de pièces doit être un entier positif ou nul.');
     for (const [min,max,label] of [['min_price','max_price','Le prix'],['min_surface','max_surface','La surface']]) {
@@ -71,7 +76,7 @@ export function initFilters(onChange, onError) {
     chips.replaceChildren();
     for (const [key,value] of Object.entries(values)) {
       const field = form.elements[key];
-      const display = field.tagName === 'SELECT' ? field.selectedOptions[0]?.textContent || value : value;
+      const display = ['min_price','max_price'].includes(key) ? money(Number(value)) : field.tagName === 'SELECT' ? field.selectedOptions[0]?.textContent || value : value;
       const button = element('button','filter-chip',`${fieldLabels[key]} : ${display}`);
       button.type = 'button'; button.setAttribute('aria-label',`Retirer le filtre ${fieldLabels[key]}`);
       button.append(element('span','', '×'));

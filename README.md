@@ -125,7 +125,7 @@ The initial CSVs, collected datasets, logs, credentials and virtual environments
 - [Phase 2 AI prompt](prompts/phase_02.md)
 - [Phase 3 database report](reports/database_report.md)
 - [Phase 3 AI prompt](prompts/phase_03.md)
-- [Phase 4 analysis report (French)](reports/analysis_report.md)
+- [Historical Phase 4 analysis report (French)](reports/analysis_report.md)
 - [Phase 4 AI prompt](prompts/phase_04.md)
 - [Phase 5 backend report](reports/backend_report.md)
 - [REST API documentation](docs/api.md)
@@ -194,7 +194,7 @@ Run this only if the existing local instance is stopped and you still have its d
 
 ## Phase 4 — Statistical analysis
 
-Run `python -m analysis.run_analysis` with the local MySQL server. The updated analysis reads all integrated observations and produces nine source-specific cohorts, including the original DZD amounts and ratio, the second CSV raw amounts, and the supplementary sale and rental populations. Four exploratory primary hypotheses cover geographical groups, surface, rooms and condition score. Four supplementary tests cover the expanded sale and rental cohorts, using exact permutations for small samples and asymptotic Spearman for larger samples. Holm correction is applied within each family. Conditional bootstrap intervals and the adjusted log-price HC3 regression are available for the original DZD cohort. The five static visualizations and JSON reports are reproduced from the database. The provenance and transaction basis of the original source remain unverified, so population-wide conclusions are unavailable.
+Run `python -m analysis.run_analysis` with the local MySQL server. The updated analysis reads all integrated observations and produces nine source-specific cohorts, including the original DZD amounts and ratio, the second CSV raw amounts, and the supplementary sale and rental populations. The historical analysis is preserved for reproducibility. The active dashboard and hypothesis endpoint use exactly three tests on confirmed total sale prices: wilaya and type differences (Kruskal–Wallis) and surface association (Spearman), with Holm correction across all three. Reproduce them with `python -m analysis.active_hypotheses`. Conditional bootstrap intervals and the adjusted log-price HC3 regression are available for the original DZD cohort. The five static visualizations and JSON reports are reproduced from the database. The provenance and transaction basis of the original source remain unverified, so population-wide conclusions are unavailable.
 
 Run `python -m analysis.verify_analysis --reproduce` to independently check the SQL cohorts, descriptive and correlation calculations, test family results, regression coefficients and byte-identical exports. See [verification results](results/verification.json).
 
@@ -222,7 +222,7 @@ GET /api/analysis/summary
 GET /api/map?level=wilaya
 ```
 
-The API reuses the Phase 3 connection, groups current MySQL price metrics separately by source, transaction and basis, and reads the audited Phase 4 results for the precomputed hypotheses and correlations. The filtered correlation endpoint uses the same population definitions for dynamic descriptive results. The API contract documents filtering, field types, pagination, sorting, price units, snapshot scope and error handling. The backend does not assume an unknown transaction or unit is verified.
+The API reuses the Phase 3 connection, groups current MySQL price metrics separately by source, transaction and basis, and reads the three active hypothesis results and the existing Phase 4 correlations. The filtered correlation endpoint uses the same population definitions for dynamic descriptive results. The API contract documents filtering, field types, pagination, sorting, price units, snapshot scope and error handling. The backend does not assume an unknown transaction or unit is verified.
 
 Run the integration suite against the actual MySQL database and Phase 4 artifacts:
 
@@ -260,3 +260,7 @@ Set `PLAYWRIGHT_BROWSER_PATH` to a different installed Chromium browser if neces
 Two models are available: the default expanded residential sale model predicts a total asking price in DZD, and the original house_prices model predicts price_dzd with undocumented transaction and price basis. Train it offline with `python -m ml.run_training`. The runner preserves categorical type codes and provisional wilaya IDs, selects features on training data, groups related rows and compares the four requested models on a fixed split. Its local Joblib artifact is ignored by Git; regenerate from the database. The prediction form exposes the applicable source code labels and optional characteristics, and shows the model's held-out metrics and limitations. The estimated amount/surface ratio is numerical; its interpretation as an actual sale rate is unverified.
 
 The expanded sale model includes 5,101 matched real_estate rows, 177 Lkeria sale listings and 125 Darrna-labelled sales after eligibility checks. Unknown transaction rows and rentals are excluded from it. The original model remains restricted to its own separate cohort. See the correction report above.
+
+## Interface refinement
+
+Five main sections, with market sub-tabs and secondary technical details. Prices use millions and milliards of centimes with DZD equivalents; filter inputs accept all three units and convert to DZD. Terrain remains visible in all property categories and statistical analyses; residential estimation is unavailable for land. See [interface refinement report](reports/interface_refinement_report.md).

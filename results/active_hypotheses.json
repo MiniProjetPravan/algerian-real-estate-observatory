@@ -1,0 +1,72 @@
+{
+  "alpha": 0.05,
+  "correction": "Holm",
+  "tests": [
+    {
+      "id": "H1",
+      "population": "sale_total",
+      "question": "Les prix de vente diffèrent-ils selon la wilaya ?",
+      "h0": "Distributions des prix identiques dans les groupes.",
+      "h1": "Au moins une distribution diffère.",
+      "method": "Kruskal–Wallis (groupes n ≥ 10)",
+      "n": 6997,
+      "statistic": 139.14466736645664,
+      "effect": 0.019328470733188878,
+      "p_value": 4.30282682177887e-29,
+      "status": "testé",
+      "groups": {
+        "Alger": 6753,
+        "Béjaïa": 170,
+        "Oran": 36,
+        "Skikda": 13,
+        "Tipaza": 25
+      },
+      "interpretation": "Des différences de distribution selon wilaya sont observées. La taille et la composition des biens peuvent expliquer une partie des écarts.",
+      "figure": "hypothesis_H1.png",
+      "p_holm": 4.30282682177887e-29,
+      "decision": "H0 rejetée"
+    },
+    {
+      "id": "H2",
+      "population": "sale_total",
+      "question": "La superficie est-elle associée au prix de vente ?",
+      "h0": "Absence d'association monotone (rho = 0).",
+      "h1": "Association monotone non nulle.",
+      "method": "Spearman bilatéral asymptotique",
+      "n": 7078,
+      "rho": 0.7967930462790433,
+      "p_value": 0.0,
+      "status": "testé",
+      "interpretation": "Les biens plus grands affichent généralement des montants plus élevés. Cette association ne démontre pas de causalité.",
+      "figure": "hypothesis_H2.png",
+      "p_holm": 0,
+      "decision": "H0 rejetée"
+    },
+    {
+      "id": "H3",
+      "population": "sale_total",
+      "question": "Les prix de vente diffèrent-ils selon le type de bien ?",
+      "h0": "Distributions des prix identiques dans les groupes.",
+      "h1": "Au moins une distribution diffère.",
+      "method": "Kruskal–Wallis (groupes n ≥ 10)",
+      "n": 7067,
+      "statistic": 2988.1702240832797,
+      "effect": 0.42248551537788975,
+      "p_value": 0.0,
+      "status": "testé",
+      "groups": {
+        "apartment": 2559,
+        "commercial": 25,
+        "duplex": 376,
+        "land": 1598,
+        "studio": 196,
+        "villa": 2313
+      },
+      "interpretation": "Des différences de distribution selon type de bien sont observées. La taille et la composition des biens peuvent expliquer une partie des écarts.",
+      "figure": "hypothesis_H3.png",
+      "p_holm": 0,
+      "decision": "H0 rejetée"
+    }
+  ],
+  "scope": "Ventes, prix total DZD; aucune location ni transaction inconnue."
+}

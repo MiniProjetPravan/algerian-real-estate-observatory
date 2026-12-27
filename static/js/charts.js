@@ -1,4 +1,4 @@
-import { element, finite, fmt, fmtCompact, money, typeLabel, characteristicLabel, findMetric } from './utils.js';
+import { element, finite, fmt, fmtCompact, priceTick, money, typeLabel, characteristicLabel, findMetric } from './utils.js';
 
 const instances = new Map();
 const teal = '#237f78', softTeal = '#8fcbc0', amber = '#b87b43', ink = '#375159', grid = '#e8eeeb';
@@ -37,7 +37,7 @@ const axis = (title, ticks, extra = {}) => ({title:{display:true,text:title,colo
   grid:{color:grid}, border:{display:false}, ticks:{color:ink,font:{size:10},...ticks}, ...extra});
 
 function categoryAxis(title = '') {
-  return {title:{display:Boolean(title), text:title,color:ink,font:{size:11}}, grid:{display:false}, border:{display:false}, ticks:{color:ink,font:{size:10}}};
+  return {title:{display:Boolean(title), text:title,color:ink,font:{size:11}}, grid:{display:false}, border:{display:false}, ticks:{color:ink,font:{size:10},autoSkip:false}};
 }
 
 function groupedValues(groups, spec, label, max) {
@@ -49,7 +49,7 @@ export function priceBar(id, groups, spec, label = group => group.label || 'Non 
   const rows = groupedValues(groups, spec, label, max);
   const opts = commonOptions();
   opts.indexAxis = 'y';
-  opts.scales = {x:axis(`Médiane (${spec.unit})`, {callback:value => fmtCompact(value)}, {beginAtZero:true}), y:categoryAxis()};
+  opts.scales = {x:axis(`Médiane (${spec.unit.startsWith('DZD')?'M / Md centimes, base ':''}${spec.unit})`, {callback:value => priceTick(value,spec.unit)}, {beginAtZero:true}), y:categoryAxis()};
   opts.plugins.tooltip.callbacks = {label:context => money(context.raw, spec.unit), afterLabel:context => `n = ${rows[context.dataIndex].stat.observations} prix`};
   render(id, rows.length ? {type:'bar',data:{labels:rows.map(row=>`${row.label} · n=${row.stat.observations}`),datasets:[{label:spec.label,data:rows.map(row=>row.stat.median_dzd),backgroundColor:teal,borderRadius:4,maxBarThickness:27}]},options:opts} : null);
 }
@@ -63,14 +63,7 @@ export function countBar(id, groups, label = group => group.label || 'Non rensei
 }
 
 export function typesDonut(id, groups) {
-  const observed = groups.filter(group => group.counts.observations > 0);
-  const first = observed.slice(0,6).map(group=>({label:typeLabel(group.id),n:group.counts.observations}));
-  if (observed.length > 6) first.push({label:'Autres types',n:observed.slice(6).reduce((total,row)=>total+row.counts.observations,0)});
-  const opts=commonOptions();
-  opts.cutout='65%';
-  opts.plugins.legend={display:true,position:'bottom',labels:{usePointStyle:true,boxWidth:7,color:ink,padding:11,font:{size:10}}};
-  opts.plugins.tooltip.callbacks={label:ctx=>`${ctx.label} : ${fmt(ctx.raw)} observations`};
-  render(id,first.length ? {type:'doughnut',data:{labels:first.map(row=>row.label),datasets:[{data:first.map(row=>row.n),backgroundColor:palette,borderColor:'#fff',borderWidth:2}]},options:opts} : null,'Aucun bien dans ce périmètre.');
+  countBar(id, groups, group=>typeLabel(group.id), groups.length);
 }
 
 export function histogram(id, histogramRows, spec) {
@@ -85,7 +78,7 @@ export function histogram(id, histogramRows, spec) {
   const opts=commonOptions();
   opts.scales={x:{...categoryAxis(`Intervalles logarithmiques (${spec.unit})`),ticks:{color:ink,font:{size:9},maxRotation:50,maxTicksLimit:12,autoSkip:true}},y:axis('Effectif',{precision:0},{beginAtZero:true})};
   opts.plugins.tooltip.callbacks={title:ctx=>{const b=bins[ctx[0].dataIndex];return `${money(b.lower_dzd,spec.unit)} à < ${money(b.upper_dzd,spec.unit)}`;},label:ctx=>`${fmt(ctx.raw)} observations`};
-  render(id,{type:'bar',data:{labels:bins.map(b=>`${fmtCompact(b.lower_dzd)}–${fmtCompact(b.upper_dzd)}`),datasets:[{label:'Effectif',data:bins.map(b=>b.observations),backgroundColor:teal,borderColor:'#fff',borderWidth:1,barPercentage:1,categoryPercentage:1}]},options:opts});
+  render(id,{type:'bar',data:{labels:bins.map(b=>`${priceTick(b.lower_dzd,spec.unit)}–${priceTick(b.upper_dzd,spec.unit)}`),datasets:[{label:'Effectif',data:bins.map(b=>b.observations),backgroundColor:teal,borderColor:'#fff',borderWidth:1,barPercentage:1,categoryPercentage:1}]},options:opts});
 }
 
 function logFit(points) {
@@ -113,7 +106,7 @@ export function scatter(id, points, spec, truncated, fullFit) {
     datasets.push({label:'Ajustement log-log descriptif',data:[low,high].map(x=>({x,y:Math.exp(fit.intercept+fit.slope*Math.log(x))})),showLine:true,pointRadius:0,pointHoverRadius:0,borderColor:'#586f7d',borderDash:[5,4],borderWidth:2});
   }
   const opts=commonOptions();opts.plugins.legend.display=true;opts.plugins.legend.position='bottom';
-  opts.scales={x:axis(`Superficie (${xUnit}) · échelle log.`,{callback:value=>fmtCompact(value)},{type:'logarithmic'}),y:axis(`${spec.unit} · échelle log.`,{callback:value=>fmtCompact(value)},{type:'logarithmic'})};
+  opts.scales={x:axis(`Superficie (${xUnit}) · échelle log.`,{callback:value=>fmtCompact(value)},{type:'logarithmic'}),y:axis(`${spec.unit} · échelle log.`,{callback:value=>priceTick(value,spec.unit)},{type:'logarithmic'})};
   opts.plugins.tooltip.callbacks={label:ctx=>`${fmt(ctx.raw.x)} ${xUnit} · ${money(ctx.raw.y,spec.unit)}`};
   render(id,{type:'scatter',data:{datasets},options:opts});
   return {count:data.length,fit};
@@ -124,7 +117,7 @@ export function boxplot(id, groups, spec, label, max=10) {
   if(!rows.length) return render(id,null);
   const min=Math.min(...rows.map(row=>row.stat.min_dzd)),maxValue=Math.max(...rows.map(row=>row.stat.max_dzd));
   const opts=commonOptions();
-  opts.scales={x:categoryAxis(),y:axis(`${spec.unit} · échelle log.`,{callback:value=>fmtCompact(value)},{type:'logarithmic',suggestedMin:min*.8,suggestedMax:maxValue*1.25})};
+  opts.scales={x:categoryAxis(),y:axis(`${spec.unit} · échelle log.`,{callback:value=>priceTick(value,spec.unit)},{type:'logarithmic',suggestedMin:min*.8,suggestedMax:maxValue*1.25})};
   opts.plugins.tooltip.callbacks={label:ctx=>{const s=rows[ctx.dataIndex].stat;return [`n : ${s.observations}`,`Min : ${money(s.min_dzd,spec.unit)}`,`Q1 : ${money(s.q1_dzd,spec.unit)}`,`Médiane : ${money(s.median_dzd,spec.unit)}`,`Q3 : ${money(s.q3_dzd,spec.unit)}`,`Max : ${money(s.max_dzd,spec.unit)}`];}};
   const whiskers={id:'summaryBoxplot',afterDatasetsDraw(chart){
     const ctx=chart.ctx, {x,y}=chart.scales;
