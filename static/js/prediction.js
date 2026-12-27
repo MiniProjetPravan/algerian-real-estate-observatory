@@ -79,20 +79,19 @@ export function initPrediction(onChange) {
     setText('prediction-target-label',features.scope==='sale'?'Ventes résidentielles intégrées · DZD':'CSV logements · montant DZD à base inconnue');
     setText('prediction-disclaimer',features.scope==='sale'?'Estimation du prix total demandé. Aucune valeur d’expertise officielle.':'Montant exploratoire du CSV, base et transaction non vérifiées. Aucune valeur d’expertise officielle.');
     setText('prediction-feature-note', features.status === 'ready'
-      ? (features.scope==='sale'?'Les champs facultatifs peuvent être laissés vides. Le modèle exploite les ventes résidentielles intégrées.':'Types présumés à partir des caractéristiques du CSV : 0 = appartement, 1 = duplex, 2 = villa. Correspondance non vérifiée. Les champs facultatifs peuvent être laissés vides ; la saisie est limitée au domaine d’entraînement.')
+      ? (features.scope==='sale'?'Les champs facultatifs peuvent rester vides.':'Types présumés (codes 0–2), non vérifiés. Champs facultatifs.')
       : 'Les valeurs proposées proviennent du CSV admissible. Aucun modèle entraîné.');
   }
 
   function renderMetrics(data, importance) {
     const ready = data.status === 'ready';
     setText('prediction-status-title', ready ? `Modèle disponible · ${data.selected_model}` : 'Entraînement impossible avec les données actuelles');
-    setText('prediction-status-text', ready ? (data.scope==='sale'?'Ventes résidentielles uniquement. Estimation Terrain indisponible.':'Modèle du montant DZD fourni, transaction et base inconnues.')
-      : `${fmt(data.audit.eligible_rows)} annonces admissibles sur ${fmt(data.audit.mysql_rows)} observations. Au moins ${fmt(data.audit.minimum_rows)} annonces et ${fmt(data.audit.minimum_groups)} groupes sont requis.`);
+    setText('prediction-status-text', ready ? (data.scope==='sale'?'Ventes résidentielles. Terrain indisponible.':'CSV logements : base de prix inconnue.')
+      : 'Données insuffisantes pour entraîner le modèle.');
     if (ready) {
       const test = data.models[data.selected_model]?.test;
       if (test) document.getElementById('prediction-status-text').append(` Erreur absolue moyenne : ${money(test.mae)} · R² : ${fmt(test.r2)}.`);
     }
-    setText('prediction-sample', `Entraînement : ${fmt(data.training_rows)} · Test : ${fmt(data.testing_rows)}`);
     const rows = document.getElementById('prediction-metrics');
     rows.replaceChildren();
     for (const [name, value] of Object.entries(data.models)) {

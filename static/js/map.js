@@ -48,7 +48,7 @@ export function initMap(onLocation) {
       const tip=element('div','map-tooltip');
       tip.append(element('strong','',name),element('span','',`${fmt(row?.counts.observations||0)} observations`));
       const price=findMetric(row?.prices,spec);
-      tip.append(element('span','',price?`${money(price.median_dzd,spec.unit)} · n=${price.observations}`:'Aucun prix comparable'));
+      tip.append(element('span','',price?money(price.median_dzd,spec.unit):'Aucun prix comparable'));
       if(row?.counts.candidate_geography)tip.append(element('span','',`${fmt(row.counts.candidate_geography)} codes provisoires`));
       return tip;
     }
@@ -86,8 +86,7 @@ export function initMap(onLocation) {
       const item=element('span','legend-item'),swatch=element('span','legend-color');swatch.style.background=entry.color;item.append(swatch,element('span','',entry.label));legend.append(item);
     }
     if(scale.note)legend.append(element('span','muted',scale.note));
-    if(data.level==='commune')legend.append(element('span','muted','Communes : points de référence sur les contours des wilayas.'));
-    document.getElementById('map-coverage').textContent=`${fmt(data.locations.length)} territoires appariés · ${fmt(data.unmapped_observations)} observations sans identifiant à ce niveau`;
+    document.getElementById('map-coverage').textContent=data.unmapped_observations?'Certaines annonces ne sont pas géolocalisées.':'';
   }
   return {show,refreshSize:()=>map?.invalidateSize()};
 }

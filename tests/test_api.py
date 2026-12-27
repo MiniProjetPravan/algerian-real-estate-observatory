@@ -236,7 +236,7 @@ def test_precomputed_and_dynamic_analysis(client):
     hyp = get(client, "/api/hypotheses")
     assert hyp["data"] == hypotheses and hyp["meta"]["mode"] == "precomputed"
     assert [test["id"] for test in hypotheses["tests"]] == ["H1", "H2", "H3"]
-    assert all(test["population"] == "sale_total" for test in hypotheses["tests"])
+    assert [test["population"] for test in hypotheses["tests"]] == ["sale_total", "sale_land_rate", "sale_total"]
     summary = get(client, "/api/analysis/summary")
     assert summary["data"]["statistics"] == stats and summary["meta"]["mode"] == "precomputed"
     assert len(summary["data"]["figures"]) == 8
@@ -343,10 +343,19 @@ def test_active_hypotheses_against_mysql(client):
         assert tests[key]["statistic"] == pytest.approx(statistic)
         assert tests[key]["p_value"] == pytest.approx(p, abs=0)
         assert tests[key]["effect"] == pytest.approx(max(0, (statistic-len(eligible)+1)/(tests[key]["n"]-len(eligible))))
-    pairs = [(float(row["surface_m2"]),float(row["price_dzd"])) for row in rows if row["surface_m2"] and row["surface_m2"] > 0]
+    land_rows = sql("""SELECT surface_m2, price_dzd FROM property_details
+                       WHERE transaction_type='sale' AND price_basis='per_m2' AND type_code='land'
+                       AND surface_m2 IS NOT NULL AND price_dzd IS NOT NULL""")
+    pairs = [(float(row["surface_m2"]),float(row["price_dzd"])) for row in land_rows]
     rho, p = spearmanr(*zip(*pairs))
     assert tests["H2"]["n"] == len(pairs)
     assert tests["H2"]["rho"] == pytest.approx(rho)
     assert tests["H2"]["p_value"] == pytest.approx(p, abs=0)
-    assert all(test["decision"] == "H0 rejetée" for test in tests.values())
+    assert tests["H2"]["historical_id"] == "H1-alt"
+    historical = next(test for test in json.loads((ROOT / "results/hypotheses.json").read_text(encoding="utf-8"))["tests"] if test["id"] == "H1-alt")
+    assert tests["H2"]["p_value"] == pytest.approx(historical["p_value"])
+    assert tests["H2"]["historical_p_holm"] == pytest.approx(historical["p_holm"])
+    assert tests["H2"]["p_holm"] == pytest.approx(p)
+    assert tests["H2"]["decision"] == "H0 non rejetée"
+    assert tests["H1"]["decision"] == tests["H3"]["decision"] == "H0 rejetée"
     assert sql("SELECT COUNT(*) AS n FROM properties WHERE type_code='land'")[0]["n"] == 2105

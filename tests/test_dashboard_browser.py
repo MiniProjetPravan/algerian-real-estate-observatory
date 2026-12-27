@@ -121,6 +121,7 @@ def test_navigation_modes_charts_and_hypotheses(page, server):
     median=next(row['median_dzd'] for row in expected['prices'] if row['transaction_type']=='sale' and row['basis']=='total_sale' and row['metric']=='advertised_dzd')
     expect(page.locator('#kpi-median')).to_contain_text(re.compile(r'[\s\u202f]*'.join(str(round(median)))))
     assert page.evaluate("!!Chart.getChart(document.getElementById('overview-geo')) && !!Chart.getChart(document.getElementById('overview-types')) && !!Chart.getChart(document.getElementById('overview-hist'))")
+    assert page.evaluate("Chart.getChart('overview-geo').data.labels.every(x => !/n\\s*=/.test(x))")
     screenshot(page, "dashboard-desktop.png")
     page.evaluate("window.__spaMarker = 'phase6'")
     requests_seen = []
@@ -147,13 +148,17 @@ def test_navigation_modes_charts_and_hypotheses(page, server):
     audited=requests.get(server+'/api/hypotheses',timeout=5).json()['data']
     assert page.locator('.hypothesis-card').count()==len(audited['tests'])==3
     expect(page.locator('#hypothesis-grid')).to_contain_text('superficie')
-    expect(page.locator('#view-hypotheses .snapshot-banner')).to_contain_text('vente confirmés')
+    expect(page.locator('#view-hypotheses .snapshot-banner')).to_contain_text('Ventes confirmées')
     page.locator('.hypothesis-card button').first.click()
     expect(page.locator('#figure-dialog')).to_be_visible()
     page.wait_for_function("document.getElementById('figure-img').naturalWidth > 0")
     page.locator('#figure-dialog button').click();screenshot(page,"dashboard-hypotheses.png")
-    navigate(page,"sources");expect(page.locator('#source-cards')).to_contain_text('Lkeria');assert page.locator('.source-card').count()==7
-    navigate(page,"explorateur");expect(page.locator('#property-rows tr')).to_have_count(20)
+    assert page.locator('[data-nav]').count() == 4
+    assert page.locator('#view-explorateur, #view-sources').count() == 0
+    expect(page.locator('.hypothesis-card .decision')).to_have_text(["H0 rejetée", "H0 non rejetée", "H0 rejetée"])
+    expect(page.locator('.hypothesis-card .research-decision').nth(1)).to_contain_text('non confirmée')
+    assert page.locator('.hypothesis-stats > div').count() == 9
+    navigate(page,"estimation")
     assert page.evaluate("window.__spaMarker === 'phase6' && performance.getEntriesByType('navigation').length === 1")
 
 
@@ -190,46 +195,24 @@ def test_all_global_filters_empty_and_reset(page, server):
     page.locator('#global-filters button[type="submit"]').click();total_is(page,1)
     expect(page.locator('#active-filters .filter-chip')).to_have_count(13)
     expect(page.locator('#kpi-median')).to_contain_text(re.compile(r'120[\s\u202f]*000[\s\u202f]*000'))
-    navigate(page,'explorateur');expect(page.locator('#property-rows tr')).to_have_count(1)
-    expect(page.locator('#property-rows')).to_contain_text('Ain Benian')
-    navigate(page,'vue-ensemble')
     page.locator('[name="publication_from"]').fill('2026-01-01');page.locator('[name="publication_to"]').fill('2026-12-31')
     page.locator('#global-filters button[type="submit"]').click();total_is(page,0)
     expect(page.locator('#kpi-median')).to_have_text('—');expect(page.locator('#overview-geo + .chart-empty')).to_be_visible()
-    navigate(page,'explorateur');expect(page.locator('#property-rows')).to_contain_text('Aucun bien')
-    navigate(page,'vue-ensemble');page.locator('#reset-filters').click();total_is(page,database_total(server))
+    page.locator('#reset-filters').click();total_is(page,database_total(server))
     expect(page.locator('#active-filters')).to_contain_text('Aucun filtre')
 
 
-def test_explorer_search_pagination_sort_details_and_export(page, server):
-    navigate(page,'explorateur')
-    first=page.locator('#property-rows button').first.get_attribute('aria-label')
-    page.locator('#next-page').click();ready(page,'explorateur')
-    expect(page.locator('#page-indicator')).to_contain_text('Page 2')
-    assert page.locator('#property-rows button').first.get_attribute('aria-label')!=first
-    page.locator('[data-sort="price_dzd"]').click();ready(page,'explorateur')
-    expected=requests.get(server+'/api/properties',params={'sort':'price_dzd','order':'asc','limit':20},timeout=10).json()['data'][0]['record_id']
-    expect(page.locator('#property-rows button').first).to_have_attribute('aria-label',f'Voir les détails de {expected}')
-    page.locator('#filter-transaction').select_option('sale');ready(page,'explorateur')
-    page.locator('#page-limit').select_option('10');ready(page,'explorateur')
-    expect(page.locator('#property-rows tr')).to_have_count(10)
-    sale_count=database_total(server,'sale')
-    expect(page.locator('#table-count')).to_contain_text(re.compile(r'[\s\u202f]*'.join(str(sale_count))+' observations'))
-    with page.expect_download() as exported: page.locator('#export-csv').click()
-    with Path(exported.value.path()).open(encoding='utf-8-sig',newline='') as stream: rows=list(csv.DictReader(stream))
-    assert len(rows)==sale_count and all(row['transaction_type']=='sale' for row in rows)
-    page.locator('#advanced-filters summary').click()
-    page.locator('#filter-source').select_option('lkeria');ready(page,'explorateur')
-    page.locator('#search-input').fill('Ain Benian');page.locator('#search-form button').click();ready(page,'explorateur')
-    expect(page.locator('#table-count')).to_contain_text('1 observation')
-    page.locator('#property-rows button').click();expect(page.locator('#detail-dialog')).to_be_visible()
-    expect(page.locator('#detail-content')).to_contain_text('Ain Benian')
-    expect(page.locator('#detail-content')).to_contain_text(re.compile(r'120[\s\u202f]*000[\s\u202f]*000'))
-    page.locator('#detail-dialog button').click()
-    with page.expect_download() as filtered:page.locator('#export-csv').click()
-    with Path(filtered.value.path()).open(encoding='utf-8-sig',newline='') as stream:rows=list(csv.DictReader(stream))
-    assert len(rows)==1 and rows[0]['commune_name']=='Ain Benian'
-    screenshot(page,'dashboard-explorer.png')
+def test_removed_sections_and_preserved_rest_resources(page, server):
+    for old_hash in ('explorateur', 'sources'):
+        page.evaluate("(hash) => {location.hash = hash;}", old_hash)
+        ready(page, 'vue-ensemble')
+        expect(page).to_have_url(re.compile(r'#vue-ensemble$'))
+    assert page.locator('[data-nav="explorateur"], [data-nav="sources"]').count() == 0
+    assert page.locator('#view-explorateur, #view-sources').count() == 0
+    listings = requests.get(server+'/api/properties',params={'page':1,'limit':10},timeout=10).json()['data']
+    assert len(listings) == 10
+    assert requests.get(server+'/api/sources',timeout=10).status_code == 200
+    assert requests.get(server+'/api/context',timeout=10).status_code == 200
 
 
 def test_loading_error_recovery_and_mobile(page, server):
@@ -255,9 +238,11 @@ def test_loading_error_recovery_and_mobile(page, server):
     assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth+1')
     screenshot(page,'dashboard-mobile.png')
     page.locator('#menu-toggle').click();expect(page.locator('body')).to_have_class('menu-open')
-    navigate(page,'explorateur');assert 'menu-open' not in (page.locator('body').get_attribute('class') or '')
+    navigate(page,'hypotheses');assert 'menu-open' not in (page.locator('body').get_attribute('class') or '')
     assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth+1')
-    screenshot(page,'dashboard-mobile-explorer.png')
+    page.emulate_media(reduced_motion='reduce')
+    assert page.evaluate("parseFloat(getComputedStyle(document.querySelector('#view-hypotheses')).animationDuration) < .1")
+    screenshot(page,'dashboard-mobile-hypotheses.png')
 
 
 def test_prediction_on_original_data(page, server):
@@ -308,10 +293,8 @@ def test_original_source_modes_and_filters(page, server):
     page.locator("#other-characteristic").select_option("price_type")
     ready(page,"caracteristiques")
     assert page.evaluate("!!Chart.getChart(document.getElementById('characteristic-other'))")
-    navigate(page,"explorateur")
-    page.locator("#filter-transaction").select_option("unknown");ready(page,"explorateur")
-    expect(page.locator("#table-count")).to_contain_text(re.compile(r"3[\s\u202f]*180"))
-    expect(page.locator("#property-rows")).to_contain_text("(brut)")
+    navigate(page,"vue-ensemble")
+    page.locator("#filter-transaction").select_option("unknown");total_is(page,3180)
 
 
 def test_expanded_sale_prediction_and_linked_source(page,server):
@@ -330,8 +313,7 @@ def test_expanded_sale_prediction_and_linked_source(page,server):
     page.locator("#advanced-filters summary").click()
     page.locator("#filter-source").select_option("annonces_kaggle")
     total_is(page,6683)
-    navigate(page,"sources")
-    expect(page.locator("#context-counts")).to_contain_text("115")
+    assert len(requests.get(server+"/api/context",timeout=10).json()["data"]["communes"]) == 115
 
 
 def test_centime_prices_and_land(page, server):

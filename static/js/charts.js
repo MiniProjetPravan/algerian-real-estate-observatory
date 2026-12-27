@@ -1,7 +1,7 @@
 import { element, finite, fmt, fmtCompact, priceTick, money, typeLabel, characteristicLabel, findMetric } from './utils.js';
 
 const instances = new Map();
-const teal = '#237f78', softTeal = '#8fcbc0', amber = '#b87b43', ink = '#375159', grid = '#e8eeeb';
+const teal = '#16736e', softTeal = '#48958b', amber = '#b77946', ink = '#314b53', grid = '#e5ebe9';
 const palette = ['#237f78','#70ada6','#a3c9bc','#c9a66c','#597b8e','#829eaa','#d1d9d5','#8f9e9b'];
 
 function destroy(id) {
@@ -29,15 +29,15 @@ function render(id, config, message = 'Aucune valeur comparable dans ce périmè
 function commonOptions() {
   return {responsive:true, maintainAspectRatio:false, animation:false, locale:'fr-FR',
     layout:{padding: {top:5, right:6, bottom:2}},
-    plugins:{legend:{display:false, labels:{usePointStyle:true, boxWidth:8, font:{size:11}, color:ink}},
+    plugins:{legend:{display:false, labels:{usePointStyle:true, boxWidth:8, font:{size:12}, color:ink}},
       tooltip:{padding:10, backgroundColor:'#20363c', titleColor:'#fff', bodyColor:'#fff', displayColors:false}}};
 }
 
-const axis = (title, ticks, extra = {}) => ({title:{display:true,text:title,color:ink,font:{size:11}},
-  grid:{color:grid}, border:{display:false}, ticks:{color:ink,font:{size:10},...ticks}, ...extra});
+const axis = (title, ticks, extra = {}) => ({title:{display:true,text:title,color:ink,font:{size:12}},
+  grid:{color:grid}, border:{display:false}, ticks:{color:ink,font:{size:12},...ticks}, ...extra});
 
 function categoryAxis(title = '') {
-  return {title:{display:Boolean(title), text:title,color:ink,font:{size:11}}, grid:{display:false}, border:{display:false}, ticks:{color:ink,font:{size:10},autoSkip:false}};
+  return {title:{display:Boolean(title), text:title,color:ink,font:{size:12}}, grid:{display:false}, border:{display:false}, ticks:{color:ink,font:{size:12},autoSkip:false}};
 }
 
 function groupedValues(groups, spec, label, max) {
@@ -50,8 +50,8 @@ export function priceBar(id, groups, spec, label = group => group.label || 'Non 
   const opts = commonOptions();
   opts.indexAxis = 'y';
   opts.scales = {x:axis(`Médiane (${spec.unit.startsWith('DZD')?'M / Md centimes, base ':''}${spec.unit})`, {callback:value => priceTick(value,spec.unit)}, {beginAtZero:true}), y:categoryAxis()};
-  opts.plugins.tooltip.callbacks = {label:context => money(context.raw, spec.unit), afterLabel:context => `n = ${rows[context.dataIndex].stat.observations} prix`};
-  render(id, rows.length ? {type:'bar',data:{labels:rows.map(row=>`${row.label} · n=${row.stat.observations}`),datasets:[{label:spec.label,data:rows.map(row=>row.stat.median_dzd),backgroundColor:teal,borderRadius:4,maxBarThickness:27}]},options:opts} : null);
+  opts.plugins.tooltip.callbacks = {label:context => money(context.raw, spec.unit)};
+  render(id, rows.length ? {type:'bar',data:{labels:rows.map(row=>row.label),datasets:[{label:spec.label,data:rows.map(row=>row.stat.median_dzd),backgroundColor:teal,borderRadius:4,maxBarThickness:27}]},options:opts} : null);
 }
 
 export function countBar(id, groups, label = group => group.label || 'Non renseigné', max = 14) {
@@ -76,7 +76,7 @@ export function histogram(id, histogramRows, spec) {
     bins.push(row || {lower_dzd:10**(bin/4),upper_dzd:10**((bin+1)/4),observations:0});
   }
   const opts=commonOptions();
-  opts.scales={x:{...categoryAxis(`Intervalles logarithmiques (${spec.unit})`),ticks:{color:ink,font:{size:9},maxRotation:50,maxTicksLimit:12,autoSkip:true}},y:axis('Effectif',{precision:0},{beginAtZero:true})};
+  opts.scales={x:{...categoryAxis(`Intervalles logarithmiques (${spec.unit})`),ticks:{color:ink,font:{size:11},maxRotation:50,maxTicksLimit:12,autoSkip:true}},y:axis('Effectif',{precision:0},{beginAtZero:true})};
   opts.plugins.tooltip.callbacks={title:ctx=>{const b=bins[ctx[0].dataIndex];return `${money(b.lower_dzd,spec.unit)} à < ${money(b.upper_dzd,spec.unit)}`;},label:ctx=>`${fmt(ctx.raw)} observations`};
   render(id,{type:'bar',data:{labels:bins.map(b=>`${priceTick(b.lower_dzd,spec.unit)}–${priceTick(b.upper_dzd,spec.unit)}`),datasets:[{label:'Effectif',data:bins.map(b=>b.observations),backgroundColor:teal,borderColor:'#fff',borderWidth:1,barPercentage:1,categoryPercentage:1}]},options:opts});
 }
@@ -118,7 +118,7 @@ export function boxplot(id, groups, spec, label, max=10) {
   const min=Math.min(...rows.map(row=>row.stat.min_dzd)),maxValue=Math.max(...rows.map(row=>row.stat.max_dzd));
   const opts=commonOptions();
   opts.scales={x:categoryAxis(),y:axis(`${spec.unit} · échelle log.`,{callback:value=>priceTick(value,spec.unit)},{type:'logarithmic',suggestedMin:min*.8,suggestedMax:maxValue*1.25})};
-  opts.plugins.tooltip.callbacks={label:ctx=>{const s=rows[ctx.dataIndex].stat;return [`n : ${s.observations}`,`Min : ${money(s.min_dzd,spec.unit)}`,`Q1 : ${money(s.q1_dzd,spec.unit)}`,`Médiane : ${money(s.median_dzd,spec.unit)}`,`Q3 : ${money(s.q3_dzd,spec.unit)}`,`Max : ${money(s.max_dzd,spec.unit)}`];}};
+  opts.plugins.tooltip.callbacks={label:ctx=>{const s=rows[ctx.dataIndex].stat;return [`Min : ${money(s.min_dzd,spec.unit)}`,`Q1 : ${money(s.q1_dzd,spec.unit)}`,`Médiane : ${money(s.median_dzd,spec.unit)}`,`Q3 : ${money(s.q3_dzd,spec.unit)}`,`Max : ${money(s.max_dzd,spec.unit)}`];}};
   const whiskers={id:'summaryBoxplot',afterDatasetsDraw(chart){
     const ctx=chart.ctx, {x,y}=chart.scales;
     const width=Math.min(22,(chart.chartArea.right-chart.chartArea.left)/Math.max(rows.length,1)/3);
@@ -132,12 +132,12 @@ export function boxplot(id, groups, spec, label, max=10) {
       if(s.observations===1){ctx.beginPath();ctx.arc(px,median,3,0,Math.PI*2);ctx.fillStyle=teal;ctx.fill();ctx.fillStyle='#a8d4c9';}
     });ctx.restore();
   }};
-  render(id,{type:'bar',data:{labels:rows.map(row=>`${row.label} (n=${row.stat.observations})`),datasets:[{data:rows.map(row=>row.stat.median_dzd),backgroundColor:'transparent',borderColor:'transparent'}]},options:opts,plugins:[whiskers]});
+  render(id,{type:'bar',data:{labels:rows.map(row=>row.label),datasets:[{data:rows.map(row=>row.stat.median_dzd),backgroundColor:'transparent',borderColor:'transparent'}]},options:opts,plugins:[whiskers]});
 }
 
 export function heatmap(containerId, result, spec) {
   const container=document.getElementById(containerId);container.replaceChildren();
-  const matrix=result?.spearman || {},counts=result?.pair_counts || {};
+  const matrix=result?.spearman || {};
   const keys=Object.keys(matrix).sort((a,b)=>a===spec.field?-1:b===spec.field?1:a==='surface_m2'?-1:b==='surface_m2'?1:a.localeCompare(b));
   if(!keys.length){container.append(element('p','notice','Effectifs insuffisants ou variables constantes.'));return;}
   const titles={raw_price:'Montant brut',raw_area:'Surface brute',supplied_ratio:'Montant/surface',price_dzd:spec.label,price_per_m2_dzd:'Prix de vente/m²',monthly_rent_per_m2_dzd:'Loyer/m²',surface_m2:'Surface',rooms:'Pièces',bathrooms:'Salles de bains',floor:'Étage',building_age_years:'Âge',condition_score:'État (score)',location_tier:'Localisation (code)',has_legal_deed:'Acte',distance_to_center_km:'Distance',has_parking:'Parking',has_elevator:'Ascenseur'};
@@ -147,16 +147,15 @@ export function heatmap(containerId, result, spec) {
   keys.forEach(row=>{
     gridNode.append(element('div','heat-label',titles[row]||row));
     keys.forEach(col=>{
-      const rho=matrix[col]?.[row],n=counts[col]?.[row];
+      const rho=matrix[col]?.[row];
       const cell=element('div','heat-cell',finite(rho)?rho.toFixed(2).replace('.',','):'—');
-      cell.append(element('small','',`n=${n??0}`));
       if(finite(rho)) {
         const target=rho>=0?[24,110,105]:[175,100,44], mix=Math.abs(rho);
         cell.style.background=`rgb(${target.map(v=>Math.round(246+(v-246)*mix)).join(',')})`;
         cell.style.color=mix>.64?'#fff':ink;
       } else cell.style.background='#edf1ef';
-      cell.title=`${titles[row]||row} × ${titles[col]||col} : ${finite(rho)?rho.toFixed(4):'non calculable'}, n=${n??0}`;
+      cell.title=`${titles[row]||row} × ${titles[col]||col} : ${finite(rho)?rho.toFixed(4):'non calculable'}`;
       gridNode.append(cell);
     });
-  });container.append(gridNode,element('p','heatmap-note','Corrélation négative · orange  |  positive · vert  ·  n = paires complètes'));
+  });container.append(gridNode,element('p','heatmap-note','Corrélation négative · orange  |  positive · vert'));
 }

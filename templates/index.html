@@ -18,14 +18,11 @@
       <span><strong>Observatoire<span class="brand-accent">.</span></strong><small>Immobilier Algérie</small></span>
     </a>
     <nav id="navigation">
-      <p class="nav-caption">Observatoire</p>
+
       <a href="#vue-ensemble" data-nav="vue-ensemble" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span>Vue d’ensemble</a>
       <a href="#geographie" data-nav="geographie"><span class="nav-icon" aria-hidden="true">◎</span>Analyse du marché</a>
       <a href="#hypotheses" data-nav="hypotheses"><span class="nav-icon" aria-hidden="true">∑</span>Hypothèses</a>
       <a href="#estimation" data-nav="estimation"><span class="nav-icon" aria-hidden="true">◇</span>Estimation du prix</a>
-      <a href="#explorateur" data-nav="explorateur"><span class="nav-icon" aria-hidden="true">▥</span>Exploration des biens</a>
-      <p class="nav-caption nav-caption-data">Informations</p>
-      <a href="#sources" data-nav="sources"><span class="nav-icon" aria-hidden="true">ⓘ</span>Sources et méthodologie</a>
     </nav>
     <div class="sidebar-foot"><span class="sidebar-rule"></span><strong>Mini-projet universitaire</strong><span>USTHB · Observatoire des données</span></div>
   </aside>
@@ -38,7 +35,7 @@
     </header>
     <div class="content">
       <section class="page-heading">
-        <div><p class="section-kicker" id="page-kicker">Analyse du marché</p><h1 id="page-title">Vue d’ensemble</h1><p id="page-description">Analysez les annonces immobilières en Algérie, par localisation et caractéristiques.</p></div>
+        <div><h1 id="page-title">Vue d’ensemble</h1></div>
         <label class="mode-control" id="mode-control"><span>Lecture des prix</span><select id="analysis-mode" aria-label="Lecture des prix"><option value="supplied">CSV logements · DZD</option><option value="raw">CSV immobilier · brut</option><option value="sale" selected>Ventes intégrées · DZD</option><option value="rental">Location Lkeria</option></select></label>
       </section>
 
@@ -83,18 +80,16 @@
       <section id="view-vue-ensemble" class="view" data-view="vue-ensemble">
         <div class="view-content">
           <div class="kpi-grid">
-            <article class="kpi panel kpi-primary"><p>Nombre de biens</p><strong id="kpi-total">—</strong><small id="kpi-total-note">Annonces et données fournies</small></article>
-            <article class="kpi panel"><p id="kpi-median-label">Prix médian · vente totale</p><strong id="kpi-median">—</strong><small id="kpi-median-note">Montants affichés comparables</small></article>
-            <article class="kpi panel" hidden><p id="kpi-mean-label">Prix moyen · vente totale</p><strong id="kpi-mean">—</strong><small id="kpi-mean-note">Montants affichés comparables</small></article>
-            <article class="kpi panel"><p id="kpi-rate-label">Prix médian au m² · vente</p><strong id="kpi-rate">—</strong><small id="kpi-rate-note">Tarifs affichés ou calculés</small></article>
-            <article class="kpi panel" hidden><p id="kpi-surface-label">Superficie moyenne</p><strong id="kpi-surface">—</strong><small id="kpi-surface-note">Surfaces renseignées en m²</small></article>
-            <article class="kpi panel"><p>Wilayas couvertes</p><strong id="kpi-wilayas">—</strong><small id="kpi-wilayas-note">Correspondances géographiques</small></article>
+            <article class="kpi panel kpi-primary"><p>Nombre de biens</p><strong id="kpi-total">—</strong></article>
+            <article class="kpi panel"><p id="kpi-median-label">Prix médian · vente totale</p><strong id="kpi-median">—</strong></article>
+            <article class="kpi panel"><p id="kpi-rate-label">Prix médian au m² · vente</p><strong id="kpi-rate">—</strong></article>
+            <article class="kpi panel"><p>Wilayas couvertes</p><strong id="kpi-wilayas">—</strong></article>
           </div>
           <div class="dashboard-grid overview-grid">
-            <article class="panel chart-panel wide"><div class="panel-heading"><div><h2 id="overview-geo-title">Prix médians par wilaya</h2><p id="overview-geo-note">Prix au m² des observations comparables</p></div><span class="panel-tag">Médiane</span></div><div class="chart-wrap"><canvas id="overview-geo"></canvas><p class="chart-empty" hidden></p></div></article>
-            <article class="panel chart-panel"><div class="panel-heading"><div><h2>Répartition des biens</h2><p>Types renseignés et non renseignés</p></div></div><div class="chart-wrap donut-wrap"><canvas id="overview-types"></canvas><p class="chart-empty" hidden></p></div></article>
-            <details class="secondary-details full"><summary>Détails de la distribution et qualité</summary><div class="dashboard-grid"><article class="panel chart-panel wide"><div class="panel-heading"><div><h2 id="overview-hist-title">Distribution des prix affichés</h2><p>Intervalles logarithmiques de prix, effectifs réels</p></div></div><div class="chart-wrap"><canvas id="overview-hist"></canvas><p class="chart-empty" hidden></p></div></article>
-            <article class="panel quality-panel"><div class="panel-heading"><div><h2>Qualité des données</h2><p>Ce que le périmètre permet d’analyser</p></div></div><dl id="quality-list" class="quality-list"></dl><p class="notice">Les montants affichés ne sont pas des prix de transaction conclus. Les unités et catégories inconnues sont conservées.</p></article></div></details>
+            <article class="panel chart-panel wide"><div class="panel-heading"><div><h2 id="overview-geo-title">Prix médians par wilaya</h2><p id="overview-geo-note">Prix au m² des observations comparables</p></div></div><div class="chart-wrap"><canvas id="overview-geo"></canvas><p class="chart-empty" hidden></p></div></article>
+            <article class="panel chart-panel"><div class="panel-heading"><div><h2>Répartition des biens</h2></div></div><div class="chart-wrap donut-wrap"><canvas id="overview-types"></canvas><p class="chart-empty" hidden></p></div></article>
+            <details class="secondary-details full"><summary>Détails de la distribution et qualité</summary><div class="dashboard-grid"><article class="panel chart-panel wide"><div class="panel-heading"><div><h2 id="overview-hist-title">Distribution des prix affichés</h2></div></div><div class="chart-wrap"><canvas id="overview-hist"></canvas><p class="chart-empty" hidden></p></div></article>
+            <article class="panel quality-panel"><div class="panel-heading"><div><h2>Qualité des données</h2></div></div><dl id="quality-list" class="quality-list"></dl><p class="notice">Prix affichés, transactions conclues inconnues.</p></article></div></details>
           </div>
         </div>
       </section>
@@ -102,51 +97,41 @@
       <section id="view-geographie" class="view" data-view="geographie" hidden>
         <div class="view-content dashboard-grid geo-grid">
           <article class="panel map-panel wide"><div class="panel-heading"><div><h2>Carte de l’Algérie</h2><p id="map-subtitle">Contours du référentiel de 58 wilayas</p></div><div class="panel-controls"><label>Niveau<select id="geo-level"><option value="wilaya">Wilayas</option><option value="commune">Communes</option></select></label><label>Indicateur<select id="map-metric"><option value="count">Observations</option><option value="price">Prix médian au m²</option></select></label></div></div><div id="algeria-map" class="map-canvas" aria-label="Carte interactive des wilayas et communes"></div><div id="map-legend" class="map-legend"></div><div class="map-footer"><span id="map-coverage"></span><span>Contours : samdace · MIT</span></div></article>
-          <article class="panel chart-panel"><div class="panel-heading"><div><h2>Répartition géographique</h2><p>Jusqu’à 14 territoires les plus représentés</p></div></div><div class="chart-wrap map-count-wrap"><canvas id="geo-count"></canvas><p class="chart-empty" hidden></p></div></article>
+          <article class="panel chart-panel"><div class="panel-heading"><div><h2>Répartition géographique</h2></div></div><div class="chart-wrap map-count-wrap"><canvas id="geo-count"></canvas><p class="chart-empty" hidden></p></div></article>
           <article class="panel chart-panel wide"><div class="panel-heading"><div><h2 id="geo-price-title">Prix médians par territoire</h2><p id="geo-price-note">Comparaison de tarifs sur une seule base</p></div></div><div class="chart-wrap"><canvas id="geo-price"></canvas><p class="chart-empty" hidden></p></div></article>
-          <article class="panel quality-panel"><div class="panel-heading"><div><h2>Couverture et limites</h2><p>Référentiel administratif</p></div></div><p id="geo-quality" class="notice"></p><p class="notice">Densité de population : indisponible dans les données collectées. Les coordonnées sont des points de référence administratifs.</p></article>
-          <article class="panel table-panel full"><div class="panel-heading"><div><h2>Comparaison territoriale</h2><p>Effectifs et prix médians comparables par territoire</p></div></div><div class="table-scroll"><table><thead><tr><th>Territoire</th><th>Observations</th><th>Prix disponibles</th><th id="geo-table-unit">Médiane (DZD/m²)</th><th>Codes provisoires</th></tr></thead><tbody id="geo-table"></tbody></table></div></article>
+          <article class="panel quality-panel"><div class="panel-heading"><div><h2>Couverture et limites</h2></div></div><p id="geo-quality" class="notice"></p><p class="notice">Les coordonnées sont des références administratives. Densité indisponible.</p></article>
+          <article class="panel table-panel full"><div class="panel-heading"><div><h2>Comparaison territoriale</h2></div></div><div class="table-scroll"><table><thead><tr><th>Territoire</th><th>Observations</th><th>Prix disponibles</th><th id="geo-table-unit">Médiane (DZD/m²)</th><th>Codes provisoires</th></tr></thead><tbody id="geo-table"></tbody></table></div></article>
         </div>
       </section>
 
       <section id="view-superficies" class="view" data-view="superficies" hidden>
         <div class="view-content dashboard-grid surface-grid">
-          <article class="panel chart-panel wide"><div class="panel-heading"><div><h2>Superficie et prix</h2><p>Points appariés et ajustement descriptif log-log</p></div><label class="panel-control">Indicateur<select id="surface-price-kind"><option value="total">Montant source</option><option value="rate">Ratio / tarif au m²</option></select></label></div><div class="chart-wrap scatter-wrap"><canvas id="surface-scatter"></canvas><p class="chart-empty" hidden></p></div><p id="scatter-note" class="microcopy"></p></article>
+          <article class="panel chart-panel wide"><div class="panel-heading"><div><h2>Superficie et prix</h2></div><label class="panel-control">Indicateur<select id="surface-price-kind"><option value="total">Montant source</option><option value="rate">Ratio / tarif au m²</option></select></label></div><div class="chart-wrap scatter-wrap"><canvas id="surface-scatter"></canvas><p class="chart-empty" hidden></p></div><p id="scatter-note" class="microcopy"></p></article>
           <article class="panel quality-panel"><div class="panel-heading"><div><h2>Relation statistique</h2><p>Corrélation de Spearman</p></div></div><p id="surface-rho" class="large-stat">—</p><p id="surface-rho-note" class="notice"></p><p id="surface-regression-note" class="notice"></p><p class="microcopy">Association descriptive, sans conclusion causale.</p></article>
-          <details class="secondary-details full"><summary>Analyses complémentaires</summary><div class="dashboard-grid"><article class="panel chart-panel wide"><div class="panel-heading"><div><h2>Prix par tranche de superficie</h2><p id="surface-bands-note">Médiane par classe</p></div></div><div class="chart-wrap"><canvas id="surface-bands"></canvas><p class="chart-empty" hidden></p></div></article>
-          <article class="panel chart-panel"><div class="panel-heading"><div><h2>Corrélations</h2><p>Effectif de chaque paire disponible</p></div></div><div id="correlation-heatmap" class="heatmap-wrap"></div></article></div></details>
+          <details class="secondary-details full"><summary>Analyses complémentaires</summary><div class="dashboard-grid"><article class="panel chart-panel wide"><div class="panel-heading"><div><h2>Prix par tranche de superficie</h2><p id="surface-bands-note"></p></div></div><div class="chart-wrap"><canvas id="surface-bands"></canvas><p class="chart-empty" hidden></p></div></article>
+          <article class="panel chart-panel"><div class="panel-heading"><div><h2>Corrélations</h2></div></div><div id="correlation-heatmap" class="heatmap-wrap"></div></article></div></details>
         </div>
       </section>
 
       <section id="view-caracteristiques" class="view" data-view="caracteristiques" hidden>
         <div class="view-content dashboard-grid characteristics-grid">
           <article class="panel chart-panel full"><div class="panel-heading"><div><h2>Prix par type de bien</h2><p id="characteristic-types-note">Médianes des prix au m²</p></div></div><div class="chart-wrap type-price-wrap"><canvas id="characteristic-types"></canvas><p class="chart-empty" hidden></p></div></article>
-          <details class="secondary-details full"><summary>Caractéristiques détaillées</summary><div class="dashboard-grid"><article class="panel chart-panel"><div class="panel-heading"><div><h2>Prix par nombre de pièces</h2><p>Groupes à prix comparables</p></div></div><div class="chart-wrap"><canvas id="characteristic-rooms"></canvas><p class="chart-empty" hidden></p></div></article>
-          <article class="panel chart-panel wide"><div class="panel-heading"><div><h2>Dispersion des prix par type</h2><p>Boîtes : Q1–Q3, médiane; moustaches : minimum et maximum</p></div></div><div class="chart-wrap"><canvas id="characteristic-box"></canvas><p class="chart-empty" hidden></p></div><p class="microcopy">Échelle logarithmique; n = nombre de prix exploitables. Un groupe d'une annonce ne donne pas une distribution.</p></article>
-          <article class="panel chart-panel"><div class="panel-heading"><div><h2>État du bien</h2><p>Prix médians des groupes renseignés</p></div></div><div class="chart-wrap"><canvas id="characteristic-condition"></canvas><p class="chart-empty" hidden></p></div></article>
-          <article class="panel chart-panel wide"><div class="panel-heading"><div><h2>Autres caractéristiques</h2><p>Prix médians en fonction des valeurs renseignées</p></div><label class="panel-control">Caractéristique<select id="other-characteristic"><option value="floor">Étage</option><option value="bathrooms">Salles de bains</option><option value="building_age_years">Âge du bâtiment</option><option value="has_elevator">Ascenseur</option><option value="has_parking">Parking</option><option value="has_garden_or_terrace">Jardin / terrasse</option><option value="has_legal_deed">Acte</option><option value="distance_to_center_km">Distance au centre</option><option value="condition_score">Score d'état (code source)</option><option value="location_tier">Niveau de localisation (code)</option><option value="price_type">Type de négociation (CSV immobilier)</option><option value="proximity_to_public_facilities">Proximité services (CSV immobilier)</option><option value="population_2008">Population wilaya (2008)</option><option value="schools">Écoles (CSV communes)</option><option value="stops">Arrêts (CSV communes)</option><option value="commune_distance_km">Distance centre commune (CSV)</option></select></label></div><div class="chart-wrap"><canvas id="characteristic-other"></canvas><p class="chart-empty" hidden></p></div></article>
-          <article class="panel quality-panel"><div class="panel-heading"><div><h2>Disponibilité des champs</h2><p>Interprétation prudente des caractéristiques</p></div></div><dl id="characteristic-quality" class="quality-list"></dl><p class="notice">Les codes des fichiers fournis ne sont pas validés par un dictionnaire. Un prix absent ou une catégorie inconnue reste non renseigné.</p></article></div></details>
+          <details class="secondary-details full"><summary>Caractéristiques détaillées</summary><div class="dashboard-grid"><article class="panel chart-panel"><div class="panel-heading"><div><h2>Prix par nombre de pièces</h2></div></div><div class="chart-wrap"><canvas id="characteristic-rooms"></canvas><p class="chart-empty" hidden></p></div></article>
+          <article class="panel chart-panel wide"><div class="panel-heading"><div><h2>Dispersion des prix par type</h2><p>Boîtes : Q1–Q3, médiane; moustaches : minimum et maximum</p></div></div><div class="chart-wrap"><canvas id="characteristic-box"></canvas><p class="chart-empty" hidden></p></div><p class="microcopy">Échelle logarithmique.</p></article>
+          <article class="panel chart-panel"><div class="panel-heading"><div><h2>État du bien</h2></div></div><div class="chart-wrap"><canvas id="characteristic-condition"></canvas><p class="chart-empty" hidden></p></div></article>
+          <article class="panel chart-panel wide"><div class="panel-heading"><div><h2>Autres caractéristiques</h2></div><label class="panel-control">Caractéristique<select id="other-characteristic"><option value="floor">Étage</option><option value="bathrooms">Salles de bains</option><option value="building_age_years">Âge du bâtiment</option><option value="has_elevator">Ascenseur</option><option value="has_parking">Parking</option><option value="has_garden_or_terrace">Jardin / terrasse</option><option value="has_legal_deed">Acte</option><option value="distance_to_center_km">Distance au centre</option><option value="condition_score">Score d'état (code source)</option><option value="location_tier">Niveau de localisation (code)</option><option value="price_type">Type de négociation (CSV immobilier)</option><option value="proximity_to_public_facilities">Proximité services (CSV immobilier)</option><option value="population_2008">Population wilaya (2008)</option><option value="schools">Écoles (CSV communes)</option><option value="stops">Arrêts (CSV communes)</option><option value="commune_distance_km">Distance centre commune (CSV)</option></select></label></div><div class="chart-wrap"><canvas id="characteristic-other"></canvas><p class="chart-empty" hidden></p></div></article>
+          <article class="panel quality-panel"><div class="panel-heading"><div><h2>Disponibilité des champs</h2></div></div><dl id="characteristic-quality" class="quality-list"></dl><p class="notice">Les codes de type des CSV restent non vérifiés.</p></article></div></details>
         </div>
       </section>
 
       <section id="view-hypotheses" class="view" data-view="hypotheses" hidden>
         <div class="view-content">
-          <div class="snapshot-banner panel"><div><strong>Résultats statistiques de la Phase 4</strong><p>Trois tests sur les prix totaux de vente confirmés, corrigés par Holm.</p></div><span class="status-chip" id="hypothesis-audit">Vérification…</span></div>
-          <div id="hypothesis-overview" class="hypothesis-overview" hidden></div>
+          <div class="snapshot-banner panel"><div><strong>Résultats des trois hypothèses</strong><p>Ventes confirmées · seuil de 5 % · correction de Holm.</p></div></div>
+
           <div id="hypothesis-grid" class="hypothesis-grid"></div>
         </div>
       </section>
 
-      <section id="view-explorateur" class="view" data-view="explorateur" hidden>
-        <div class="view-content"><article class="panel table-panel explorer-panel">
-          <div class="panel-heading"><div><h2>Observations immobilières</h2><p id="table-count">Chargement des annonces…</p></div><button id="export-csv" type="button" class="button button-primary">↓ Exporter en CSV</button></div>
-          <div class="table-toolbar"><form id="search-form" class="search-form"><label class="sr-only" for="search-input">Rechercher dans les résultats filtrés</label><input id="search-input" type="search" placeholder="Rechercher un lieu, type, identifiant…" maxlength="180"><button type="submit" class="button button-secondary">Rechercher</button></form><label>Par page <select id="page-limit"><option>10</option><option selected>20</option><option>50</option><option>100</option></select></label></div>
-          <p id="export-status" class="microcopy" role="status"></p>
-          <div class="table-scroll"><table id="properties-table"><thead><tr><th>Localisation</th><th>Bien</th><th>Transaction</th><th><button class="sort-button" data-sort="price_dzd">Prix <span aria-hidden="true">↕</span></button></th><th><button class="sort-button" data-sort="surface_m2">Surface <span aria-hidden="true">↕</span></button></th><th><button class="sort-button" data-sort="rooms">Pièces <span aria-hidden="true">↕</span></button></th><th>Source</th><th><button class="sort-button" data-sort="publication_date">Publication <span aria-hidden="true">↕</span></button></th><th>Détails</th></tr></thead><tbody id="property-rows"></tbody></table></div>
-          <div class="table-pagination"><p id="page-indicator" aria-live="polite"></p><div><button id="previous-page" type="button" class="button button-secondary">← Précédent</button><button id="next-page" type="button" class="button button-secondary">Suivant →</button></div></div>
-          <p class="microcopy">Tri et recherche sur tout le résultat filtré. Le prix est affiché avec sa base; les montants de bases différentes ne sont pas directement comparables.</p>
-        </article></div>
-      </section>
 
 
       <section id="view-estimation" class="view" data-view="estimation" hidden>
@@ -175,26 +160,16 @@
             <div class="prediction-result" aria-live="polite"><span>Montant estimé</span><strong id="prediction-total">—</strong><span>Montant / surface estimé</span><strong id="prediction-rate">—</strong></div>
             <p class="microcopy" id="prediction-disclaimer">Estimation indicative du prix demandé. Aucune valeur d’expertise officielle.</p>
           </article>
-          <details class="secondary-details full"><summary>Performances et limites détaillées</summary><div class="dashboard-grid"><article class="panel prediction-panel wide"><div class="panel-heading"><div><h2>Performances du modèle</h2><p id="prediction-sample">—</p></div></div><div class="table-scroll"><table><thead><tr><th>Modèle</th><th>MAE (DZD)</th><th>RMSE (DZD)</th><th>R²</th><th>Erreur médiane (DZD)</th></tr></thead><tbody id="prediction-metrics"></tbody></table></div></article>
+          <details class="secondary-details full"><summary>Performances et limites détaillées</summary><div class="dashboard-grid"><article class="panel prediction-panel wide"><div class="panel-heading"><div><h2>Performances du modèle</h2></div></div><div class="table-scroll"><table><thead><tr><th>Modèle</th><th>MAE (DZD)</th><th>RMSE (DZD)</th><th>R²</th><th>Erreur médiane (DZD)</th></tr></thead><tbody id="prediction-metrics"></tbody></table></div></article>
           <article class="panel prediction-panel"><div class="panel-heading"><h2>Importance des caractéristiques</h2></div><div id="prediction-importance-empty" class="prediction-placeholder">Importance non évaluée.</div><div class="chart-wrap" id="prediction-importance-wrap" hidden><canvas id="prediction-importance"></canvas></div></article>
           <article class="panel prediction-panel full"><div class="panel-heading"><h2>Limites du modèle</h2></div><ul id="prediction-limitations" class="prediction-limitations"></ul></article></div></details>
         </div>
       </section>
 
-      <section id="view-sources" class="view" data-view="sources" hidden>
-        <div class="view-content dashboard-grid sources-grid">
-          <article class="panel full"><div class="panel-heading"><div><h2>Sources des données</h2><p>Effectifs stockés et dates de collecte disponibles</p></div></div><div id="source-cards" class="source-cards"></div></article>
-          <article class="panel full"><div class="panel-heading"><h2>Contexte géographique et économique fourni</h2></div><dl class="quality-list" id="context-counts"></dl><p>Population historique de 2008, indicateurs nationaux et données communales fournis. Provenance et méthode à confirmer.</p></article>
-          <article class="panel wide"><div class="panel-heading"><h2>Chaîne de traitement</h2></div><ol class="pipeline-list"><li><strong>Acquisition</strong><p>Deux fichiers CSV fournis, annonces publiques Lkeria et référentiel géographique Open Admin Data.</p></li><li><strong>Nettoyage et intégration</strong><p>Harmonisation des libellés, suppression des doublons et valeurs invalides, conservation des unités inconnues et signalement des anomalies.</p></li><li><strong>Stockage</strong><p>MySQL 8, clés étrangères pour les wilayas, communes, types et sources.</p></li><li><strong>Analyse</strong><p>Statistiques descriptives par base de prix, corrélations de Spearman, permutations exactes et correction de Holm.</p></li><li><strong>Diffusion</strong><p>Service Flask REST et visualisation interactive, sans modifier les observations.</p></li></ol></article>
-          <article class="panel quality-panel"><div class="panel-heading"><h2>Limites des observations</h2></div><dl id="method-counts" class="quality-list"></dl><p class="notice">Les prix sont affichés par les annonceurs. Les montants conclus, la densité de population et plusieurs caractéristiques ne sont pas observés ou renseignés.</p><p class="notice">Les fichiers CSV fournis ont une provenance incomplète. Les hypothèses sont exploratoires et ne permettent pas une généralisation nationale.</p></article>
-          <article class="panel full"><div class="panel-heading"><h2>Références et méthodologie</h2></div><p>Les prix au m² sont soit des tarifs affichés, soit des rapports entre prix total et surface connus. Les ventes et locations sont comparées séparément. Les valeurs manquantes ne sont pas imputées; les valeurs extrêmes restent signalées et les prix de substitution sont exclus des résumés monétaires.</p><p>Le fond cartographique représente les 58 wilayas du référentiel utilisé, issu de <a href="https://github.com/samdace/Algeria-Cities-GeoJson" target="_blank" rel="noopener">Algeria Cities GeoJSON (MIT)</a>. Il est joint aux identifiants du référentiel MySQL; les limites ne constituent pas un découpage officiel actualisé. Open Admin Data fournit les noms et positions de référence, pas la densité de population.</p></article>
-        </div>
-      </section>
       <footer class="workspace-footer">Observatoire de l’immobilier en Algérie <span>·</span> Données d’annonces et sources fournies</footer>
     </div>
   </main>
 
-  <dialog id="detail-dialog" class="detail-dialog"><div class="dialog-header"><h2 id="detail-title">Détails du bien</h2><form method="dialog"><button class="icon-button" aria-label="Fermer">✕</button></form></div><div id="detail-content"></div></dialog>
   <dialog id="figure-dialog" class="figure-dialog"><div class="dialog-header"><h2>Figure de la Phase 4</h2><form method="dialog"><button class="icon-button" aria-label="Fermer">✕</button></form></div><img id="figure-img" alt="Visualisation statistique de la Phase 4"></dialog>
 </body>
 </html>

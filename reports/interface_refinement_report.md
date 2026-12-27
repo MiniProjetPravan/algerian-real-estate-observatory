@@ -1,4 +1,6 @@
-# Dashboard refinement
+# Dashboard refinement (historical snapshot)
+
+The current UI and three-test selection are recorded in [dashboard polish](dashboard_polish_report.md). This report preserves the previous implementation and its verified results.
 
 ## Interface
 

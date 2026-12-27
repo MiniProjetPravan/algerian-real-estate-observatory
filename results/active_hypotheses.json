@@ -23,24 +23,45 @@
       },
       "interpretation": "Des différences de distribution selon wilaya sont observées. La taille et la composition des biens peuvent expliquer une partie des écarts.",
       "figure": "hypothesis_H1.png",
-      "p_holm": 4.30282682177887e-29,
+      "p_holm": 8.60565364355774e-29,
       "decision": "H0 rejetée"
     },
     {
       "id": "H2",
-      "population": "sale_total",
-      "question": "La superficie est-elle associée au prix de vente ?",
-      "h0": "Absence d'association monotone (rho = 0).",
-      "h1": "Association monotone non nulle.",
-      "method": "Spearman bilatéral asymptotique",
-      "n": 7078,
-      "rho": 0.7967930462790433,
-      "p_value": 0.0,
+      "population": "sale_land_rate",
+      "question": "La superficie des terrains est-elle associée à leur prix au m² ?",
+      "x": "surface_m2",
+      "y": "price_dzd",
+      "h0": "Les appariements sont échangeables : toutes les permutations du prix conditionnellement aux valeurs observées de la variable explicative (la superficie) sont équiprobables dans ce groupe.",
+      "h1": "Association monotone positive ou négative entre la superficie et le tarif affiché au m² des terrains.",
+      "method": "Spearman, p asymptotique",
+      "alternative": "two-sided",
+      "n": 37,
       "status": "testé",
-      "interpretation": "Les biens plus grands affichent généralement des montants plus élevés. Cette association ne démontre pas de causalité.",
-      "figure": "hypothesis_H2.png",
-      "p_holm": 0,
-      "decision": "H0 rejetée"
+      "rho": -0.2733745353412983,
+      "p_value": 0.10159834087614726,
+      "ties_x": 2,
+      "ties_y": 10,
+      "method_kind": "asymptotic",
+      "population_rows": 45,
+      "missing_x_or_y": 8,
+      "confidence_interval_95": null,
+      "confidence_interval_reason": "Indépendance, échangeabilité et représentativité non établies ; aucun intervalle inférentiel fiable n'est présenté.",
+      "sensitivity_without_phase2_extreme_flag": {
+        "n": 36,
+        "status": "testé",
+        "rho": -0.25161048485986515,
+        "p_value": 0.13878838107947347,
+        "ties_x": 2,
+        "ties_y": 10,
+        "method_kind": "asymptotic"
+      },
+      "p_holm": 0.10159834087614726,
+      "decision": "H0 non rejetée",
+      "historical_id": "H1-alt",
+      "historical_p_holm": 0.3047619047619048,
+      "interpretation": "Le lien observé est négatif, mais les données ne suffisent pas à établir une association. L’hypothèse de recherche reste non confirmée.",
+      "figure": "hypothesis_H2.png"
     },
     {
       "id": "H3",
@@ -68,5 +89,5 @@
       "decision": "H0 rejetée"
     }
   ],
-  "scope": "Ventes, prix total DZD; aucune location ni transaction inconnue."
+  "scope": "Ventes confirmées : prix total DZD (H1/H3), tarif affiché au m² des terrains (H2)."
 }
