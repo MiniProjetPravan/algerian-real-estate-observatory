@@ -183,3 +183,7 @@ Quatre sections accessibles : Vue d’ensemble, Analyse du marché, Hypothèses 
 - [Expansion des données](reports/dataset_expansion.md), [hypothèses actives](reports/dashboard_polish_report.md), [modèles](reports/ml_report.md)
 - [API](docs/api.md), [interface](reports/final_visual_polish_report.md), [prompts](prompts/)
 - Les rapports historiques documentent les étapes antérieures. Les résultats actuels sont dans results/active_hypotheses.json, results/statistics.json, results/ml_metrics.json et results/ml_metrics_sale.json.
+
+### Livrables de présentation
+
+[Rapport écrit et vidéo de présentation (Google Drive)](https://drive.google.com/drive/folders/1WoDS6kdf7On-5x0s_aquSPVafiKkETa3?usp=sharing)
